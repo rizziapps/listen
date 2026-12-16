@@ -238,7 +238,7 @@ select.textfeld{appearance:none;-webkit-appearance:none}
 <script>
 "use strict";
 /* ===================== Logik ===================== (kein DOM bis „Oberfläche“; Test: node test/logik.mjs) */
-const FASSUNG = "16.12.2026 z";
+const FASSUNG = "16.12.2026 za";
 // Adresse des Cloudflare-Workers (worker/ANLEITUNG.md). Leer = alles nur auf diesem Handy.
 const WORKER_URL = "https://listen.rjtp6r9s9h.workers.dev";
 
@@ -577,6 +577,17 @@ function eintragPlan(D, K, text, listeId, jetzt, trotzdem) {
 }
 // Lose Schreibweise nur fürs Suchen (vom Nutzer, 16.12.2026: „jogurt“ fand kein Trinkjoghurt): h zählt nicht, y = j.
 const lose = n => n.replace(/h/g, "").replace(/y/g, "j");
+// Wie ein Katalogartikel heißt (vom Nutzer, 16.12.2026): Luxemburgisch vorn und auf die Liste, Deutsch grau daneben;
+// ohne luxemburgisches Wort Deutsch. Französisch dient nur zum Finden.
+function anzeigeName(K, key, sonst) {
+  const e = K && K.nachId.get(key);
+  if (!e) return { name: sonst, neben: "" };
+  // Wer schon luxemburgisch tippt, bekommt sein Wort („Gromper“ bleibt Gromper, nicht Gromperen)
+  const name = e.lb.find(w => norm(w) === norm(sonst)) || e.lb[0] || e.de[0] || e.fr[0] || sonst;
+  const neben = e.lb[0] && e.de[0] && norm(e.de[0]) !== norm(name) ? e.de[0] : "";
+  return { name, neben };
+}
+// Je Artikel EINE Zeile (vom Nutzer, 16.12.2026; vorher je Sprache eine — „Drénkyoghurt“ fiel bei „jogurt“ weg).
 function vorschlaege(D, K, text, listeIds, max = 10) {
   const n = norm(text);
   if (!n) return [];
@@ -591,29 +602,27 @@ function vorschlaege(D, K, text, listeIds, max = 10) {
   const eigenP = { ...produkte(D) }, artVon = new Map(listen(D).map(l => [l.id, l.art || "einkauf"]));
   for (const a of artikelAlle(D)) if (a.p && a.name && !(eigenP[a.p] && lebt(eigenP[a.p])) && ["einkauf", "vorlage"].includes(artVon.get(a.liste) || "einkauf")) eigenP[a.p] = { name: a.name, n: 0 };
   const out = new Map();
-  const treffer = w => vorn(norm(w));
-  const eigene = Object.entries(eigenP).filter(([, p]) => lebt(p) && p.name && treffer(p.name))
-    .sort((a, b) => (b[1].n || 0) - (a[1].n || 0));
-  // Je Produkt ein Vorschlag je Sprache (vom Nutzer, 16.12.2026: „toilett…“ zeigte nur das deutsche Wort, nicht Toilettëpabeier)
-  const sprache = (key, wort) => { const e = K && K.nachId.get(key); const w = norm(wort); return !e ? "x" : e.lb.some(x => norm(x) === w) ? "lb" : e.fr.some(x => norm(x) === w) ? "fr" : "de"; };
-  for (const [key, p] of eigene) { const k = key + "|" + sprache(key, p.name); if (!out.has(k)) out.set(k, { name: p.name, key, abt: abteilung(K, produkte(D), p.name, key), steht: offen.has(key), eigen: true }); }
+  const dazu = (key, sonst, abt, eigen) => {
+    if (out.has(key)) return;
+    out.set(key, { ...anzeigeName(K, key, sonst), key, abt, steht: offen.has(key), ...(eigen ? { eigen: true } : {}) });
+  };
+  const eigene = Object.entries(eigenP).filter(([, p]) => lebt(p) && p.name && vorn(norm(p.name))).sort((a, b) => (b[1].n || 0) - (a[1].n || 0));
+  for (const [key, p] of eigene) dazu(key, p.name, abteilung(K, produkte(D), p.name, key), true);
   if (K) {
-    const kat = [];
     const genauIds = new Set();
     for (const [term, { e }] of K.index) if (genau(term)) genauIds.add(e.id);
+    const kat = [];
     for (const [term, { e, wort }] of K.index) if (genau(term) || (!genauIds.has(e.id) && vorn(term))) kat.push({ term, e, wort });
     const stufe = t => t.startsWith(n) ? 0 : t.includes(" " + n) ? 1 : 2;
     kat.sort((a, b) => stufe(a.term) - stufe(b.term) || a.term.length - b.term.length);
-    for (const { e, wort } of kat) { const k = e.id + "|" + sprache(e.id, wort); if (!out.has(k)) out.set(k, { name: wort, key: e.id, abt: e.abt, steht: offen.has(e.id) }); }
+    for (const { e, wort } of kat) dazu(e.id, wort, e.abt);
     // Ab 4 Buchstaben auch mitten im Wort, immer darunter (vom Nutzer, 16.12.2026: „zahnpasta“ → auch Kinderzahnpasta)
     if (n.length >= 4) {
       const innen = [];
-      const schon = new Set([...out.values()].map(x => x.key));
-      for (const [k2, p] of Object.entries(eigenP)) if (lebt(p) && p.name && !schon.has(k2) && drin(norm(p.name))) innen.push({ term: norm(p.name), name: p.name, key: k2, abt: abteilung(K, produkte(D), p.name, k2), eigen: true });
-      for (const [term, { e, wort }] of K.index) if (drin(term) && !vorn(term) && !schon.has(e.id)) innen.push({ term, name: wort, key: e.id, abt: e.abt });
-      const rang = x => ({ de: 0, x: 0, lb: 1, fr: 2 })[sprache(x.key, x.name)];
-      innen.sort((a, b) => rang(a) - rang(b) || a.term.length - b.term.length);
-      for (const x of innen) if (![...out.values()].some(y => y.key === x.key)) out.set(x.key + "|innen", { name: x.name, key: x.key, abt: x.abt, steht: offen.has(x.key), ...(x.eigen ? { eigen: true } : {}) });
+      for (const [k2, p] of Object.entries(eigenP)) if (lebt(p) && p.name && !out.has(k2) && drin(norm(p.name))) innen.push({ term: norm(p.name), name: p.name, key: k2, abt: abteilung(K, produkte(D), p.name, k2), eigen: true });
+      for (const [term, { e, wort }] of K.index) if (!out.has(e.id) && drin(term) && !vorn(term)) innen.push({ term, name: wort, key: e.id, abt: e.abt });
+      innen.sort((a, b) => a.term.length - b.term.length);
+      for (const x of innen) dazu(x.key, x.name, x.abt, x.eigen);
     }
   }
   return [...out.values()].slice(0, max);
@@ -1017,7 +1026,7 @@ function renderVorschlag() {
     const vs = vorschlaege(D, K, parseMenge(letztes)?.name || letztes, ids);
     const getippt = teile.length > 1 ? `${teile.length} Artikel eintragen: ${teile.map(t => esc((t.menge ? t.menge + " " : "") + t.name)).join(", ")}` : `„${esc(text.trim())}“ eintragen`;
     h += `<button class="vzeile" data-act="eintragen"><b>＋</b> <span>${getippt}</span></button>`;
-    h += vs.filter(x => norm(x.name) !== norm(teile[teile.length - 1]?.name)).map(x => `<button class="vzeile ${x.steht ? "steht" : ""}" data-act="vorschlagNehmen" data-name="${esc(x.name)}"><span class="ico" aria-hidden="true">${symbol(K, produkte(D), x.name, x.key)}</span><span>${esc(x.name)}</span><span class="rechts">${x.steht ? "steht schon drauf" : esc(ABT_NAME[x.abt] || "")}</span></button>`).join("");
+    h += vs.filter(x => norm(x.name) !== norm(teile[teile.length - 1]?.name)).map(x => `<button class="vzeile ${x.steht ? "steht" : ""}" data-act="vorschlagNehmen" data-name="${esc(x.name)}"><span class="ico" aria-hidden="true">${symbol(K, produkte(D), x.name, x.key)}</span><span>${esc(x.name)}${x.neben ? ` <span class="klein">· ${esc(x.neben)}</span>` : ""}</span><span class="rechts">${x.steht ? "steht schon drauf" : esc(ABT_NAME[x.abt] || "")}</span></button>`).join("");
   } else {
     h += schnellHtml();
   }
@@ -1478,7 +1487,7 @@ async function scanArtikel() {
     voll = offName(p) || marke; quelle = gef.label; abt = offAbteilung(p.categories_tags);
     const mitMarke = !marke || norm(voll).includes(norm(marke)) ? voll : marke + " " + voll;
     const e = katalogAusProdukt(K, p);
-    name = e ? e.de[0] : voll;
+    name = e ? anzeigeName(K, e.id, e.de[0]).name : voll;
     notiz = e ? mitMarke : (marke && marke !== voll ? marke : "");
   }
   $("#toast").style.display = "none";

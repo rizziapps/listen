@@ -75,10 +75,10 @@ if (gelesen) {
   ok(!(await p.locator("#scanner").isVisible()), "Scanner zu");
   ok((await p.textContent("#blatt .status")).includes("Open Beauty Facts"), "in der zweiten Datenbank gefunden: " + await p.textContent("#blatt .status"));
   ok(gefragt[0] === "world.openfoodfacts.org" && gefragt.length === 4, "erst Open Food Facts, dann die drei anderen: " + gefragt.join(", "));
-  ok(await p.inputValue("#sName") === "Zahnpasta", "Katalogname statt Markenname: " + await p.inputValue("#sName"));
+  ok(await p.inputValue("#sName") === "Zännseef", "Katalogname (luxemburgisch) statt Markenname: " + await p.inputValue("#sName"));
   ok(await p.inputValue("#sNotiz") === "Elmex Kinder Zahnpasta Erdbeere", "Marke und voller Name als Notiz: " + await p.inputValue("#sNotiz"));
   await p.click("[data-act=scanEintragen]");
-  ok((await p.locator("#koerper .zeile .name").allInnerTexts()).some(t => t.includes("Zahnpasta")), "eingetragen");
+  ok((await p.locator("#koerper .zeile .name").allInnerTexts()).some(t => t.includes("Zännseef")), "eingetragen");
   // zweiter Scan: Code bekannt, Kamera noch offen
   await p.click("[data-act=scanArtikel]");
   await p.waitForFunction(() => !document.querySelector("#scanner").classList.contains("da"), null, { timeout: 15000 }).catch(() => {});

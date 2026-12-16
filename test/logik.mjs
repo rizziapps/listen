@@ -203,10 +203,16 @@ gleich([e.doppelt.length, e.neu[0]?.felder.laden], [1, undefined], "Packliste: n
 const vs = L.vorschlaege(D, K, "pom", new Set(["haupt", "west"]));
 ok(vs.some(x => x.key === "obst:apfel") && vs.some(x => x.key === "obst:kartoffeln" && x.steht), "Vorschläge in allen Sprachen, „steht schon drauf“");
 ok(L.vorschlaege(D, K, "Grom", new Set(["west"]))[0].name.startsWith("Gromper"), "Luxemburgisch vorgeschlagen");
-{ const vt = L.vorschlaege(L.leererStand(), K, "toilett", new Set()).map(x => x.name); ok(vt.includes("Toilettenpapier") && vt.includes("Toilettëpabeier"), "„toilett“: Deutsch und Luxemburgisch: " + vt); }
+{ const k = L.vorschlaege(L.leererStand(), K, "kartoff", new Set())[0]; gleich([k.name, k.neben], ["Gromperen", "Kartoffeln"], "deutsch getippt: Luxemburgisch vorn, Deutsch daneben"); }
+{ const k = L.vorschlaege(L.leererStand(), K, "pommes de t", new Set())[0]; gleich([k.name, k.neben], ["Gromperen", "Kartoffeln"], "französisch getippt: genauso"); }
+{ const vj = L.vorschlaege(L.leererStand(), K, "jogurt", new Set()); ok(vj.some(x => x.name === "Drénkyoghurt" && x.neben === "Trinkjoghurt"), "„jogurt“ zeigt Drénkyoghurt · Trinkjoghurt (vom Nutzer, 16.12.2026)"); }
+{ const k = L.vorschlaege(L.leererStand(), K, "Okra", new Set())[0]; gleich([k.name, k.neben], ["Okra", ""], "ohne luxemburgisches Wort: Deutsch"); }
+{ const vt = L.vorschlaege(L.leererStand(), K, "toilett", new Set()); const t = vt.find(x => x.key.endsWith(":toilettenpapier")); ok(t && t.name === "Toilettëpabeier" && t.neben === "Toilettenpapier" && vt.filter(x => x === t || x.key === t.key).length === 1, "„toilett“: eine Zeile, Luxemburgisch vorn, Deutsch daneben (vom Nutzer, 16.12.2026)"); }
 { const v = q => L.vorschlaege(L.leererStand(), K, q, new Set()).map(x => x.name);
-  gleich(v("zahnpasta"), ["Zahnpasta", "Kinderzahnpasta"], "mitten im Wort: darunter (vom Nutzer, 16.12.2026)");
-  gleich(v("pasta").slice(0, 3), ["Pasta", "Zahnpasta", "Kinderzahnpasta"], "„pasta“: Anfang zuerst, Deutsch vor Luxemburgisch");
+  const kk = q => L.vorschlaege(L.leererStand(), K, q, new Set()).map(x => x.key.split(":")[1]);
+  gleich(kk("zahnpasta"), ["zahnpasta", "kinderzahnpasta"], "mitten im Wort: darunter (vom Nutzer, 16.12.2026)");
+  gleich(v("zahnpasta")[0], "Zännseef", "Zahnpasta heißt Zännseef (erstes luxemburgisches Wort)");
+  gleich(kk("pasta").slice(0, 3), ["nudeln", "zahnpasta", "kinderzahnpasta"], "„pasta“: Anfang zuerst (Pasta = Nudeln)");
   ok(!v("zah").includes("Kinderzahnpasta"), "unter 4 Buchstaben nicht mitten im Wort");
   // Lose Schreibweise (vom Nutzer, 16.12.2026): „jogurt“ findet auch Trink- und Sojajoghurt und Eigenes
   const keys = q => L.vorschlaege(L.leererStand(), K, q, new Set()).map(x => x.key);
