@@ -232,7 +232,7 @@ select.textfeld{appearance:none;-webkit-appearance:none}
 <script>
 "use strict";
 /* ===================== Logik ===================== (kein DOM bis „Oberfläche“; Test: node test/logik.mjs) */
-const FASSUNG = "16.12.2026 m";
+const FASSUNG = "16.12.2026 n";
 // Adresse des Cloudflare-Workers (worker/ANLEITUNG.md). Leer = alles nur auf diesem Handy.
 const WORKER_URL = "https://listen.rjtp6r9s9h.workers.dev";
 
@@ -569,7 +569,7 @@ function eintragPlan(D, K, text, listeId, jetzt, trotzdem) {
   }
   return { neu, doppelt };
 }
-function vorschlaege(D, K, text, listeIds, max = 8) {
+function vorschlaege(D, K, text, listeIds, max = 10) {
   const n = norm(text);
   if (!n) return [];
   const offen = offeneSchluessel(D, listeIds);
@@ -585,6 +585,16 @@ function vorschlaege(D, K, text, listeIds, max = 8) {
     for (const [term, { e, wort }] of K.index) if (term.startsWith(n) || term.includes(" " + n)) kat.push({ term, e, wort });
     kat.sort((a, b) => (a.term.startsWith(n) ? 0 : 1) - (b.term.startsWith(n) ? 0 : 1) || a.term.length - b.term.length);
     for (const { e, wort } of kat) { const k = e.id + "|" + sprache(e.id, wort); if (!out.has(k)) out.set(k, { name: wort, key: e.id, abt: e.abt, steht: offen.has(e.id) }); }
+    // Ab 4 Buchstaben auch mitten im Wort, immer darunter (vom Nutzer, 16.12.2026: „zahnpasta“ → auch Kinderzahnpasta)
+    if (n.length >= 4) {
+      const innen = [];
+      const schon = new Set([...out.values()].map(x => x.key));
+      for (const [k2, p] of Object.entries(produkte(D))) if (lebt(p) && p.name && !schon.has(k2) && norm(p.name).includes(n)) innen.push({ term: norm(p.name), name: p.name, key: k2, abt: abteilung(K, produkte(D), p.name, k2), eigen: true });
+      for (const [term, { e, wort }] of K.index) if (term.includes(n) && !term.startsWith(n) && !term.includes(" " + n) && !schon.has(e.id)) innen.push({ term, name: wort, key: e.id, abt: e.abt });
+      const rang = x => ({ de: 0, x: 0, lb: 1, fr: 2 })[sprache(x.key, x.name)];
+      innen.sort((a, b) => rang(a) - rang(b) || a.term.length - b.term.length);
+      for (const x of innen) if (![...out.values()].some(y => y.key === x.key)) out.set(x.key + "|innen", { name: x.name, key: x.key, abt: x.abt, steht: offen.has(x.key), ...(x.eigen ? { eigen: true } : {}) });
+    }
   }
   return [...out.values()].slice(0, max);
 }
