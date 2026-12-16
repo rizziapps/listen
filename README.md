@@ -9,4 +9,4 @@ Kundenkarten, Mitteilungen im Haushalt. Eine HTML-Datei, Server als Cloudflare-W
 - Entscheidungen: [docs/IDEEN.md](docs/IDEEN.md) · Aufbau: [docs/BAUPLAN.md](docs/BAUPLAN.md)
 - Luxemburgisch prüfen: [docs/KATALOG-LB.md](docs/KATALOG-LB.md)
 
-Fremder Code: `vendor/zxing.min.js` — [@zxing/library](https://github.com/zxing-js/library) 0.21.3, Apache-2.0.
+Fremder Code: `vendor/zxing-wasm-reader.js` und `vendor/zxing_reader.wasm` — [zxing-wasm](https://github.com/Sec-ant/zxing-wasm) 3.1.9 (MIT) mit [zxing-cpp](https://github.com/zxing-cpp/zxing-cpp) (Apache-2.0).

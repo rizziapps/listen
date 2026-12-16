@@ -178,10 +178,14 @@ select.textfeld{appearance:none;-webkit-appearance:none}
 /* Scanner */
 #scanner{position:fixed;inset:0;background:#000;z-index:45;display:none;flex-direction:column}
 #scanner.da{display:flex}
-#scanner video{flex:1;width:100%;object-fit:cover}
-#scanner .rahmen{position:absolute;left:10%;right:10%;top:35%;height:22%;border:3px solid rgba(255,255,255,.85);border-radius:16px;pointer-events:none}
-#scanner .scanunten{padding:14px 16px 26px;background:#000;color:#fff;text-align:center}
-#scanner .scanunten .knopf{margin-top:10px}
+#scanner video{flex:1;width:100%;min-height:0;object-fit:cover}
+#scanner .rahmen{position:absolute;left:10%;right:10%;top:35%;height:22%;border:3px solid rgba(255,255,255,.9);border-radius:16px;pointer-events:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.35);overflow:hidden;transition:border-color .15s}
+#scanner .strich{position:absolute;left:8%;right:8%;top:12%;height:3px;border-radius:2px;background:#4ADE80;box-shadow:0 0 10px 2px rgba(74,222,128,.7);animation:scanstrich 1.4s ease-in-out infinite alternate}
+@keyframes scanstrich{to{top:85%}}
+#scanner.got .rahmen{border-color:#4ADE80}
+#scanner.got .strich{display:none}
+#scanner .scanunten{position:relative;z-index:1;padding:14px 16px 26px;background:#000;color:#fff;text-align:center}
+#scanner .scanunten .knopf{margin-top:0}
 /* Start */
 #start{display:none}
 .startseite #start{display:block}
@@ -228,13 +232,13 @@ select.textfeld{appearance:none;-webkit-appearance:none}
 <div id="blatt"><div class="griff"></div><button class="blattx" data-act="blattZu" aria-label="Schließen">✕</button><div class="innen" id="blattInnen"></div></div>
 <div id="toast"><div class="in"><span id="toastText"></span><button id="toastKnopf"></button></div></div>
 <div id="gross"><button class="zu" data-act="grossZu" aria-label="Schließen">✕</button><div class="laden" id="grossLaden"></div><div class="bez" id="grossBez"></div><div id="grossCode"></div><div class="nummer" id="grossNummer"></div><div class="tipp">Kasse liest nicht? Helligkeit im Kontrollzentrum ganz hochziehen. Der Bildschirm bleibt an, solange die Karte offen ist.</div></div>
-<div id="scanner"><video id="scanVideo" playsinline muted></video><div class="rahmen"></div><div class="scanunten"><div id="scanText">Strichcode in den Rahmen halten</div><button class="knopf zwei" data-act="scanZu">Abbrechen</button></div></div>
+<div id="scanner"><video id="scanVideo" playsinline muted autoplay></video><div class="rahmen"><div class="strich"></div></div><div class="scanunten"><div id="scanText">Strichcode in den Rahmen halten</div><div class="reihe"><button class="knopf zwei" data-act="scanTippen">Nummer tippen</button><button class="knopf" data-act="scanZu">Abbrechen</button></div></div></div>
 
 <script src="katalog.js"></script>
 <script>
 "use strict";
 /* ===================== Logik ===================== (kein DOM bis „Oberfläche“; Test: node test/logik.mjs) */
-const FASSUNG = "16.12.2026 t";
+const FASSUNG = "16.12.2026 u";
 // Adresse des Cloudflare-Workers (worker/ANLEITUNG.md). Leer = alles nur auf diesem Handy.
 const WORKER_URL = "https://listen.rjtp6r9s9h.workers.dev";
 
@@ -718,6 +722,49 @@ function offAbteilung(tags) {
   const t = (tags || []).join(" ");
   for (const [re, abt] of OFF_ABT) if (re.test(t)) return abt;
   return "";
+}
+// Strichcodes beim Scannen: Artikel nur EAN/UPC mit gültiger Prüfziffer, Kundenkarten alles Lesbare
+const SCAN_FORMATE = { artikel: ["EAN13", "EAN8", "UPCA", "UPCE"], karte: [] };
+function scanGueltig(code, format, art) {
+  code = String(code || "").trim();
+  if (art !== "artikel") return code.length > 0;
+  if (/UPCE/i.test(format || "")) return /^\d{8}$/.test(code);          // UPC-E prüft der Leser selbst
+  if (/^\d{12}$/.test(code)) code = "0" + code;                         // UPC-A = EAN-13 mit führender 0
+  return eanGueltig(code);
+}
+// Open Food Facts & Co.: welche Datenbanken, in dieser Reihenfolge
+const OFF_QUELLEN = [["world.openfoodfacts.org", "Open Food Facts"], ["world.openbeautyfacts.org", "Open Beauty Facts"], ["world.openproductsfacts.org", "Open Products Facts"], ["world.openpetfoodfacts.org", "Open Pet Food Facts"]];
+const OFF_FELDER = "product_name,product_name_de,product_name_fr,product_name_en,generic_name,generic_name_de,generic_name_fr,brands,categories_tags,quantity";
+function offName(p) {
+  return String(p.product_name_de || p.product_name_fr || p.product_name || p.product_name_en || p.generic_name_de || p.generic_name || "").replace(/\s+/g, " ").trim();
+}
+// Welcher Katalog-Artikel steckt im Produktnamen? „Heinz Curry Ketchup Original“ → Ketchup.
+// Längste Wortgruppe zuerst. Mehrere Treffer gleich langer Gruppen: der, dessen Wort in den
+// Kategorien steht; sonst im Deutschen das längste Wort („Kinder Zahnpasta Erdbeere“ → Zahnpasta,
+// „Curry Ketchup“ → Ketchup), in anderen Sprachen lieber keiner als ein falscher.
+function katalogAusProdukt(K, p) {
+  const kat = norm((p.categories_tags || []).join(" ").replace(/\b\w\w:/g, "").replace(/-/g, " "));
+  const namen = [[p.generic_name_de, true], [p.product_name_de, true], [p.generic_name, false], [p.product_name, false], [p.generic_name_fr, false], [p.product_name_fr, false]];
+  for (const [name, deutsch] of namen) {
+    const w = String(name || "").split(/[\s,/()+\-–&]+/).filter(Boolean);
+    for (let len = Math.min(3, w.length); len >= 1; len--) {
+      const treffer = [];
+      for (let i = 0; i + len <= w.length; i++) {
+        const teil = w.slice(i, i + len).join(" ");
+        if (teil.length < 4) continue;
+        const e = katalogTreffer(K, teil);
+        if (e && !treffer.some(t => t.e === e)) treffer.push({ e, teil: norm(teil) });
+      }
+      if (treffer.length === 1) return treffer[0].e;
+      if (treffer.length > 1) {
+        const inKat = treffer.filter(t => kat.includes(t.teil));
+        if (inKat.length === 1) return inKat[0].e;
+        if (deutsch) return treffer.reduce((a, t) => t.teil.length >= a.teil.length ? t : a).e;
+        break;
+      }
+    }
+  }
+  return null;
 }
 
 // ---------- Kurzhilfen für die Oberfläche ----------
@@ -1285,65 +1332,132 @@ async function karteZeigen(id) {
 function grossZu() { $("#gross").classList.remove("da"); try { WAKE && WAKE.release(); } catch (e) { /* egal */ } WAKE = null; }
 
 // ---------- Scannen ----------
-let SCAN = null;
-function zxingLaden() {
-  if (window.ZXing) return Promise.resolve();
-  return new Promise((ok, nein) => { const s = document.createElement("script"); s.src = "vendor/zxing.min.js"; s.onload = ok; s.onerror = () => nein(new Error("Lesemodul fehlt")); document.head.appendChild(s); });
+// Wie akaf.lu: Kamera selbst öffnen (1280×720), der Leser (zxing-cpp als WebAssembly) schaut alle
+// 120 ms ins laufende Bild. Ein Code gilt erst, wenn er zweimal hintereinander gleich gelesen wurde.
+// Die Kamera bleibt nach dem Scannen 90 s an, sonst fragt das iPhone vor jedem Scan neu.
+let SCAN = null, KAMERA = null, KAMERA_UHR = null, LESER = null;
+const KAMERA_HALTEN = 90000;
+const kameraLebt = s => !!s && s.getVideoTracks().some(t => t.readyState === "live");
+function kameraAus() { clearTimeout(KAMERA_UHR); if (KAMERA) KAMERA.getTracks().forEach(t => t.stop()); KAMERA = null; }
+function kameraParken(stream) { KAMERA = stream; clearTimeout(KAMERA_UHR); KAMERA_UHR = setTimeout(kameraAus, KAMERA_HALTEN); if (document.hidden) kameraAus(); }
+document.addEventListener("visibilitychange", () => { if (document.hidden && !SCAN) kameraAus(); });
+addEventListener("pagehide", kameraAus);
+function leserLaden() {
+  if (LESER) return LESER;
+  LESER = new Promise((ok, nein) => {
+    const s = document.createElement("script"); s.src = "vendor/zxing-wasm-reader.js";
+    s.onload = () => {
+      window.ZXingWASM.prepareZXingModule({ overrides: { locateFile: (pfad, vorne) => pfad.endsWith(".wasm") ? new URL("vendor/" + pfad, location.href).href : vorne + pfad }, fireImmediately: true });
+      ok(window.ZXingWASM);
+    };
+    s.onerror = () => { LESER = null; nein(new Error("Lesemodul fehlt (offline?)")); };
+    document.head.appendChild(s);
+  });
+  return LESER;
 }
-async function scannen() {
+// Ausschnitt des Videos, der unter dem Rahmen liegt (plus Rand) — das Video ist per object-fit:cover beschnitten
+function scanAusschnitt(video, rahmen) {
+  const vw = video.videoWidth, vh = video.videoHeight, r = video.getBoundingClientRect(), f = rahmen.getBoundingClientRect();
+  if (!r.width || !f.width) return { x: 0, y: 0, w: vw, h: vh };
+  const s = Math.max(r.width / vw, r.height / vh), ox = (r.width - vw * s) / 2, oy = (r.height - vh * s) / 2;
+  let x = (f.left - r.left - ox) / s, y = (f.top - r.top - oy) / s, w = f.width / s, h = f.height / s;
+  x -= w * .1; w *= 1.2; y -= h * .5; h *= 2;
+  x = Math.max(0, x); y = Math.max(0, y); w = Math.min(vw - x, w); h = Math.min(vh - y, h);
+  return { x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h) };
+}
+function scannen(art = "artikel") {
+  scanStopp();
   $("#scanText").textContent = "Strichcode in den Rahmen halten";
+  $("#scanner").classList.remove("got");
   $("#scanner").classList.add("da");
   const video = $("#scanVideo");
   return new Promise(async (fertig) => {
-    let erledigt = false;
-    const ende = (wert) => { if (erledigt) return; erledigt = true; scanStopp(); fertig(wert); };
-    SCAN = { ende, stopp: [] };
+    const me = { art, aus: false, stream: null };
+    me.ende = (wert) => { if (me.aus) return; scanStopp(); fertig(wert); };
+    SCAN = me;
+    me.langsam = setTimeout(() => { if (!me.aus) $("#scanText").textContent = "Klappt nicht? Etwas weiter weg und ruhig halten — oder Nummer tippen."; }, 12000);
     try {
-      if ("BarcodeDetector" in window) {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
-        SCAN.stopp.push(() => stream.getTracks().forEach(t => t.stop()));
-        video.srcObject = stream; await video.play();
-        const det = new BarcodeDetector();
-        const schleife = async () => {
-          if (erledigt) return;
-          try { const r = await det.detect(video); if (r.length) return ende({ text: r[0].rawValue, format: r[0].format }); } catch (e) { /* weiter */ }
-          setTimeout(schleife, 200);
-        };
-        schleife();
-      } else {
-        await zxingLaden();
-        const leser = new ZXing.BrowserMultiFormatReader();
-        SCAN.stopp.push(() => leser.reset());
-        await leser.decodeFromConstraints({ video: { facingMode: "environment" } }, video, (r) => { if (r) ende({ text: r.getText(), format: String(r.getBarcodeFormat()) }); });
-      }
+      clearTimeout(KAMERA_UHR);
+      if (kameraLebt(KAMERA)) { me.stream = KAMERA; KAMERA = null; }
+      else { kameraAus(); me.stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } } }); }
+      if (me.aus) { kameraParken(me.stream); return; }
+      video.srcObject = me.stream;
+      video.play().catch(() => {});
+      const Z = await leserLaden();
+      const leinwand = document.createElement("canvas"), ctx = leinwand.getContext("2d", { willReadFrequently: true });
+      const formate = SCAN_FORMATE[art] || [];
+      let letzter = "", beschaeftigt = false;
+      const takt = async () => {
+        if (me.aus) return;
+        if (!beschaeftigt && video.readyState >= 2 && video.videoWidth) {
+          beschaeftigt = true;
+          try {
+            const a = scanAusschnitt(video, $("#scanner .rahmen"));
+            leinwand.width = a.w; leinwand.height = a.h;
+            ctx.drawImage(video, a.x, a.y, a.w, a.h, 0, 0, a.w, a.h);
+            const r = await Z.readBarcodes(ctx.getImageData(0, 0, a.w, a.h), { formats: formate, tryHarder: true, maxNumberOfSymbols: 1 });
+            const treffer = r.find(b => b.isValid && scanGueltig(b.text, b.format, art));
+            if (me.aus) return;
+            if (treffer && treffer.text === letzter) {
+              try { navigator.vibrate && navigator.vibrate(60); } catch (e) { /* egal */ }
+              $("#scanner").classList.add("got");
+              setTimeout(() => me.ende({ text: treffer.text, format: treffer.format }), 180);
+              return;
+            }
+            if (treffer) letzter = treffer.text;
+          } catch (e) { /* nächstes Bild */ }
+          beschaeftigt = false;
+        }
+        setTimeout(takt, 120);
+      };
+      takt();
     } catch (e) {
-      $("#scanText").textContent = /Permission|NotAllowed/i.test(e && e.name + e.message) ? "Kein Zugriff auf die Kamera. Einstellungen → Safari → Kamera erlauben." : "Kamera geht nicht: " + (e && e.message || e);
+      if (!me.aus) $("#scanText").textContent = /Permission|NotAllowed/i.test(e && e.name + e.message) ? "Kein Zugriff auf die Kamera. Einstellungen → Safari → Kamera erlauben." : "Kamera geht nicht: " + (e && e.message || e);
     }
   });
 }
 function scanStopp() {
-  if (SCAN) { SCAN.stopp.forEach(f => { try { f(); } catch (e) { /* egal */ } }); }
-  const v = $("#scanVideo"); try { v.pause(); v.srcObject = null; } catch (e) { /* egal */ }
+  const me = SCAN; SCAN = null;
+  if (me) { me.aus = true; clearTimeout(me.langsam); if (me.stream) kameraParken(me.stream); }
   $("#scanner").classList.remove("da");
+  const v = $("#scanVideo"); try { v.srcObject = null; } catch (e) { /* egal */ }
+}
+function scanTippen() {
+  const me = SCAN;
+  if (!me) return;
+  const t = prompt(me.art === "artikel" ? "Nummer unter dem Strichcode:" : "Kartennummer:");
+  if (t == null || !t.trim() || SCAN !== me) return;
+  me.ende({ text: me.art === "artikel" ? t.replace(/\s/g, "") : t.trim(), format: "getippt" });
 }
 async function scanArtikel() {
-  const r = await scannen();
+  const r = await scannen("artikel");
   if (!r) return;
   const code = r.text.trim();
   const P = produkte(D);
   const bekannt = Object.entries(P).find(([, p]) => lebt(p) && Array.isArray(p.codes) && p.codes.includes(code));
   if (bekannt) { eintragen(bekannt[1].name); meldung(bekannt[1].name + " eingetragen"); return; }
-  let name = "", abt = "", marke = "";
-  meldung("Suche " + code + " …", "", null, 8000);
-  try {
-    const ctl = new AbortController(); setTimeout(() => ctl.abort(), 7000);
-    const j = await (await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=product_name,product_name_de,product_name_fr,brands,categories_tags`, { signal: ctl.signal })).json();
-    if (j && j.product) { const p = j.product; name = p.product_name_de || p.product_name_fr || p.product_name || ""; marke = (p.brands || "").split(",")[0].trim(); abt = offAbteilung(p.categories_tags); }
-  } catch (e) { /* offline oder unbekannt */ }
+  let name = "", abt = "", notiz = "", quelle = "", voll = "";
+  meldung("Suche " + code + " …", "", null, 9000);
+  const ctl = new AbortController(); setTimeout(() => ctl.abort(), 8000);
+  const holen = async ([host, label]) => {
+    const j = await (await fetch(`https://${host}/api/v2/product/${encodeURIComponent(code)}.json?fields=${OFF_FELDER}`, { signal: ctl.signal })).json();
+    if (j && j.product && (offName(j.product) || j.product.brands)) return { p: j.product, label };
+    throw new Error("nicht da");
+  };
+  let gef = null;
+  try { gef = await holen(OFF_QUELLEN[0]); } catch (e) { try { gef = await Promise.any(OFF_QUELLEN.slice(1).map(holen)); } catch (x) { /* offline oder unbekannt */ } }
+  if (gef) {
+    const p = gef.p, marke = (p.brands || "").split(",")[0].trim();
+    voll = offName(p) || marke; quelle = gef.label; abt = offAbteilung(p.categories_tags);
+    const mitMarke = !marke || norm(voll).includes(norm(marke)) ? voll : marke + " " + voll;
+    const e = katalogAusProdukt(K, p);
+    name = e ? e.de[0] : voll;
+    notiz = e ? mitMarke : (marke && marke !== voll ? marke : "");
+  }
   $("#toast").style.display = "none";
   const h = `<div class="blattkopf"><input id="sName" value="${esc(name)}" placeholder="Wie heißt das?" autocomplete="off"><button class="knopf klein" data-act="scanEintragen">Eintragen</button></div>
-    <div class="status">${name ? "Gefunden bei Open Food Facts" + (marke ? " · " + esc(marke) : "") + "." : "Unbekannter Code " + esc(code) + " — einmal benennen, die App merkt ihn sich."}</div>
-    <div class="etikett">Sorte, Marke</div><input id="sNotiz" class="textfeld" value="${esc(marke)}" autocomplete="off">`;
+    <div class="status">${gef ? "Gefunden bei " + esc(quelle) + ": " + esc(voll) + "." : "Unbekannter Code " + esc(code) + " — einmal benennen, die App merkt ihn sich."}</div>
+    <div class="etikett">Sorte, Marke</div><input id="sNotiz" class="textfeld" value="${esc(notiz)}" autocomplete="off">`;
   blattOeffnen(h, "scan", code, null);
   BLATT.abt = abt;
   if (!name) setTimeout(() => $("#sName").focus(), 50);
@@ -1457,6 +1571,7 @@ const AKTION = {
   eingabeZu() { EINGABE_OFFEN = false; ZULETZT = null; $("#neu").blur(); renderVorschlag(); },
   scanArtikel() { scanArtikel(); },
   scanZu() { if (SCAN) SCAN.ende(null); else scanStopp(); },
+  scanTippen() { scanTippen(); },
   scanEintragen() { scanEintragen(); },
   async gehe() {
     if (LOKAL) return;
@@ -1546,7 +1661,7 @@ const AKTION = {
   async scanKarte() {
     const merk = { laden: $("#kLaden").value, bez: $("#kBez").value, st: BLATT.st, id: BLATT.id };
     $("#blatt").style.visibility = "hidden";
-    const r = await scannen();
+    const r = await scannen("karte");
     $("#blatt").style.visibility = "";
     if (r) { $("#kNummer").value = r.text.trim(); if (/qr/i.test(r.format)) meldung("QR-Code: die App zeigt an der Kasse nur die Nummer. Klappt das nicht, bitte sagen."); }
     void merk;

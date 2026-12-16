@@ -1,7 +1,6 @@
 // node test/logik.mjs — Logik der App (Block zwischen „Logik“ und „Oberfläche“ in index.html) und Katalog.
 // Gegenprobe: node test/logik.mjs --gegenprobe (verdirbt Code-128-Tabelle und Abteilungsregel, muss rot werden)
 import { readFileSync } from "node:fs";
-import { createRequire } from "node:module";
 import vm from "node:vm";
 import * as W from "../worker/worker.js";
 
@@ -14,7 +13,7 @@ if (GEGEN) {
 const ctx = { window: {}, crypto: globalThis.crypto, btoa, atob, Intl, console };
 vm.createContext(ctx);
 vm.runInContext(readFileSync(new URL("../katalog.js", import.meta.url), "utf8"), ctx);
-vm.runInContext(code + "\n;globalThis.__L = { norm, katalogBauen, katalogTreffer, produktSchluessel, abteilung, parseEingabe, parseMenge, mengePlus, mengeEinheit, leererStand, mischen, lokalAendern, antwortAnwenden, einkaufsAnsicht, fertigPlan, eintragPlan, vorschlaege, oftGekauft, sicherungBauen, sicherungEinspielen, ean13Muster, ean8Muster, code128Muster, eanGueltig, kartenFormat, strichcodeSvg, offAbteilung, istDringend, tagPlus, tagVon, codeArt, C128, ABTEILUNGEN, ABT_ICO, symbol, FERTIGE, LISTENARTEN, merkEintrag, fertigeAnlegen };", ctx);
+vm.runInContext(code + "\n;globalThis.__L = { norm, katalogBauen, katalogTreffer, produktSchluessel, abteilung, parseEingabe, parseMenge, mengePlus, mengeEinheit, leererStand, mischen, lokalAendern, antwortAnwenden, einkaufsAnsicht, fertigPlan, eintragPlan, vorschlaege, oftGekauft, sicherungBauen, sicherungEinspielen, ean13Muster, ean8Muster, code128Muster, eanGueltig, kartenFormat, strichcodeSvg, offAbteilung, istDringend, tagPlus, tagVon, codeArt, C128, ABTEILUNGEN, ABT_ICO, symbol, FERTIGE, LISTENARTEN, merkEintrag, fertigeAnlegen, scanGueltig, katalogAusProdukt, offName, SCAN_FORMATE };", ctx);
 const L = ctx.__L;
 
 let fehler = 0, n = 0;
@@ -248,22 +247,32 @@ ok(L.C128.length === 107 && L.C128.slice(0, 106).every(p => [...p].reduce((s, c)
 gleich([L.eanGueltig("4006381333931"), L.eanGueltig("4006381333932"), L.eanGueltig("96385074")], [true, false, true], "EAN-Prüfziffer");
 gleich(L.ean13Muster("4006381333931").length, 95, "EAN-13 95 Module");
 gleich([L.kartenFormat("4006381333931"), L.kartenFormat("96385074"), L.kartenFormat("2900123456789"), L.kartenFormat("ABC-123"), L.kartenFormat("ä")], ["ean13", "ean8", "code128", "code128", "text"], "Format automatisch");
-const require = createRequire(import.meta.url);
-const ZX = require("../vendor/zxing.min.js");
-function lesen(muster, formate) {
+// derselbe Leser wie in der App: zxing-cpp als WebAssembly (vendor/)
+const ZW = new Function(readFileSync(new URL("../vendor/zxing-wasm-reader.js", import.meta.url), "utf8") + ";return ZXingWASM;")();
+ZW.prepareZXingModule({ overrides: { wasmBinary: readFileSync(new URL("../vendor/zxing_reader.wasm", import.meta.url)).buffer }, fireImmediately: true });
+async function lesen(muster, formate) {
   const q = 12, skala = 3, breite = (muster.length + 2 * q) * skala, hoehe = 60;
-  const pix = new Uint8ClampedArray(breite * hoehe).fill(255);
-  for (let x = 0; x < muster.length; x++) if (muster[x] === "1") for (let s = 0; s < skala; s++) for (let y = 0; y < hoehe; y++) pix[y * breite + (x + q) * skala + s] = 0;
-  const quelle = new ZX.RGBLuminanceSource(pix, breite, hoehe);
-  const leser = new ZX.MultiFormatReader();
-  const hints = new Map([[ZX.DecodeHintType.POSSIBLE_FORMATS, formate], [ZX.DecodeHintType.TRY_HARDER, true]]);
-  try { return leser.decode(new ZX.BinaryBitmap(new ZX.HybridBinarizer(quelle)), hints).getText(); } catch (x) { return "(nicht lesbar)"; }
+  const pix = new Uint8ClampedArray(breite * hoehe * 4).fill(255);
+  for (let x = 0; x < muster.length; x++) if (muster[x] === "1") for (let s = 0; s < skala; s++) for (let y = 0; y < hoehe; y++) { const o = (y * breite + (x + q) * skala + s) * 4; pix[o] = pix[o + 1] = pix[o + 2] = 0; }
+  const r = await ZW.readBarcodes({ width: breite, height: hoehe, data: pix }, { formats: formate, tryHarder: true });
+  return r.length ? r[0].text : "(nicht lesbar)";
 }
-const F = ZX.BarcodeFormat;
-gleich(lesen(L.ean13Muster("4006381333931"), [F.EAN_13]), "4006381333931", "EAN-13 lesbar");
-gleich(lesen(L.ean13Muster("5449000000996"), [F.EAN_13]), "5449000000996", "EAN-13 (Cola) lesbar");
-gleich(lesen(L.ean8Muster("96385074"), [F.EAN_8]), "96385074", "EAN-8 lesbar");
-for (const t of ["2900123456789", "Cactus-0042", "12345678901234567890", "1234567", "ABCdef 99", "~{}|"]) gleich(lesen(L.code128Muster(t), [F.CODE_128]), t, "Code 128 lesbar: " + t);
+gleich(await lesen(L.ean13Muster("4006381333931"), L.SCAN_FORMATE.artikel), "4006381333931", "EAN-13 lesbar");
+gleich(await lesen(L.ean13Muster("5449000000996"), L.SCAN_FORMATE.artikel), "5449000000996", "EAN-13 (Cola) lesbar");
+gleich(await lesen(L.ean8Muster("96385074"), L.SCAN_FORMATE.artikel), "96385074", "EAN-8 lesbar");
+for (const t of ["2900123456789", "Cactus-0042", "12345678901234567890", "1234567", "ABCdef 99", "~{}|"]) gleich(await lesen(L.code128Muster(t), L.SCAN_FORMATE.karte), t, "Code 128 lesbar: " + t);
+gleich(await lesen(L.code128Muster("Cactus-0042"), L.SCAN_FORMATE.artikel), "(nicht lesbar)", "Artikel-Scan nimmt keine Kundenkarte (Code 128)");
+// Scan: Prüfziffer, Kundenkarte, Katalog aus dem Produktnamen
+gleich([L.scanGueltig("4006381333931", "EAN13", "artikel"), L.scanGueltig("4006381333932", "EAN13", "artikel"), L.scanGueltig("036000291452", "UPCA", "artikel"), L.scanGueltig("12345", "EAN13", "artikel"), L.scanGueltig("Cactus-0042", "Code128", "karte"), L.scanGueltig(" ", "Code128", "karte")], [true, false, true, false, true, false], "Scan-Prüfung");
+const kat = p => (L.katalogAusProdukt(K, p) || { de: ["–"] }).de[0];
+gleich(kat({ product_name: "Curry Ketchup Original", brands: "Heinz" }), "–", "Curry Ketchup ohne Sprache: zwei Treffer → keiner");
+gleich(kat({ product_name_de: "Curry Ketchup Original" }), "Ketchup", "Curry Ketchup (deutsch) → Ketchup");
+gleich(kat({ product_name: "Tomato Ketchup", product_name_fr: "Ketchup aux tomates" }), "Ketchup", "Tomato Ketchup → Ketchup");
+gleich(kat({ product_name: "Lait demi-écrémé UHT" }), "Fettarme Milch", "Lait demi-écrémé UHT → Fettarme Milch");
+gleich(kat({ product_name_de: "Kinder Zahnpasta Erdbeere" }), "Zahnpasta", "Kinder Zahnpasta Erdbeere → Zahnpasta (längstes Wort)");
+gleich(kat({ product_name: "Ketchup au curry", categories_tags: ["en:sauces", "en:ketchup"] }), "Ketchup", "französisch, zwei Treffer, Kategorie entscheidet");
+gleich(kat({ product_name: "Xyzzy Spezial" }), "–", "Unbekanntes → kein Katalogartikel");
+gleich(L.offName({ product_name_fr: "  Ketchup   aux tomates " }), "Ketchup aux tomates", "OFF-Name aufgeräumt");
 ok(L.strichcodeSvg("4006381333931").startsWith("<svg"), "SVG");
 gleich(L.strichcodeSvg("ä"), "", "nicht zeichenbar → leer");
 

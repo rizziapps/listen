@@ -24,8 +24,8 @@ Host in der Umgebung freigegeben. Der Browsertest setzt `WORKER_URL` immer selbs
 | `katalog.js` | 617 Artikel, je Zeile `Deutsch;Französisch;Luxemburgisch;Emoji`, `|` = Synonyme. **Emoji neben dem Wort** (vom Nutzer, 16.12.2026: neben, nie statt des Worts): 343 Artikel mit eigenem, sonst das der Abteilung (`ABT_ICO`, eigene Wörter 🛒 bis verschoben), `symbol()`; nur Einkauf/Vorlage/Einkaufen/Vorschläge, nicht Pack- und Merklisten; nur Emojis bis Version 14 (Test). **Luxemburgisch aus dem LOD** (vom Nutzer gewünscht, 16.12.2026), mit Mehrzahl; `?` = nicht im LOD, von Claude |
 | `worker/worker.js` | Cloudflare-Worker (D1-Binding `DB`, Cron stündlich), legt Tabellen selbst an |
 | `sw.js`, `manifest.webmanifest`, `bilder/` | offline (erst Netz, dann Speicher), Mitteilungen, Symbole. App-Icon „B“ (vom Nutzer gewählt): Quelle `bilder/icon.svg`, PNG 180 voll (iPhone), 192/512 auf 80 % mit Rand (Android-Maske) |
-| `vendor/zxing.min.js` | Strichcode-Leser @zxing/library 0.21.3 (Apache-2.0, `vendor/zxing-LICENSE.txt`), nur geladen, wenn das Gerät kein `BarcodeDetector` hat (iPhone) |
-| `test/` | `worker.mjs` (nachgebautes D1 auf `node:sqlite`, `d1.mjs`), `logik.mjs`, `oberflaeche.mjs` (Playwright) |
+| `vendor/zxing-wasm-reader.js` + `vendor/zxing_reader.wasm` | Strichcode-Leser zxing-wasm 3.1.9 (MIT, `vendor/zxing-wasm-LICENSE.txt`) = zxing-cpp als WebAssembly (Apache-2.0, `vendor/zxing-LICENSE.txt`), ~1 MB, erst beim ersten Scannen geladen, auf allen Geräten (kein `BarcodeDetector` mehr) |
+| `test/` | `worker.mjs` (nachgebautes D1 auf `node:sqlite`, `d1.mjs`), `logik.mjs`, `oberflaeche.mjs` (Playwright), `scanner.mjs` (Playwright mit Kamera-Attrappe) |
 
 ## Wie es gebaut ist (das Wichtigste)
 
@@ -69,7 +69,7 @@ Host in der Umgebung freigegeben. Der Browsertest setzt `WORKER_URL` immer selbs
 
 ## Tests (vor jedem Push alle drei, jeder einzeln)
 
-- `node test/worker.mjs` · `node test/logik.mjs` · `node test/oberflaeche.mjs` — jeweils mit `--gegenprobe` (muss anschlagen).
+- `node test/worker.mjs` · `node test/logik.mjs` · `node test/oberflaeche.mjs` · `node test/scanner.mjs` — jeweils mit `--gegenprobe` (muss anschlagen).
   `oberflaeche.mjs --bilder <ordner>` macht Bildschirmfotos.
 - **LOD (lod.lu)** ist in der Umgebung freigegeben. Schnittstelle ohne Anmeldung: `GET https://lod.lu/api/de/search?lang=de&query=Kartoffel`
   (`results[].word_lb`, `meanings[].translation`; mit `lang=fr` französisch, `lang=lb` luxemburgisch) und
@@ -105,3 +105,17 @@ abhaken — nichts ist Pflicht. Prüffrage bei jeder Idee: Merkt jemand davon et
 - `FASSUNG` in der App bei jeder Änderung hochzählen (iPhone hält alte Dateien im Zwischenspeicher).
 - Mitteilungen gehen auf dem iPhone nur aus der installierten Home-Bildschirm-App.
 - Browser-Tests: Playwright ist vorinstalliert, Seite 390 px breit, `type()` statt `fill()`.
+
+## Scanner (Fassung 16.12.2026 u, vom Nutzer nach dem Vergleich mit akaf.lu)
+
+Anlass: Bei uns „sprang“ die Kamera am iPhone, wenn der Code ins Bild kam, und ein zweites Mal vor dem Ergebnis; akaf.lu
+(Web-App eines Freundes, gleiches iPhone) sprang nicht und las mehr Codes (Heinz Curry Ketchup). Der Nutzer hat die
+iPhone-Erklärung (Makro-Umschaltung) zu Recht verworfen: gleiches Gerät, also liegt es an der App. Umgebaut nach dem
+Vorbild von akaf.lu (eigener Code, nichts kopiert):
+- Kamera selbst öffnen, `facingMode: {ideal:"environment"}`, **1280×720**; vorher öffnete die alte Bibliothek sie ohne Auflösung.
+- Leser **zxing-cpp (WebAssembly)** statt @zxing/library, alle 120 ms auf den Bildausschnitt unter dem Rahmen (`scanAusschnitt`, rechnet `object-fit:cover` zurück, mit Rand).
+- Ein Code gilt erst, wenn er **zweimal hintereinander** gleich gelesen ist; Artikel nur EAN-13/8, UPC-A/E mit Prüfziffer (`scanGueltig`), Kundenkarten alles (`SCAN_FORMATE`).
+- Beim Treffer kein Anhalten des Videos mehr (zweiter Sprung): Rahmen grün, nach 180 ms zu. Kamera bleibt **90 s** an (`kameraParken`), sonst fragt das iPhone vor jedem Scan; aus beim Verlassen der App.
+- Grüner Strich läuft auf und ab, Rand abgedunkelt, Knopf „Nummer tippen“, nach 12 s Hinweis.
+- Suche in **Open Food Facts, dann Open Beauty / Products / Pet Food Facts** (`OFF_QUELLEN`). `katalogAusProdukt` macht aus dem Produktnamen den Katalogartikel („Heinz Curry Ketchup Original“ → Ketchup), der volle Name mit Marke wird Notiz; Name bleibt im Blatt änderbar.
+- **Am iPhone noch nicht ausprobiert** — ob der Sprung weg ist, sieht nur der Nutzer. Im Testbrowser liest er ein Kamerabild mit EAN-13 (`test/scanner.mjs`).
