@@ -55,7 +55,9 @@ Host in der Umgebung freigegeben. Der Browsertest setzt `WORKER_URL` immer selbs
 - **Wischen** (vom Nutzer, 16.12.2026, Fassung h): Zeile nach links = von der Liste nehmen (roter Grund „Löschen“, ab 35 % bzw.
   120 px), Meldung mit Rückgängig; senkrecht bleibt Scrollen; der Klick danach wird geschluckt (`WISCH_KLICK`). Rechts wischen gibt es nicht.
 - **Fertige Listen** (vom Nutzer, 16.12.2026, Fassung i): `FERTIGE` (Wocheneinkauf = Vorlage, Ferien = Packliste,
-  Grillabend = Vorlage), im Blatt „Neue Liste“ oben wählbar; legt eine normale Liste an (Name + Zahl, falls schon da), danach frei änderbar.
+  Grillabend = Vorlage). **Stehen von Anfang an in der Listen-Ansicht** (vom Nutzer, Fassung k): `fertigeAnlegen` nach dem ersten
+  Abgleich, einmal je Handy/Konto (`D.fertige`), feste ids `f-<id>` / `f-<id>-<n>` (zwei Handys → dieselbe Liste), nur was das
+  Handy nicht kennt und ohne Liste gleichen Namens — Gelöschtes/Geändertes bleibt so. Zusätzlich im Blatt „Neue Liste“ wählbar (Name + Zahl).
 - **Merk- und Packlisten sind frei** (vom Nutzer, 16.12.2026, Fassung j): keine Katalog-Vorschläge beim Tippen. Merkliste: ein
   Eintrag je Eingabe (Komma bleibt, keine Menge), `merkEintrag` zieht Telefon (≥ 6 Ziffern) und Link heraus → „Anrufen“/„Link“;
   Adresse nur über „mehr …“. Packliste: Komma trennt weiter, Menge ja, Schnellleiste ohne Einheiten.

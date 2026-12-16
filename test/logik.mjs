@@ -14,7 +14,7 @@ if (GEGEN) {
 const ctx = { window: {}, crypto: globalThis.crypto, btoa, atob, Intl, console };
 vm.createContext(ctx);
 vm.runInContext(readFileSync(new URL("../katalog.js", import.meta.url), "utf8"), ctx);
-vm.runInContext(code + "\n;globalThis.__L = { norm, katalogBauen, katalogTreffer, produktSchluessel, abteilung, parseEingabe, parseMenge, mengePlus, mengeEinheit, leererStand, mischen, lokalAendern, antwortAnwenden, einkaufsAnsicht, fertigPlan, eintragPlan, vorschlaege, oftGekauft, sicherungBauen, sicherungEinspielen, ean13Muster, ean8Muster, code128Muster, eanGueltig, kartenFormat, strichcodeSvg, offAbteilung, istDringend, tagPlus, tagVon, codeArt, C128, ABTEILUNGEN, ABT_ICO, symbol, FERTIGE, LISTENARTEN, merkEintrag };", ctx);
+vm.runInContext(code + "\n;globalThis.__L = { norm, katalogBauen, katalogTreffer, produktSchluessel, abteilung, parseEingabe, parseMenge, mengePlus, mengeEinheit, leererStand, mischen, lokalAendern, antwortAnwenden, einkaufsAnsicht, fertigPlan, eintragPlan, vorschlaege, oftGekauft, sicherungBauen, sicherungEinspielen, ean13Muster, ean8Muster, code128Muster, eanGueltig, kartenFormat, strichcodeSvg, offAbteilung, istDringend, tagPlus, tagVon, codeArt, C128, ABTEILUNGEN, ABT_ICO, symbol, FERTIGE, LISTENARTEN, merkEintrag, fertigeAnlegen };", ctx);
 const L = ctx.__L;
 
 let fehler = 0, n = 0;
@@ -51,6 +51,20 @@ for (const f of L.FERTIGE) {
   ok(L.LISTENARTEN.some(x => x[0] === f.art) && teile.length >= 10 && teile.every(t => t.name && !t.menge), "Fertige Liste " + f.name + ": " + teile.length);
   const ks = teile.map(t => L.produktSchluessel(K, t.name));
   gleich(ks.filter((x, i) => ks.indexOf(x) !== i), [], "Fertige Liste " + f.name + " ohne Doppelte");
+}
+// Fertige Listen von Anfang an (vom Nutzer, 16.12.2026): feste ids, nichts doppelt, Gelöschtes kommt nicht wieder
+{
+  const D4 = L.leererStand();
+  const a1 = L.fertigeAnlegen(D4, K, 1);
+  gleich(a1.filter(x => x[0] === "liste").map(x => x[1] + ":" + x[2].art), ["f-woche:vorlage", "f-ferien:pack", "f-grill:vorlage"], "drei Listen mit festen ids");
+  for (const [art, id, f] of a1) L.lokalAendern(D4, art, id, f, 1);
+  gleich(L.fertigeAnlegen(D4, K, 2), [], "zweimal: nichts Neues");
+  L.lokalAendern(D4, "liste", "f-grill", { geloescht: true }, 3);
+  L.lokalAendern(D4, "liste", "f-woche", { name: "Unser Wocheneinkauf" }, 3);
+  gleich(L.fertigeAnlegen(D4, K, 4), [], "gelöscht/umbenannt: kommt nicht wieder");
+  const D5 = L.leererStand();
+  L.lokalAendern(D5, "liste", "x", { name: "Grillabend", art: "vorlage" }, 1);
+  ok(!L.fertigeAnlegen(D5, K, 2).some(x => x[1] === "f-grill"), "eigene Liste gleichen Namens: keine zweite");
 }
 // Merkliste: ein Eintrag, Telefon und Link heraus (vom Nutzer, 16.12.2026)
 gleich(L.merkEintrag("Pizzeria Da Mario, Westende 058 23 45 67"), { tel: "058 23 45 67", name: "Pizzeria Da Mario, Westende" }, "Merk: Name + Telefon, Komma bleibt");

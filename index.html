@@ -232,7 +232,7 @@ select.textfeld{appearance:none;-webkit-appearance:none}
 <script>
 "use strict";
 /* ===================== Logik ===================== (kein DOM bis „Oberfläche“; Test: node test/logik.mjs) */
-const FASSUNG = "16.12.2026 j";
+const FASSUNG = "16.12.2026 k";
 // Adresse des Cloudflare-Workers (worker/ANLEITUNG.md). Leer = alles nur auf diesem Handy.
 const WORKER_URL = "https://listen.rjtp6r9s9h.workers.dev";
 
@@ -516,6 +516,24 @@ function offeneSchluessel(D, listeIds) {
 // Neue Artikel aus einer Eingabe. Doppelte (gleiches Produkt, auch in anderer Sprache) werden gemeldet.
 // Merkliste (vom Nutzer, 16.12.2026: Telefonnummern, kurze Sätze, Adressen): ein Eintrag je Eingabe, keine Kommas,
 // keine Mengen; Telefonnummer und Link werden herausgezogen (→ Knöpfe „Anrufen“, „Link“), der Rest ist der Text.
+// Die drei fertigen Listen stehen von Anfang an in der Listen-Ansicht (vom Nutzer, 16.12.2026). Feste ids je Haushalt
+// („f-grill“, „f-grill-3“): legen zwei Handys sie gleichzeitig an, ist es dieselbe Liste. Angelegt wird nur, was das Handy
+// noch gar nicht kennt (auch nicht gelöscht) und wofür es keine Liste gleichen Namens gibt — Gelöschtes kommt nie wieder,
+// Geändertes wird nicht überschrieben. Einmal je Handy und Konto (`D.fertige`), erst nach dem ersten Abgleich.
+function fertigeAnlegen(D, K, jetzt) {
+  const aend = [];
+  const namen = new Set(listen(D).map(l => norm(l.name)));
+  FERTIGE.forEach((f, nr) => {
+    const lid = "f-" + f.id;
+    if (D.ents.liste[lid] || namen.has(norm(f.name))) return;
+    aend.push(["liste", lid, { name: f.name, art: f.art, farbe: FARBEN[(nr * 3 + 4) % FARBEN.length], einkauf: true, erinnern: "" }]);
+    parseEingabe(f.text.replace(/ \| /g, " oder ")).forEach(({ name, menge }, i) => {
+      const aid = lid + "-" + i;
+      if (!D.ents.artikel[aid]) aend.push(["artikel", aid, { liste: lid, name, menge, p: produktSchluessel(K, name), erledigt: null }]);
+    });
+  });
+  return aend;
+}
 function merkEintrag(text) {
   let rest = String(text || "").replace(/\s+/g, " ").trim();
   const out = {};
@@ -778,6 +796,7 @@ function abgemeldet() {
 // Hauptliste anlegen, falls es sie noch nicht gibt (feste id → zwei Handys gleichzeitig ergeben eine)
 function grundausstattung() {
   if (!D.ents.liste.haupt) lokalAendern(D, "liste", "haupt", { name: "Einkauf", art: "einkauf", einkauf: true, farbe: "" }, Date.now());
+  if (!D.fertige) { const jetzt = Date.now(); for (const [art, id, f] of fertigeAnlegen(D, K, jetzt)) lokalAendern(D, art, id, f, jetzt); D.fertige = true; baldAbgleichen(); }
   if (!D.ents.liste[E.ziel] || !lebt(D.ents.liste[E.ziel])) E.ziel = "haupt";
 }
 function aendern(art, id, felder) {

@@ -197,15 +197,21 @@ await A.click("[data-act=listeNeu]");
 await A.click("#blatt .blattx");
 ok(!(await A.evaluate(() => document.body.classList.contains("offen"))), "✕ schließt");
 
-// Fertige Liste übernehmen (vom Nutzer, 16.12.2026)
-await A.click("[data-act=listeNeu]");
-await A.click("[data-act=fertigeNehmen][data-w=grill]");
-ok((await A.textContent("#kopf h1")).includes("Grillabend") && (await namen(A)).includes("Grillkohle") && (await namen(A)).length >= 15, "Grillabend mit Einträgen angelegt");
+// Fertige Listen stehen von Anfang an da, je einmal, auch bei Anna (vom Nutzer, 16.12.2026)
+await sync(A); await sync(B); await sync(A);
+const lnamen = async p => (await texte(p, ".listzeile .name"));
+ok((await lnamen(A)).filter(n => ["Wocheneinkauf", "Ferien", "Grillabend"].includes(n)).length === 3, "drei fertige Listen da: " + (await lnamen(A)));
+await B.click("nav [data-tab=listen]");
+ok((await lnamen(B)).filter(n => ["Wocheneinkauf", "Ferien", "Grillabend"].includes(n)).length === 3, "bei Anna dieselben, nicht doppelt: " + (await lnamen(B)));
+await B.click("nav [data-tab=einkaufen]");
+await A.click(".listzeile:has-text('Grillabend')");
+ok((await namen(A)).includes("Grillkohle") && (await namen(A)).length >= 15, "Grillabend mit Einträgen");
 await A.click("[data-act=listenZurueck]");
+// Nochmal über „Neue Liste“ (z. B. nach dem Löschen): eigener Name
 await A.click("[data-act=listeNeu]");
 await A.click("[data-act=fertigeNehmen][data-w=grill]");
-ok((await A.textContent("#kopf h1")).includes("Grillabend 2"), "zweites Mal: eigener Name");
-for (const n of ["Grillabend 2", "Grillabend"]) { await A.click("[data-act=listeBearbeiten]"); await A.click("[data-act=listeLoeschen]"); if (n === "Grillabend 2") { await A.click(".listzeile:has-text('Grillabend')"); } }
+ok((await A.textContent("#kopf h1")).includes("Grillabend 2"), "nochmal genommen: eigener Name");
+await A.click("[data-act=listeBearbeiten]"); await A.click("[data-act=listeLoeschen]");
 
 // Merkliste: ein Eintrag mit Telefon, keine Katalog-Vorschläge (vom Nutzer, 16.12.2026)
 await A.click("[data-act=listeNeu]");
