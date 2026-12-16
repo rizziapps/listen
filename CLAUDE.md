@@ -54,6 +54,8 @@ Host in der Umgebung freigegeben. Der Browsertest setzt `WORKER_URL` immer selbs
   Einkaufen: „Hallo Name 👋“, Abteilungen als farbige Köpfe (`ABT_FARBE`, `abtKopf`), Listen-Seite als Karten mit Farbstreifen.
 - **Wischen** (vom Nutzer, 16.12.2026, Fassung h): Zeile nach links = von der Liste nehmen (roter Grund „Löschen“, ab 35 % bzw.
   120 px), Meldung mit Rückgängig; senkrecht bleibt Scrollen; der Klick danach wird geschluckt (`WISCH_KLICK`). Rechts wischen gibt es nicht.
+- **Fertige Listen** (vom Nutzer, 16.12.2026, Fassung i): `FERTIGE` (Wocheneinkauf = Vorlage, Ferien = Packliste,
+  Grillabend = Vorlage), im Blatt „Neue Liste“ oben wählbar; legt eine normale Liste an (Name + Zahl, falls schon da), danach frei änderbar.
 - **Produkt** = Katalog-id (`obst:kartoffeln`) oder `x:<wort>`; trägt Laden, Abteilung (für den Haushalt), Strichcodes, Zähler.
   Doppelte werden über das Produkt erkannt, also auch über Sprachen („Steht schon drauf: Gromperen“).
 - Abteilung: eigene Zuordnung → Katalog (mit Plural-Varianten) → Wortteil am Ende („…joghurt“) → Sonstiges.

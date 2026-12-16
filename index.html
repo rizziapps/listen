@@ -232,7 +232,7 @@ select.textfeld{appearance:none;-webkit-appearance:none}
 <script>
 "use strict";
 /* ===================== Logik ===================== (kein DOM bis „Oberfläche“; Test: node test/logik.mjs) */
-const FASSUNG = "16.12.2026 h";
+const FASSUNG = "16.12.2026 i";
 // Adresse des Cloudflare-Workers (worker/ANLEITUNG.md). Leer = alles nur auf diesem Handy.
 const WORKER_URL = "https://listen.rjtp6r9s9h.workers.dev";
 
@@ -247,6 +247,12 @@ const FARBEN = ["#DC2626", "#EA580C", "#CA8A04", "#16A34A", "#0891B2", "#2563EB"
 const LISTENARTEN = [["einkauf", "Einkauf", "Erscheint beim Einkaufen, nach Abteilungen"], ["pack", "Packliste", "Abhaken, später neu starten"], ["vorlage", "Vorlage", "Immer wieder dasselbe: auswählen → in den Einkauf"], ["merken", "Merkliste", "Restaurants, Telefonnummern, Ideen"]];
 const EINHEITEN = ["Stk", "g", "kg", "l", "ml", "Pkg", "Dose", "Flasche", "Bund"];
 const KOPF_FARBEN = [["#CCE7E4", "#0F4F4A"], ["#F2E3C6", "#6B4A0F"], ["#DCE3F9", "#1E3A8A"], ["#F9DDE6", "#831843"], ["#E5E7EB", "#374151"]];
+// Fertige Listen zum Übernehmen (vom Nutzer, 16.12.2026): beim Anlegen einer neuen Liste wählbar, danach frei änderbar
+const FERTIGE = [
+  { id: "woche", ico: "🛒", name: "Wocheneinkauf", art: "vorlage", text: "Milch, Brot, Eier, Butter, Käse, Joghurt, Schinken, Äpfel, Bananen, Tomaten, Gurke, Salat, Kartoffeln, Zwiebeln, Nudeln, Reis, Kaffee, Wasser, Toilettenpapier, Küchenrolle" },
+  { id: "ferien", ico: "🧳", name: "Ferien", art: "pack", text: "Ausweis | Reisepass, Krankenkassenkarte, Führerschein, Handy-Ladekabel, Kopfhörer, Sonnenbrille, Sonnencreme, Zahnbürste, Zahnpasta, Duschgel, Shampoo, Deo, Medikamente, Pflaster, Unterwäsche, Socken, T-Shirts, Hosen, Pullover, Schlafanzug, Badesachen, Handtuch, Regenjacke, Schuhe, Bücher | Spiele" },
+  { id: "grill", ico: "🔥", name: "Grillabend", art: "vorlage", text: "Grillwurst, Steak, Hähnchen, Merguez, Baguette, Grillkohle, Ofenanzünder, Ketchup, Senf, Grillsoße, Kartoffelsalat, Salat, Tomaten, Mais, Feta, Bier, Wasser, Servietten, Pappteller" },
+];
 const OFT_START = ["Milch", "Brot", "Eier", "Butter", "Bananen", "Äpfel", "Käse", "Joghurt", "Kaffee", "Toilettenpapier", "Tomaten", "Nudeln"];
 
 function norm(s) {
@@ -1115,6 +1121,7 @@ function listeBlatt(id) {
   const st = { art: l.art || "einkauf", farbe: l.farbe || "", einkauf: l.einkauf !== false, privat: !!l.privat };
   const darfPrivat = neu || !l._von || !D.ich || l._von === D.ich.id;
   let h = `<div class="blattkopf"><input id="lName" value="${esc(l.name || "")}" placeholder="Name, z. B. Westende" autocomplete="off"><button class="knopf klein" data-act="listeSpeichern">${neu ? "Anlegen" : "Fertig"}</button></div>
+    ${neu ? `<div class="etikett">Oder eine fertige nehmen</div><div class="wrapchips">${FERTIGE.map(f => `<button class="chip" data-act="fertigeNehmen" data-w="${f.id}">${f.ico} ${esc(f.name)} <span style="opacity:.55">· ${esc(LISTENARTEN.find(x => x[0] === f.art)[1])}</span></button>`).join("")}</div><div class="status" style="margin-top:4px">Danach kannst du alles ändern, streichen und dazuschreiben.</div>` : ""}
     <div class="etikett">Art</div><div class="wrapchips" id="lArt"></div><div class="status" id="lArtText" style="margin-top:4px"></div>
     <div class="etikett">Farbe</div><div class="wrapchips" id="lFarbe"></div>
     <div id="lEinkauf"></div>
@@ -1134,6 +1141,21 @@ function listeBlatt(id) {
   chips();
   const p = $("#lPrivat"); p && p.addEventListener("change", () => { st.privat = p.checked; });
   if (neu) setTimeout(() => $("#lName").focus(), 50);
+}
+function fertigeNehmen(fid) {
+  const f = FERTIGE.find(x => x.id === fid);
+  if (!f) return;
+  const namen = new Set(listen(D).map(l => l.name));
+  let name = f.name, i = 2;
+  while (namen.has(name)) name = f.name + " " + i++;
+  const id = neueId(), jetzt = Date.now();
+  aendern("liste", id, { name, art: f.art, farbe: FARBEN[listen(D).length % FARBEN.length], einkauf: true, erinnern: "" });
+  const plan = eintragPlan(D, K, f.text.replace(/ \| /g, " oder "), id, jetzt, true);
+  for (const n of plan.neu) lokalAendern(D, "artikel", n.id, n.felder, jetzt);
+  speichern(); baldAbgleichen();
+  blattZu();
+  E.tab = "listen"; E.liste = id; render(); window.scrollTo(0, 0);
+  meldung(`„${name}“ mit ${plan.neu.length} Einträgen angelegt`);
 }
 function listeSpeichern() {
   const st = BLATT.st, id = BLATT.id || neueId();
@@ -1409,6 +1431,7 @@ const AKTION = {
   lArt(el) { BLATT.st.art = el.dataset.w; BLATT.chips(); },
   lFarbe(el) { BLATT.st.farbe = el.dataset.w; BLATT.chips(); },
   listeSpeichern() { listeSpeichern(); },
+  fertigeNehmen(el) { fertigeNehmen(el.dataset.w); },
   listeLoeschen() {
     const id = BLATT.id, l = D.ents.liste[id];
     if (!confirm(`„${l.name}“ mit allen Einträgen löschen?`)) return;

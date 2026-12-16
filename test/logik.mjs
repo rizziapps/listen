@@ -14,7 +14,7 @@ if (GEGEN) {
 const ctx = { window: {}, crypto: globalThis.crypto, btoa, atob, Intl, console };
 vm.createContext(ctx);
 vm.runInContext(readFileSync(new URL("../katalog.js", import.meta.url), "utf8"), ctx);
-vm.runInContext(code + "\n;globalThis.__L = { norm, katalogBauen, katalogTreffer, produktSchluessel, abteilung, parseEingabe, parseMenge, mengePlus, mengeEinheit, leererStand, mischen, lokalAendern, antwortAnwenden, einkaufsAnsicht, fertigPlan, eintragPlan, vorschlaege, oftGekauft, sicherungBauen, sicherungEinspielen, ean13Muster, ean8Muster, code128Muster, eanGueltig, kartenFormat, strichcodeSvg, offAbteilung, istDringend, tagPlus, tagVon, codeArt, C128, ABTEILUNGEN, ABT_ICO, symbol };", ctx);
+vm.runInContext(code + "\n;globalThis.__L = { norm, katalogBauen, katalogTreffer, produktSchluessel, abteilung, parseEingabe, parseMenge, mengePlus, mengeEinheit, leererStand, mischen, lokalAendern, antwortAnwenden, einkaufsAnsicht, fertigPlan, eintragPlan, vorschlaege, oftGekauft, sicherungBauen, sicherungEinspielen, ean13Muster, ean8Muster, code128Muster, eanGueltig, kartenFormat, strichcodeSvg, offAbteilung, istDringend, tagPlus, tagVon, codeArt, C128, ABTEILUNGEN, ABT_ICO, symbol, FERTIGE, LISTENARTEN };", ctx);
 const L = ctx.__L;
 
 let fehler = 0, n = 0;
@@ -45,6 +45,13 @@ gleich(K.eintraege.filter(e => e.ico && !einEmoji(e.ico)).map(e => e.id + " " + 
 ok(K.eintraege.filter(e => e.ico).length >= 300, "Emojis für " + K.eintraege.filter(e => e.ico).length + " Artikel");
 gleich([L.symbol(K, {}, "Äpfel"), L.symbol(K, {}, "Gromperen"), L.symbol(K, {}, "Quark"), L.symbol(K, {}, "Spülmaschinentabs"), L.symbol(K, {}, "Schrauben")], ["🍎", "🥔", "🥛", "🧹", "🛒"], "Zeichen: Katalog, Luxemburgisch, Abteilung, eigenes Wort");
 gleich(L.symbol(K, { "x:schrauben": { name: "Schrauben", abt: "haushalt" } }, "Schrauben"), "🧹", "eigenes Wort verschoben → Zeichen der Abteilung");
+// Fertige Listen (vom Nutzer, 16.12.2026): gültige Art, alles einzeln eintragbar, nichts doppelt
+for (const f of L.FERTIGE) {
+  const teile = L.parseEingabe(f.text.replace(/ \| /g, " oder "));
+  ok(L.LISTENARTEN.some(x => x[0] === f.art) && teile.length >= 10 && teile.every(t => t.name && !t.menge), "Fertige Liste " + f.name + ": " + teile.length);
+  const ks = teile.map(t => L.produktSchluessel(K, t.name));
+  gleich(ks.filter((x, i) => ks.indexOf(x) !== i), [], "Fertige Liste " + f.name + " ohne Doppelte");
+}
 gleich([T("Miel"), T("miel"), T("Mehl")], ["backen:mehl", "backen:mehl", "backen:mehl"], "Miel = Mehl (vom Nutzer, 16.12.2026)");
 gleich([T("Milch"), T("Mëllech"), T("lait")], Array(3).fill("milch:milch"), "Milch");
 gleich([T("Äpfel"), T("apfel"), T("Äppel")], Array(3).fill("obst:apfel"), "Umlaute egal");
