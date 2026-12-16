@@ -18,7 +18,7 @@ in `index.html` leer → die App läuft dann nur lokal auf einem Handy (so gewol
 | Datei | Was |
 |---|---|
 | `index.html` | die App; Logik zwischen `/* ===== Logik` und `/* ===== Oberfläche` fasst kein DOM an |
-| `katalog.js` | 617 Artikel, je Zeile `Deutsch;Französisch;Luxemburgisch`, `|` = Synonyme. **Luxemburgisch aus dem LOD** (vom Nutzer gewünscht, 16.12.2026), mit Mehrzahl; `?` = nicht im LOD, von Claude |
+| `katalog.js` | 617 Artikel, je Zeile `Deutsch;Französisch;Luxemburgisch;Emoji`, `|` = Synonyme. **Emoji neben dem Wort** (vom Nutzer, 16.12.2026: neben, nie statt des Worts): 343 Artikel mit eigenem, sonst das der Abteilung (`ABT_ICO`, eigene Wörter 🛒 bis verschoben), `symbol()`; nur Einkauf/Vorlage/Einkaufen/Vorschläge, nicht Pack- und Merklisten; nur Emojis bis Version 14 (Test). **Luxemburgisch aus dem LOD** (vom Nutzer gewünscht, 16.12.2026), mit Mehrzahl; `?` = nicht im LOD, von Claude |
 | `worker/worker.js` | Cloudflare-Worker (D1-Binding `DB`, Cron stündlich), legt Tabellen selbst an |
 | `sw.js`, `manifest.webmanifest`, `bilder/` | offline (erst Netz, dann Speicher), Mitteilungen, Symbole |
 | `vendor/zxing.min.js` | Strichcode-Leser @zxing/library 0.21.3 (Apache-2.0, `vendor/zxing-LICENSE.txt`), nur geladen, wenn das Gerät kein `BarcodeDetector` hat (iPhone) |

@@ -65,8 +65,8 @@ await A.click("#neu");
 for (const c of "2 l Milch, Gromp") { await A.keyboard.type(c); await sync(A); }
 ok(await A.inputValue("#neu") === "2 l Milch, Gromp", "Text bleibt beim Neuzeichnen");
 ok(await A.evaluate(() => document.activeElement.id) === "neu", "Fokus bleibt");
-ok((await texte(A, "#vorschlag .vzeile")).some(t => /^Gromper\b/.test(t)), "Vorschlag Luxemburgisch");
-await A.locator("#vorschlag .vzeile", { hasText: /^Gromper(?!e)/ }).first().click();
+ok((await texte(A, "#vorschlag .vzeile")).some(t => /^\P{L}*Gromper\b/u.test(t)), "Vorschlag Luxemburgisch");
+await A.locator("#vorschlag .vzeile", { hasText: /^\P{L}*Gromper(?!e)/u }).first().click();
 ok(await A.evaluate(() => document.activeElement.id) === "neu", "nach Vorschlag weitertippen");
 let nm = await namen(A);
 ok(nm.includes("Milch") && nm.includes("Gromper"), "Milch und Gromper eingetragen: " + nm);

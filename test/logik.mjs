@@ -9,12 +9,12 @@ const GEGEN = process.argv.includes("--gegenprobe");
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 let code = html.slice(html.indexOf("/* ===================== Logik"), html.indexOf("/* ===================== Oberfläche"));
 if (GEGEN) {
-  code = code.replace('"212222 222122', '"222122 212222').replace("w.length > t.length && w.endsWith(t)", "false");
+  code = code.replace('"212222 222122', '"222122 212222').replace("w.length > t.length && w.endsWith(t)", "false").replace('fisch: "🐟"', 'fisch: "x"');
 }
 const ctx = { window: {}, crypto: globalThis.crypto, btoa, atob, Intl, console };
 vm.createContext(ctx);
 vm.runInContext(readFileSync(new URL("../katalog.js", import.meta.url), "utf8"), ctx);
-vm.runInContext(code + "\n;globalThis.__L = { norm, katalogBauen, katalogTreffer, produktSchluessel, abteilung, parseEingabe, parseMenge, mengePlus, mengeEinheit, leererStand, mischen, lokalAendern, antwortAnwenden, einkaufsAnsicht, fertigPlan, eintragPlan, vorschlaege, oftGekauft, sicherungBauen, sicherungEinspielen, ean13Muster, ean8Muster, code128Muster, eanGueltig, kartenFormat, strichcodeSvg, offAbteilung, istDringend, tagPlus, tagVon, codeArt, C128, ABTEILUNGEN };", ctx);
+vm.runInContext(code + "\n;globalThis.__L = { norm, katalogBauen, katalogTreffer, produktSchluessel, abteilung, parseEingabe, parseMenge, mengePlus, mengeEinheit, leererStand, mischen, lokalAendern, antwortAnwenden, einkaufsAnsicht, fertigPlan, eintragPlan, vorschlaege, oftGekauft, sicherungBauen, sicherungEinspielen, ean13Muster, ean8Muster, code128Muster, eanGueltig, kartenFormat, strichcodeSvg, offAbteilung, istDringend, tagPlus, tagVon, codeArt, C128, ABTEILUNGEN, ABT_ICO, symbol };", ctx);
 const L = ctx.__L;
 
 let fehler = 0, n = 0;
@@ -37,6 +37,14 @@ gleich(doppelt.map(([w, es]) => w + "→" + es.join("/")), [], "Wort in zwei Pro
 
 const T = name => L.katalogTreffer(K, name)?.id;
 gleich([T("Gromperen"), T("Kartoffeln"), T("pommes de terre"), T("Kartoffel"), T("PATATES")], Array(5).fill("obst:kartoffeln"), "drei Sprachen, ein Produkt");
+// Emojis neben dem Wort (vom Nutzer, 16.12.2026): je eines, auch auf älteren iPhones (bis Emoji 14, iOS 15.4)
+const NEUER = /[\u{1FA75}-\u{1FA77}\u{1FA87}-\u{1FA8F}\u{1FAAD}-\u{1FAAF}\u{1FABB}-\u{1FABF}\u{1FACE}-\u{1FACF}\u{1FADA}-\u{1FADF}\u{1FAE8}-\u{1FAEF}\u{1FAF7}-\u{1FAFF}‍]/u;
+const einEmoji = x => typeof x === "string" && /^\p{RGI_Emoji}$/v.test(x) && !NEUER.test(x);
+ok(L.ABTEILUNGEN.every(([k]) => einEmoji(L.ABT_ICO[k])), "jede Abteilung hat ein Zeichen");
+gleich(K.eintraege.filter(e => e.ico && !einEmoji(e.ico)).map(e => e.id + " " + e.ico), [], "Katalog-Emojis gültig");
+ok(K.eintraege.filter(e => e.ico).length >= 300, "Emojis für " + K.eintraege.filter(e => e.ico).length + " Artikel");
+gleich([L.symbol(K, {}, "Äpfel"), L.symbol(K, {}, "Gromperen"), L.symbol(K, {}, "Quark"), L.symbol(K, {}, "Spülmaschinentabs"), L.symbol(K, {}, "Schrauben")], ["🍎", "🥔", "🥛", "🧹", "🛒"], "Zeichen: Katalog, Luxemburgisch, Abteilung, eigenes Wort");
+gleich(L.symbol(K, { "x:schrauben": { name: "Schrauben", abt: "haushalt" } }, "Schrauben"), "🧹", "eigenes Wort verschoben → Zeichen der Abteilung");
 gleich([T("Miel"), T("miel"), T("Mehl")], ["backen:mehl", "backen:mehl", "backen:mehl"], "Miel = Mehl (vom Nutzer, 16.12.2026)");
 gleich([T("Milch"), T("Mëllech"), T("lait")], Array(3).fill("milch:milch"), "Milch");
 gleich([T("Äpfel"), T("apfel"), T("Äppel")], Array(3).fill("obst:apfel"), "Umlaute egal");

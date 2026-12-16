@@ -55,6 +55,8 @@ h2{margin:22px 0 6px;font-size:13px;font-weight:600;color:var(--t2);text-transfo
 .zeile.weg .name{text-decoration:line-through;color:var(--t3)}
 .zeile.weg .sub,.zeile.weg .menge{color:var(--t3)}
 .zeile .text{flex:1;min-width:0}
+.ico{font-size:20px;line-height:1;width:24px;text-align:center;flex:none;margin-right:-4px}
+.zeile.weg .ico{opacity:.45}
 .zeile .name{font-size:17px;font-weight:500;overflow-wrap:anywhere}
 .zeile .sub{font-size:13px;color:var(--t2);margin-top:1px}
 .zeile .menge{font-size:15px;color:var(--t2);font-weight:500;white-space:nowrap}
@@ -197,12 +199,14 @@ select.textfeld{appearance:none;-webkit-appearance:none}
 <script>
 "use strict";
 /* ===================== Logik ===================== (kein DOM bis „Oberfläche“; Test: node test/logik.mjs) */
-const FASSUNG = "16.12.2026 a";
+const FASSUNG = "16.12.2026 b";
 // Adresse des Cloudflare-Workers (worker/ANLEITUNG.md). Leer = alles nur auf diesem Handy.
 const WORKER_URL = "";
 
 const ABTEILUNGEN = [["obst","Obst & Gemüse"],["brot","Brot & Gebäck"],["milch","Milch, Käse & Eier"],["fleisch","Fleisch & Wurst"],["fisch","Fisch"],["kuehl","Kühlregal"],["tk","Tiefkühl"],["vorrat","Nudeln, Reis & Vorrat"],["backen","Backen & Gewürze"],["fruehstueck","Frühstück, Kaffee & Süßes"],["snacks","Snacks"],["getraenke","Getränke"],["drogerie","Drogerie"],["haushalt","Haushalt & Putzen"],["baby","Baby"],["tier","Tier"],["sonstiges","Sonstiges"]];
 const ABT_NAME = Object.fromEntries(ABTEILUNGEN);
+// Zeichen je Abteilung: für Artikel ohne eigenes Emoji im Katalog (und eigene Wörter)
+const ABT_ICO = { obst: "🥕", brot: "🍞", milch: "🥛", fleisch: "🥩", fisch: "🐟", kuehl: "🥡", tk: "❄️", vorrat: "🥫", backen: "🧂", fruehstueck: "☕", snacks: "🍿", getraenke: "🥤", drogerie: "🧴", haushalt: "🧹", baby: "🍼", tier: "🐾", sonstiges: "🛒" };
 const LAEDEN_START = ["Cactus", "Delhaize", "Aldi", "Lidl", "Leclerc", "DM"];
 const FARBEN = ["#DC2626", "#EA580C", "#CA8A04", "#16A34A", "#0891B2", "#2563EB", "#9333EA", "#DB2777", "#6B7280"];
 const LISTENARTEN = [["einkauf", "Einkauf", "Erscheint beim Einkaufen, nach Abteilungen"], ["pack", "Packliste", "Abhaken, später neu starten"], ["vorlage", "Vorlage", "Immer wieder dasselbe: auswählen → in den Einkauf"], ["merken", "Merkliste", "Restaurants, Telefonnummern, Ideen"]];
@@ -238,10 +242,10 @@ function katalogBauen(K) {
     for (const zeile of String(block).split("\n")) {
       const z = zeile.trim();
       if (!z) continue;
-      const [de = "", fr = "", lb = ""] = z.split(";");
+      const [de = "", fr = "", lb = "", ico = ""] = z.split(";");
       const woerter = s => s.split("|").map(w => w.trim()).filter(Boolean);
       const lbRoh = woerter(lb);
-      const e = { abt, de: woerter(de), fr: woerter(fr), lb: lbRoh.map(w => w.replace(/\?$/, "")), unsicher: lbRoh.filter(w => w.endsWith("?")).map(w => w.slice(0, -1)) };
+      const e = { abt, de: woerter(de), fr: woerter(fr), lb: lbRoh.map(w => w.replace(/\?$/, "")), unsicher: lbRoh.filter(w => w.endsWith("?")).map(w => w.slice(0, -1)), ico: ico.trim() };
       if (!e.de.length) continue;
       e.id = abt + ":" + norm(e.de[0]);
       eintraege.push(e);
@@ -286,6 +290,14 @@ function abteilung(K, produkte, name, key) {
     }
   }
   return "sonstiges";
+}
+// Zeichen neben dem Wort: eigenes Emoji des Katalogartikels, sonst das der Abteilung
+function symbol(K, produkte, name, key) {
+  const abt = abteilung(K, produkte, name, key);
+  const p = produkte && produkte[key || produktSchluessel(K, name)];
+  if (lebt(p) && p.abt) return ABT_ICO[abt];
+  const e = katalogTreffer(K, name);
+  return (e && e.ico) || ABT_ICO[abt] || ABT_ICO.sonstiges;
 }
 
 // ---------- Eingabe: „2 l Milch, Eier x6, Brot“ ----------
@@ -745,7 +757,7 @@ function zeileHtml(a, opt = {}) {
   const knoepfe = opt.merken ? merkKnoepfe(a) : "";
   return `<div class="zeile ${a.erledigt ? "weg" : ""}" data-act="artikel" data-id="${esc(a.id)}">
     <button class="haken" data-act="haken" data-id="${esc(a.id)}" aria-label="${a.erledigt ? "Wieder offen" : "Abhaken"}"></button>
-    <div class="text"><div class="name">${esc(a.name)}</div>${subs.length ? `<div class="sub">${subs.join(" · ")}</div>` : ""}</div>
+    ${opt.ico ? `<span class="ico" aria-hidden="true">${symbol(K, produkte(D), a.name, a.p)}</span>` : ""}<div class="text"><div class="name">${esc(a.name)}</div>${subs.length ? `<div class="sub">${subs.join(" · ")}</div>` : ""}</div>
     ${a.menge ? `<span class="menge">${esc(a.menge)}</span>` : ""}${tags.join("")}${knoepfe}</div>`;
 }
 function merkKnoepfe(a) {
@@ -777,7 +789,7 @@ function renderEinkaufen() {
   $("#neu").placeholder = "Was fehlt?";
   let h = "";
   if (v.dringend.length) h += `<div class="abschnitt rot">Dringend</div>` + v.dringend.map(a => zeileHtml(a, { laden: true, liste: true })).join("");
-  for (const g of v.abteilungen) h += `<div class="abschnitt">${esc(g.name)}</div>` + g.artikel.map(a => zeileHtml(a, { liste: true })).join("");
+  for (const g of v.abteilungen) h += `<div class="abschnitt">${esc(g.name)}</div>` + g.artikel.map(a => zeileHtml(a, { liste: true, ico: true })).join("");
   for (const b of v.laeden) {
     h += `<details class="block" data-block="laden:${esc(b.laden)}" ${E.offen["laden:" + b.laden] ? "open" : ""}><summary>Bei ${esc(b.laden)} <span class="zahl">${b.offen}${b.dringend ? ` · <b>${b.dringend} dringend</b>` : ""}</span></summary><div class="innen">${b.artikel.map(a => zeileHtml(a, { liste: true, dringendTag: true })).join("")}</div></details>`;
   }
@@ -810,9 +822,9 @@ function renderVorschlag() {
     const vs = vorschlaege(D, K, parseMenge(letztes)?.name || letztes, ids);
     const getippt = teile.length > 1 ? `${teile.length} Artikel eintragen: ${teile.map(t => esc((t.menge ? t.menge + " " : "") + t.name)).join(", ")}` : `„${esc(text.trim())}“ eintragen`;
     h += `<button class="vzeile" data-act="eintragen"><b>＋</b> <span>${getippt}</span></button>`;
-    h += vs.filter(x => norm(x.name) !== norm(teile[teile.length - 1]?.name)).map(x => `<button class="vzeile ${x.steht ? "steht" : ""}" data-act="vorschlagNehmen" data-name="${esc(x.name)}"><span>${esc(x.name)}</span><span class="rechts">${x.steht ? "steht schon drauf" : esc(ABT_NAME[x.abt] || "")}</span></button>`).join("");
+    h += vs.filter(x => norm(x.name) !== norm(teile[teile.length - 1]?.name)).map(x => `<button class="vzeile ${x.steht ? "steht" : ""}" data-act="vorschlagNehmen" data-name="${esc(x.name)}"><span class="ico" aria-hidden="true">${symbol(K, produkte(D), x.name, x.key)}</span><span>${esc(x.name)}</span><span class="rechts">${x.steht ? "steht schon drauf" : esc(ABT_NAME[x.abt] || "")}</span></button>`).join("");
   } else if ((l && (l.art || "einkauf")) === "einkauf") {
-    h += `<div class="etikett">Oft gekauft</div><div class="wrapchips">${oftGekauft(D, ids).map(n => `<button class="chip" data-act="vorschlagNehmen" data-name="${esc(n)}">${esc(n)}</button>`).join("")}</div>`;
+    h += `<div class="etikett">Oft gekauft</div><div class="wrapchips">${oftGekauft(D, ids).map(n => `<button class="chip" data-act="vorschlagNehmen" data-name="${esc(n)}"><span aria-hidden="true">${symbol(K, produkte(D), n)}</span>${esc(n)}</button>`).join("")}</div>`;
   }
   h += `<div style="display:flex;justify-content:flex-end;margin-top:6px"><button class="lknopf" data-act="eingabeZu">Fertig</button></div>`;
   box.innerHTML = h;
@@ -872,7 +884,7 @@ function renderListe() {
   if (art === "einkauf") {
     const gruppen = new Map();
     for (const a of items) { const k = abteilung(K, produkte(D), a.name, a.p); if (!gruppen.has(k)) gruppen.set(k, []); gruppen.get(k).push(a); }
-    for (const [k, name] of ABTEILUNGEN) if (gruppen.has(k)) h += `<div class="abschnitt">${esc(name)}</div>` + sort(gruppen.get(k)).map(a => zeileHtml(a, { laden: true, dringendTag: true })).join("");
+    for (const [k, name] of ABTEILUNGEN) if (gruppen.has(k)) h += `<div class="abschnitt">${esc(name)}</div>` + sort(gruppen.get(k)).map(a => zeileHtml(a, { laden: true, dringendTag: true, ico: true })).join("");
     if (l.einkauf !== false && items.length) h += `<div class="status" style="margin-top:14px">Erscheint auch beim Einkaufen.</div>`;
     untenFertig(items.filter(a => a.erledigt).length, "fertigListe");
   } else if (art === "pack") {
@@ -882,7 +894,7 @@ function renderListe() {
     if (items.length) h += `<div class="reihe"><button class="knopf zwei" data-act="packNeu">↺ Neu starten</button></div>`;
     $("#unten").classList.add("versteckt");
   } else if (art === "vorlage") {
-    h += sort(items).map(a => `<div class="zeile ${VORLAGE_WAHL.has(a.id) ? "weg" : ""}" data-act="artikel" data-id="${esc(a.id)}"><button class="haken" data-act="vorlageWahl" data-id="${esc(a.id)}"></button><div class="text"><div class="name" style="text-decoration:none;color:var(--t)">${esc(a.name)}</div></div>${a.menge ? `<span class="menge">${esc(a.menge)}</span>` : ""}</div>`).join("");
+    h += sort(items).map(a => `<div class="zeile ${VORLAGE_WAHL.has(a.id) ? "weg" : ""}" data-act="artikel" data-id="${esc(a.id)}"><button class="haken" data-act="vorlageWahl" data-id="${esc(a.id)}"></button><span class="ico" aria-hidden="true">${symbol(K, produkte(D), a.name, a.p)}</span><div class="text"><div class="name" style="text-decoration:none;color:var(--t)">${esc(a.name)}</div></div>${a.menge ? `<span class="menge">${esc(a.menge)}</span>` : ""}</div>`).join("");
     if (items.length) h += `<div class="status" style="margin-top:10px">Antippen, was gebraucht wird, dann unten in den Einkauf.</div><div class="reihe"><button class="knopf zwei" data-act="vorlageAlle">Alle auswählen</button></div>`;
     untenFertig(VORLAGE_WAHL.size, "vorlageRein", `${VORLAGE_WAHL.size} in den Einkauf`);
   } else {
