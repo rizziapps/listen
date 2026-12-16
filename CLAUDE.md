@@ -10,6 +10,11 @@ die Listen liegen auf dem Server, nie im Repo. Keine Daten, Schlüssel oder Toke
 - `docs/BAUPLAN.md` — Aufbau, Daten, Abgleich, Bildschirme, Reihenfolge, Tests. **Vor dem Bauen lesen.**
 - Entwürfe (Bilder, nicht klickbar): https://claude.ai/artifact/JsWpUvC2AGkHEBwLit9pdw — Entwurf A ist die Richtung.
 
+## Arbeitsweise (vom Nutzer, 16.12.2026)
+
+Gearbeitet wird auf einem Branch (`claude/…`), **keine Pull Requests**. Erst wenn der Nutzer „online stellen“
+o. ä. sagt, kommt der Stand per Fast-Forward auf `main` (= was GitHub Pages ausliefert). Nichts geht ungefragt online.
+
 ## Nutzer und Ton
 
 Laurent (Luxemburg), Familie mit 2–5 iPhones. Deutsch, Du-Form, keine Fachsprache ohne Erklärung.
