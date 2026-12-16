@@ -265,12 +265,12 @@ gleich(await lesen(L.code128Muster("Cactus-0042"), L.SCAN_FORMATE.artikel), "(ni
 // Scan: Prüfziffer, Kundenkarte, Katalog aus dem Produktnamen
 gleich([L.scanGueltig("4006381333931", "EAN13", "artikel"), L.scanGueltig("4006381333932", "EAN13", "artikel"), L.scanGueltig("036000291452", "UPCA", "artikel"), L.scanGueltig("12345", "EAN13", "artikel"), L.scanGueltig("Cactus-0042", "Code128", "karte"), L.scanGueltig(" ", "Code128", "karte")], [true, false, true, false, true, false], "Scan-Prüfung");
 const kat = p => (L.katalogAusProdukt(K, p) || { de: ["–"] }).de[0];
-gleich(kat({ product_name: "Curry Ketchup Original", brands: "Heinz" }), "–", "Curry Ketchup ohne Sprache: zwei Treffer → keiner");
-gleich(kat({ product_name_de: "Curry Ketchup Original" }), "Ketchup", "Curry Ketchup (deutsch) → Ketchup");
+gleich(kat({ product_name: "Curry Ketchup Original", brands: "Heinz" }), "Curryketchup", "Heinz Curry Ketchup → Curryketchup (eigener Katalogartikel)");
+gleich(kat({ product_name: "Zahnpasta Erdbeere" }), "–", "ohne Sprache, zwei Treffer → keiner");
 gleich(kat({ product_name: "Tomato Ketchup", product_name_fr: "Ketchup aux tomates" }), "Ketchup", "Tomato Ketchup → Ketchup");
 gleich(kat({ product_name: "Lait demi-écrémé UHT" }), "Fettarme Milch", "Lait demi-écrémé UHT → Fettarme Milch");
 gleich(kat({ product_name_de: "Kinder Zahnpasta Erdbeere" }), "Zahnpasta", "Kinder Zahnpasta Erdbeere → Zahnpasta (längstes Wort)");
-gleich(kat({ product_name: "Ketchup au curry", categories_tags: ["en:sauces", "en:ketchup"] }), "Ketchup", "französisch, zwei Treffer, Kategorie entscheidet");
+gleich(kat({ product_name: "Moutarde au miel", categories_tags: ["en:sauces", "fr:moutardes"] }), "Senf", "französisch, zwei Treffer, Kategorie entscheidet");
 gleich(kat({ product_name: "Xyzzy Spezial" }), "–", "Unbekanntes → kein Katalogartikel");
 gleich(L.offName({ product_name_fr: "  Ketchup   aux tomates " }), "Ketchup aux tomates", "OFF-Name aufgeräumt");
 ok(L.strichcodeSvg("4006381333931").startsWith("<svg"), "SVG");
