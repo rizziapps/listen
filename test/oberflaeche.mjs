@@ -95,6 +95,14 @@ await tippen(A, "Zahnpasta");
 await A.click("[data-act=eingabeZu]");
 ok((await A.textContent("#koerper")).includes("Bei DM"), "Laden je Produkt gemerkt");
 ok((await A.textContent("[data-block='laden:DM'] .abtkopf")).includes("Drogerie"), "Bei DM nach Abteilung unterteilt");
+if (!(await A.$eval("[data-block='laden:DM']", d => d.open))) await A.click("[data-block='laden:DM'] summary");
+await A.click("[data-block='laden:DM'] .zeile:has-text('Zahnpasta') .name");
+await A.click("#bEile [data-w=irgendwann]");
+await A.click("#blatt [data-act=blattZu]");
+ok((await A.textContent("[data-block='laden:DM'] .zeile:has-text('Zahnpasta')")).includes("bei Gelegenheit"), "Bei DM: graues Schildchen bei Gelegenheit");
+await A.click("[data-block='laden:DM'] .zeile:has-text('Zahnpasta') .name");
+await A.click("#bEile [data-w=normal]");
+await A.click("#blatt [data-act=blattZu]");
 // Schnellleiste nach dem Eintragen (vom Nutzer, 16.12.2026)
 await tippen(A, "Zucker");
 ok((await A.textContent("#vorschlag .schnell")).includes("Zucker"), "Schnellleiste für den eben eingetragenen");

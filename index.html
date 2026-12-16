@@ -234,7 +234,7 @@ select.textfeld{appearance:none;-webkit-appearance:none}
 <script>
 "use strict";
 /* ===================== Logik ===================== (kein DOM bis „Oberfläche“; Test: node test/logik.mjs) */
-const FASSUNG = "16.12.2026 s";
+const FASSUNG = "16.12.2026 t";
 // Adresse des Cloudflare-Workers (worker/ANLEITUNG.md). Leer = alles nur auf diesem Handy.
 const WORKER_URL = "https://listen.rjtp6r9s9h.workers.dev";
 
@@ -866,6 +866,7 @@ function zeileHtml(a, opt = {}) {
   const tags = [];
   if (opt.laden && a.laden) tags.push(`<span class="tag">bei ${esc(a.laden)}</span>`);
   if (opt.dringendTag && a.eile === "dringend") tags.push(`<span class="tag rot">dringend</span>`);
+  if (opt.dringendTag && a.eile === "irgendwann") tags.push(`<span class="tag">bei Gelegenheit</span>`);
   if (opt.liste && l && a.liste !== "haupt") tags.push(`<span class="tag">${listePunkt(l)}${esc(l.name)}</span>`);
   const knoepfe = opt.merken ? merkKnoepfe(a) : "";
   return `<div class="zeile ${a.erledigt ? "weg" : ""}" data-act="artikel" data-id="${esc(a.id)}">
