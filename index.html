@@ -19,7 +19,8 @@ html{-webkit-text-size-adjust:100%}
 body{margin:0;background:#fff;color:var(--t);font:16px/1.35 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 input,select,textarea{font:inherit;font-size:16px;color:inherit}
-.wrap{max-width:560px;margin:0 auto;padding:12px 16px 120px}
+.wrap{max-width:560px;margin:0 auto;padding:24px 16px 132px}
+.chipx{font-size:11px;color:var(--t3);margin-left:2px}
 h1{margin:0;font-size:28px;font-weight:700;letter-spacing:-.02em}
 h2{margin:22px 0 6px;font-size:13px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:.04em}
 .kopfzeile{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
@@ -78,9 +79,9 @@ h2{margin:22px 0 6px;font-size:13px;font-weight:600;color:var(--t2);text-transfo
 .knopf:disabled{opacity:.5}
 .reihe{display:flex;gap:8px;margin-top:10px}
 .reihe>*{flex:1}
-.unten{position:fixed;left:0;right:0;bottom:64px;padding:8px 16px;background:linear-gradient(rgba(255,255,255,0),#fff 30%);z-index:5}
+.unten{position:fixed;left:0;right:0;bottom:76px;padding:8px 16px;background:linear-gradient(rgba(255,255,255,0),#fff 30%);z-index:5}
 .unten .knopf{max-width:528px;margin:0 auto;box-shadow:0 4px 14px rgba(15,118,110,.25)}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;height:64px;background:#fff;border-top:1px solid var(--l);display:flex;z-index:6;padding-bottom:4px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;height:76px;background:#fff;border-top:1px solid var(--l);display:flex;z-index:6;padding-bottom:14px}
 nav.tabs button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600;color:var(--t3)}
 nav.tabs button.an{color:var(--a)}
 nav.tabs svg{width:24px;height:24px}
@@ -109,7 +110,7 @@ nav.tabs svg{width:24px;height:24px}
 .fuss{margin-top:28px;font-size:12px;color:var(--t3);text-align:center}
 /* Blatt */
 #schleier{position:fixed;inset:0;background:rgba(20,23,26,.35);z-index:20;display:none}
-#blatt{position:fixed;left:0;right:0;bottom:0;max-height:92vh;overflow-y:auto;background:#fff;border-radius:18px 18px 0 0;z-index:21;padding:8px 16px 24px;display:none;-webkit-overflow-scrolling:touch}
+#blatt{position:fixed;left:0;right:0;bottom:0;max-height:92vh;overflow-y:auto;background:#fff;border-radius:18px 18px 0 0;z-index:21;padding:8px 16px 36px;display:none;-webkit-overflow-scrolling:touch}
 #blatt .griff{width:40px;height:5px;border-radius:3px;background:var(--l);margin:4px auto 8px}
 #blatt .blattx{position:absolute;top:6px;right:10px;width:32px;height:32px;border-radius:50%;border:0;background:var(--g);color:var(--t2);font-size:15px;line-height:1;padding:0;z-index:1}
 #blatt .innen{padding-top:22px}
@@ -131,7 +132,7 @@ select.textfeld{appearance:none;-webkit-appearance:none}
 .schalter{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px}
 .schalter input{width:48px;height:28px;accent-color:var(--a)}
 /* Toast */
-#toast{position:fixed;left:12px;right:12px;bottom:76px;z-index:30;display:none;justify-content:center}
+#toast{position:fixed;left:12px;right:12px;bottom:88px;z-index:30;display:none;justify-content:center}
 #toast .in{max-width:540px;flex:1;background:#14171A;color:#fff;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:10px;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 #toast .in span{flex:1}
 #toast button{border:0;background:none;color:#5EEAD4;font-weight:700;padding:6px}
@@ -203,7 +204,7 @@ select.textfeld{appearance:none;-webkit-appearance:none}
 <script>
 "use strict";
 /* ===================== Logik ===================== (kein DOM bis „Oberfläche“; Test: node test/logik.mjs) */
-const FASSUNG = "16.12.2026 e";
+const FASSUNG = "16.12.2026 f";
 // Adresse des Cloudflare-Workers (worker/ANLEITUNG.md). Leer = alles nur auf diesem Handy.
 const WORKER_URL = "https://listen.rjtp6r9s9h.workers.dev";
 
@@ -948,7 +949,7 @@ function renderMehr() {
     h += `<h2>Mitteilungen</h2><div class="einst">${pushHtml()}</div>`;
   }
   const laeden = laedenVon(D);
-  h += `<h2>Läden</h2><div class="einst"><div class="ezeile"><div class="text">${laeden.map(esc).join(", ")}<div class="sub">Zur Auswahl am Artikel („Wo kaufen?“)</div></div><button class="lknopf" data-act="laedenBearbeiten">Ändern</button></div></div>`;
+  h += `<h2>Läden</h2><div class="wrapchips">${laeden.map(x => `<button class="chip" data-act="ladenWeg" data-w="${esc(x)}">${esc(x)}<span class="chipx" aria-label="entfernen">✕</span></button>`).join("")}<button class="chip" data-act="ladenPlus" aria-label="Laden dazu">＋</button></div><div class="status" style="margin-top:6px">Zur Auswahl am Artikel („Wo kaufen?“). ✕ nimmt einen Laden aus der Auswahl.</div>`;
   h += `<h2>Sicherung</h2><div class="einst"><div class="ezeile"><div class="text">Alles als Datei sichern<div class="sub">Für den Fall, dass alle Handys weg sind.</div></div><button class="lknopf" data-act="sichern">Sichern</button></div>
     <div class="ezeile"><div class="text">Aus Datei wiederherstellen<div class="sub">Kommt zu dem dazu, was schon da ist.</div></div><button class="lknopf" data-act="wiederherstellen">Laden</button></div></div>`;
   if (!LOKAL) h += `<h2>Konto</h2><div class="einst"><div class="ezeile"><div class="text">Konto löschen<div class="sub">Deine privaten Listen und Karten sind dann weg. Gemeinsame bleiben für die anderen.</div></div><button class="lknopf rot" data-act="kontoLoeschen">Löschen</button></div></div>`;
@@ -1431,11 +1432,17 @@ const AKTION = {
     if (!m || !confirm(m.name + " aus dem Haushalt entfernen? Die privaten Listen nimmt " + m.name + " mit.")) return;
     try { const r = await api("entfernen", { wen: m.id }); D.mitglieder = r.mitglieder; speichern(); render(); } catch (e) { meldung(fehlerText(e)); }
   },
-  laedenBearbeiten() {
-    const t = prompt("Läden, mit Komma getrennt:", laedenVon(D).join(", "));
-    if (t == null) return;
-    const liste = [...new Set(t.split(",").map(x => x.trim()).filter(Boolean))].slice(0, 30);
-    aendern("haushalt", "laeden", { liste }); render();
+  // Läden einzeln dazu (＋) und weg (✕) — vom Nutzer, 16.12.2026, statt einer Liste mit Kommas
+  ladenPlus() {
+    const n = (prompt("Neuer Laden:") || "").trim().slice(0, 30);
+    const l = laedenVon(D);
+    if (!n || l.some(x => norm(x) === norm(n)) || l.length >= 30) return;
+    aendern("haushalt", "laeden", { liste: [...l, n] }); render();
+  },
+  ladenWeg(el) {
+    const n = el.dataset.w;
+    if (!confirm(`„${n}“ aus der Auswahl nehmen? Artikel, die dort gekauft werden sollen, behalten den Laden.`)) return;
+    aendern("haushalt", "laeden", { liste: laedenVon(D).filter(x => x !== n) }); render();
   },
   async sichern() {
     const daten = JSON.stringify(sicherungBauen(D, Date.now()), null, 1);

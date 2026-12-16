@@ -112,6 +112,13 @@ nm = await namen(B);
 ok(nm.includes("Milch") && nm.includes("Gromper"), "Anna sieht die gemeinsame Liste: " + nm);
 await sync(A);
 ok((await A.textContent("#koerper")).includes("Anna"), "Laurent sieht Anna im Haushalt");
+// Läden mit ＋ und ✕ (vom Nutzer, 16.12.2026)
+A.__antwort = "Biocoop";
+await A.click("[data-act=ladenPlus]");
+A.__antwort = "";
+ok((await texte(A, "[data-act=ladenWeg]")).some(t => t.startsWith("Biocoop")), "Laden mit ＋ dazu");
+await A.click("[data-act=ladenWeg][data-w=Biocoop]");
+ok(!(await texte(A, "[data-act=ladenWeg]")).some(t => t.startsWith("Biocoop")) && (await texte(A, "[data-act=ladenWeg]")).some(t => t.startsWith("Cactus")), "✕ nimmt nur diesen weg");
 
 // B trägt ein → A sieht es mit „von Anna“
 await tippen(B, "Windeln");
