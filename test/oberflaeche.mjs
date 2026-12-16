@@ -1,0 +1,233 @@
+// node test/oberflaeche.mjs — Browser (Playwright, 390 px): zwei Handys gegen den echten Worker-Code
+// auf nachgebautem D1, offline, Gerät verbinden, Karten, ohne Server. Rückgabewert 1 bei Fehler.
+import { createServer } from "node:http";
+import { readFile } from "node:fs/promises";
+import { extname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { chromium } from "/opt/node22/lib/node_modules/playwright/index.mjs";
+import { fakeD1 } from "./d1.mjs";
+import worker from "../worker/worker.js";
+
+const GEGEN = process.argv.includes("--gegenprobe");
+const BILDER = process.argv.includes("--bilder") ? process.argv[process.argv.indexOf("--bilder") + 1] : "";
+const WURZEL = fileURLToPath(new URL("..", import.meta.url));
+const env = { DB: fakeD1() };
+let mitServer = true;
+const TYPEN = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".png": "image/png", ".webmanifest": "application/manifest+json", ".json": "application/json" };
+const server = createServer(async (req, res) => {
+  const url = new URL(req.url, "http://x");
+  if (url.pathname.startsWith("/api/")) {
+    const body = await new Promise(ok => { let b = ""; req.on("data", c => b += c); req.on("end", () => ok(b)); });
+    const r = await worker.fetch(new Request("http://x" + url.pathname, { method: req.method, body: req.method === "POST" ? body : undefined }), env);
+    res.writeHead(r.status, Object.fromEntries(r.headers)); res.end(await r.text()); return;
+  }
+  const pfad = url.pathname === "/" ? "/index.html" : url.pathname;
+  try {
+    let inhalt = await readFile(join(WURZEL, pfad));
+    if (pfad === "/index.html" && GEGEN) inhalt = Buffer.from(inhalt.toString().replace("if (t[k] !== undefined && at < t[k]) continue;", "if (t[k] !== undefined && at > t[k]) continue;").replace("if (!aus[id]) delete E.aus[id];", "E.aus = {};"));
+    if (pfad === "/index.html" && mitServer) inhalt = Buffer.from(inhalt.toString().replace('const WORKER_URL = "";', `const WORKER_URL = "http://localhost:${server.address().port}";`));
+    res.writeHead(200, { "content-type": TYPEN[extname(pfad)] || "application/octet-stream" }); res.end(inhalt);
+  } catch (e) { res.writeHead(404); res.end(); }
+});
+await new Promise(ok => server.listen(0, ok));
+const BASIS = `http://localhost:${server.address().port}/`;
+
+let fehler = 0, n = 0;
+const ok = (b, was) => { n++; if (!b) { fehler++; console.log("✗", was); } else if (process.argv.includes("-v")) console.log("✓", was); };
+const browser = await chromium.launch();
+const konsole = [];
+async function handy(name) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+  const p = await ctx.newPage();
+  p.on("console", m => { if (m.type() === "error" && !/favicon|Failed to load resource.*404|ERR_INTERNET_DISCONNECTED/.test(m.text())) konsole.push(name + ": " + m.text()); });
+  p.on("pageerror", e => konsole.push(name + ": " + e.message));
+  p.on("dialog", d => d.accept(p.__antwort || ""));
+  p.ctx = ctx;
+  return p;
+}
+const sync = p => p.evaluate(() => abgleichen());
+const texte = async (p, sel) => (await p.locator(sel).allInnerTexts()).map(t => t.trim());
+const namen = p => texte(p, "#koerper .zeile .name");
+async function tippen(p, text) { await p.click("#neu"); await p.locator("#neu").pressSequentially(text, { delay: 5 }); await p.keyboard.press("Enter"); }
+
+// ---------- Handy A: Laurent legt an ----------
+const A = await handy("A");
+await A.goto(BASIS);
+ok(await A.locator("#start").isVisible(), "Startseite beim ersten Öffnen");
+await A.locator("#startName").pressSequentially("Laurent");
+await A.click("[data-act=startLos]");
+await A.waitForSelector("#app h1");
+ok((await A.textContent("#app h1")).includes("Einkaufen"), "nach dem Start: Einkaufen");
+ok(await A.locator("#startSafari").count() === 1, "Safari-Hinweis vorhanden");
+
+// Tippen, während der Abgleich neu zeichnet: Feld behält Text und Fokus
+await A.click("#neu");
+for (const c of "2 l Milch, Gromp") { await A.keyboard.type(c); await sync(A); }
+ok(await A.inputValue("#neu") === "2 l Milch, Gromp", "Text bleibt beim Neuzeichnen");
+ok(await A.evaluate(() => document.activeElement.id) === "neu", "Fokus bleibt");
+ok((await texte(A, "#vorschlag .vzeile")).some(t => t.startsWith("Gromperen")), "Vorschlag Luxemburgisch");
+await A.click("#vorschlag .vzeile:has-text('Gromperen')");
+ok(await A.evaluate(() => document.activeElement.id) === "neu", "nach Vorschlag weitertippen");
+let nm = await namen(A);
+ok(nm.includes("Milch") && nm.includes("Gromperen"), "Milch und Gromperen eingetragen: " + nm);
+ok((await A.textContent("#koerper")).includes("2 l"), "Menge erkannt");
+await tippen(A, "Kartoffeln");
+ok((await A.textContent("#toastText")).includes("Steht schon drauf: Gromperen"), "Doppelt über Sprachen erkannt");
+await tippen(A, "Zahnpasta, Brot");
+await A.click("[data-act=eingabeZu]");
+
+// Artikel-Blatt: Laden DM → Block „Bei DM“, Laden wird gemerkt
+await A.click("#koerper .zeile:has-text('Zahnpasta') .name");
+await A.waitForSelector("#blatt #bLaden");
+await A.click("#bLaden [data-w=DM]");
+await A.click("#bEile [data-w=dringend]");
+await A.click("#blatt [data-act=blattZu]");
+ok((await A.textContent("#koerper")).includes("Bei DM"), "Block Bei DM");
+ok((await texte(A, ".abschnitt.rot")).length === 1, "Dringend oben");
+await A.click("#koerper .zeile:has-text('Brot') .haken");
+ok(await A.locator("#unten [data-act=fertig]").isVisible(), "Fertig-Knopf");
+await A.click("#unten [data-act=fertig]");
+ok(!(await namen(A)).includes("Brot"), "Fertig räumt weg");
+await A.click("#koerper .zeile:has-text('Zahnpasta') .name");
+await A.click("[data-act=artikelWeg]");
+await tippen(A, "Zahnpasta");
+await A.click("[data-act=eingabeZu]");
+ok((await A.textContent("#koerper")).includes("Bei DM"), "Laden je Produkt gemerkt");
+
+// ---------- Einladung → Handy B ----------
+await A.click("nav [data-tab=mehr]");
+await A.click("[data-act=einladen]");
+const code = (await A.textContent("#blatt .code")).trim();
+ok(/^[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code), "Einladungscode " + code);
+await A.click("#blatt [data-act=blattZu]");
+const B = await handy("B");
+await B.goto(BASIS + "?code=" + code.replace("-", ""));
+ok(await B.inputValue("#startCode") === code.replace("-", ""), "Code aus dem Link");
+await B.locator("#startName").pressSequentially("Anna");
+await B.click("[data-act=startLos]");
+await B.waitForSelector("#app h1");
+await sync(B);
+nm = await namen(B);
+ok(nm.includes("Milch") && nm.includes("Gromperen"), "Anna sieht die gemeinsame Liste: " + nm);
+await sync(A);
+ok((await A.textContent("#koerper")).includes("Anna"), "Laurent sieht Anna im Haushalt");
+
+// B trägt ein → A sieht es mit „von Anna“
+await tippen(B, "Windeln");
+await B.click("[data-act=eingabeZu]");
+await sync(B); await sync(A);
+await A.click("nav [data-tab=einkaufen]");
+ok((await A.textContent("#koerper .zeile:has-text('Windeln')")).includes("von Anna"), "von Anna");
+
+// Private Liste bei A
+await A.click("nav [data-tab=listen]");
+await A.click("[data-act=listeNeu]");
+await A.locator("#lName").pressSequentially("Geschenke");
+await A.check("#lPrivat");
+await A.click("[data-act=listeSpeichern]");
+await tippen(A, "Parfum");
+await A.click("[data-act=eingabeZu]");
+await sync(A); await sync(B);
+await B.click("nav [data-tab=listen]");
+ok(!(await B.textContent("#koerper")).includes("Geschenke"), "private Liste bei Anna unsichtbar");
+await B.click("nav [data-tab=einkaufen]");
+ok(!(await B.textContent("#koerper")).includes("Parfum"), "privater Artikel bei Anna unsichtbar");
+
+// Westende-Liste mit Farbe, Schalter nur auf diesem Handy
+await A.click("nav [data-tab=listen]");
+await A.click("[data-act=listenZurueck]").catch(() => {});
+await A.click("[data-act=listeNeu]");
+await A.locator("#lName").pressSequentially("Westende");
+await A.click("[data-act=listeSpeichern]");
+await tippen(A, "Kaffee");
+await A.click("[data-act=eingabeZu]");
+await A.click("nav [data-tab=einkaufen]");
+ok((await texte(A, ".chips .chip")).some(t => t.startsWith("Westende")), "Schalter Westende");
+await A.click(".chips .chip:has-text('Westende')");
+ok(!(await namen(A)).includes("Kaffee"), "ausgeschaltet: Kaffee weg");
+await sync(A); await sync(B);
+ok((await namen(B)).includes("Kaffee"), "bei Anna weiter an (Schalter nur dieses Handy)");
+
+// ---------- Offline ----------
+await B.ctx.setOffline(true);
+await tippen(B, "Butter");
+await B.click("[data-act=eingabeZu]");
+await sync(B);
+ok((await B.textContent("#kopf .status")).includes("Offline"), "Offline-Anzeige");
+ok((await namen(B)).includes("Butter"), "offline eingetragen");
+await B.reload().catch(() => {});
+await B.ctx.setOffline(false);
+await B.goto(BASIS);
+await sync(B); await sync(A);
+await A.click(".chips .chip:has-text('Westende')");
+ok((await namen(A)).includes("Butter"), "nach dem Offline kommt es an");
+ok((await B.textContent("#kopf .status")).includes("Geteilt mit Laurent"), "Status wieder online");
+
+// Gleichzeitig abhaken und Menge ändern
+await A.click("#koerper .zeile:has-text('Butter') .haken");
+await B.click("#koerper .zeile:has-text('Butter') .name");
+await B.click("#blatt [data-act=menge][data-w='1']");
+await B.click("#blatt [data-act=blattZu]");
+await sync(A); await sync(B); await sync(A);
+const butterB = await B.textContent("#koerper .zeile:has-text('Butter')");
+ok(butterB.includes("2") && (await B.getAttribute("#koerper .zeile:has-text('Butter')", "class")).includes("weg"), "abgehakt (A) und Menge 2 (B) beide da");
+
+if (BILDER) { await A.click("nav [data-tab=einkaufen]"); await A.screenshot({ path: BILDER + "/1-einkaufen.png", fullPage: true }); await A.click("#koerper .zeile:has-text('Milch') .name"); await A.screenshot({ path: BILDER + "/2-artikel.png" }); await A.click("#blatt [data-act=blattZu]"); await A.click("#neu"); await A.keyboard.type("Ka"); await A.screenshot({ path: BILDER + "/3-eintragen.png" }); await A.keyboard.press("Escape"); await A.locator("#neu").fill(""); await A.click("[data-act=eingabeZu]"); await A.click("nav [data-tab=listen]"); await A.screenshot({ path: BILDER + "/4-listen.png" }); await A.click("nav [data-tab=mehr]"); await A.screenshot({ path: BILDER + "/5-haushalt.png", fullPage: true }); }
+// ---------- Handy verbinden (neues Handy für Anna) ----------
+await A.click("nav [data-tab=mehr]");
+await A.click(".ezeile:has-text('Anna') [data-act=geraetCode]");
+const sechs = (await A.textContent("#blatt .code")).replace(/\s/g, "");
+ok(/^\d{6}$/.test(sechs), "6 Ziffern");
+const C = await handy("C");
+await C.goto(BASIS);
+await C.locator("#startCode").pressSequentially(sechs);
+await C.click("[data-act=startLos]");
+await C.waitForSelector("#app h1");
+await sync(C);
+ok((await namen(C)).includes("Windeln") && (await C.textContent("#toastText")).includes("Anna"), "neues Handy ist Anna, Daten da");
+
+// ---------- Kundenkarte ----------
+await A.click("#blatt [data-act=blattZu]");
+await A.click("nav [data-tab=karten]");
+await A.click("[data-act=karteNeu]");
+await A.locator("#kLaden").pressSequentially("Cactus");
+await A.locator("#kNummer").pressSequentially("4006381333931");
+await A.click("[data-act=karteSpeichern]");
+await A.click(".kkachel");
+ok(await A.locator("#gross.da svg rect").count() > 20, "Karte groß mit Strichcode");
+await A.click("[data-act=grossZu]");
+await sync(A); await sync(B);
+await B.click("nav [data-tab=karten]");
+ok((await B.textContent("#koerper")).includes("Cactus"), "Karte geteilt");
+
+// ---------- Packliste ----------
+await A.click("nav [data-tab=listen]");
+await A.click("[data-act=listeNeu]");
+await A.locator("#lName").pressSequentially("Ferien");
+await A.click("#lArt [data-w=pack]");
+await A.click("[data-act=listeSpeichern]");
+await tippen(A, "Sonnencreme, Badehose");
+await A.click("[data-act=eingabeZu]");
+await A.click("#koerper .zeile:has-text('Badehose') .haken");
+ok((await A.textContent("#koerper")).includes("Eingepackt 1/2"), "Packliste zählt");
+A.__antwort = "";
+await A.click("[data-act=packNeu]");
+ok(!(await A.textContent("#koerper")).includes("Eingepackt"), "Neu starten");
+
+// ---------- Ohne Server ----------
+mitServer = false;
+const L = await handy("L");
+await L.goto(BASIS);
+ok(!(await L.locator("#start").isVisible()), "ohne Server keine Anmeldung");
+await tippen(L, "Eier");
+ok((await namen(L)).includes("Eier"), "ohne Server eintragen");
+ok((await L.textContent("#kopf .status")).includes("Nur auf diesem Handy"), "Status ohne Server");
+await L.reload();
+ok((await namen(L)).includes("Eier"), "bleibt nach Neuladen");
+
+ok(!konsole.length, "keine Fehler in der Konsole: " + konsole.join(" | "));
+await browser.close();
+server.close();
+console.log(`${n - fehler}/${n} in Ordnung`);
+if (GEGEN) { console.log(fehler ? "Gegenprobe: schlägt an ✓" : "Gegenprobe: schlägt NICHT an ✗"); process.exit(fehler ? 0 : 1); }
+process.exit(fehler ? 1 : 0);

@@ -4,11 +4,54 @@ Repo der Organisation **rizziapps** (vom Nutzer am 16.12.2026 angelegt, gedacht 
 **jede App ein eigenes Repo** in dieser Organisation). Öffentlich wegen GitHub Pages — der Code ist lesbar,
 die Listen liegen auf dem Server, nie im Repo. Keine Daten, Schlüssel oder Tokens committen.
 
-**Stand: Planung abgeschlossen, noch nichts gebaut.**
+**Stand 16.12.2026: erste Fassung gebaut (Branch `claude/vibrant-cerf-witydw`), noch nicht online, nicht am iPhone ausprobiert.**
+Worker noch nicht bei Cloudflare eingerichtet (Anleitung für den Nutzer: `worker/ANLEITUNG.md`), darum ist `WORKER_URL`
+in `index.html` leer → die App läuft dann nur lokal auf einem Handy (so gewollt als Rückfall, Status sagt es).
 - `docs/IDEEN.md` — alle Entscheidungen mit Begründung, in der Reihenfolge, in der sie fielen
   (spätere Abschnitte überholen frühere; was gestrichen ist, steht dort).
-- `docs/BAUPLAN.md` — Aufbau, Daten, Abgleich, Bildschirme, Reihenfolge, Tests. **Vor dem Bauen lesen.**
+- `docs/BAUPLAN.md` — Aufbau, Daten, Abgleich, Bildschirme, Reihenfolge, Tests.
+- `docs/KATALOG-LB.md` — luxemburgische Wörter zum Prüfen durch die Familie (aus `katalog.js` erzeugt, Skript siehe unten).
 - Entwürfe (Bilder, nicht klickbar): https://claude.ai/artifact/JsWpUvC2AGkHEBwLit9pdw — Entwurf A ist die Richtung.
+
+## Dateien
+
+| Datei | Was |
+|---|---|
+| `index.html` | die App; Logik zwischen `/* ===== Logik` und `/* ===== Oberfläche` fasst kein DOM an |
+| `katalog.js` | 617 Artikel, je Zeile `Deutsch;Französisch;Luxemburgisch`, `|` = Synonyme, `?` = LB unsicher |
+| `worker/worker.js` | Cloudflare-Worker (D1-Binding `DB`, Cron stündlich), legt Tabellen selbst an |
+| `sw.js`, `manifest.webmanifest`, `bilder/` | offline (erst Netz, dann Speicher), Mitteilungen, Symbole |
+| `vendor/zxing.min.js` | Strichcode-Leser @zxing/library 0.21.3 (Apache-2.0, `vendor/zxing-LICENSE.txt`), nur geladen, wenn das Gerät kein `BarcodeDetector` hat (iPhone) |
+| `test/` | `worker.mjs` (nachgebautes D1 auf `node:sqlite`, `d1.mjs`), `logik.mjs`, `oberflaeche.mjs` (Playwright) |
+
+## Wie es gebaut ist (das Wichtigste)
+
+- **Server**: alles über `POST /api/<was>`, Körper JSON als `text/plain` (keine CORS-Vorabfrage), Token im Körper.
+  Anmelden nur mit Name → langer Token (in D1 nur SHA-256). Einladung 8 Zeichen/48 h, Handy verbinden 6 Ziffern/5 min/einmal.
+  Daten generisch in `ents(hh, art, id, vis, daten JSON, seq)`, Arten `liste|artikel|produkt|karte|haushalt`.
+  `vis` = '' (Haushalt) oder Nutzer-id (privat); Artikel erben `vis` ihrer Liste, Server rechnet es, Umschalten zieht die Artikel mit.
+  Wer etwas nicht sehen darf, bekommt `{weg:true}` (ohne Inhalt). Eine `seq` je Anfrage.
+- **Abgleich**: jede Änderung = einzelne Felder mit Handy-Zeit; je Feld gewinnt die spätere (`zusammenfuehren` im Worker,
+  `mischen` in der App — **zwei Kopien, der Logik-Test vergleicht sie**). Zukunftszeiten deckelt der Server auf jetzt + 1 min.
+  Handy: Warteschlange `D.queue`, alle 15 s und nach jeder Änderung; Unbestätigtes wird nach jeder Antwort erneut angewendet.
+  Löschen = `geloescht: true`. Hauptliste hat die feste id `haupt` (zwei Handys legen sie gleichzeitig an → eine).
+- **Haushalt wechseln**: allein → alles zieht mit, die alte Hauptliste geht in der neuen auf; sonst nur Privates.
+- **Einkaufsansicht** (`einkaufsAnsicht`): alle Einkaufslisten mit `einkauf !== false`; Schalter `E.aus` nur auf diesem Handy;
+  Dringend (auch „bis morgen“ und aus ausgeschalteten Listen) oben; Artikel mit Laden im Block „Bei X“ (dort auch das Dringende,
+  als Zahl rot); `irgendwann` → „Bei Gelegenheit“. „Fertig“ (`fertigPlan`) löscht Abgehaktes, zählt Produkte (`n` → „Oft gekauft“),
+  sagt „Für Westende: …“. Rückgängig per Meldung.
+- **Produkt** = Katalog-id (`obst:kartoffeln`) oder `x:<wort>`; trägt Laden, Abteilung (für den Haushalt), Strichcodes, Zähler.
+  Doppelte werden über das Produkt erkannt, also auch über Sprachen („Steht schon drauf: Gromperen“).
+- Abteilung: eigene Zuordnung → Katalog (mit Plural-Varianten) → Wortteil am Ende („…joghurt“) → Sonstiges.
+- Kundenkarten: EAN-13/EAN-8/Code 128 selbst gezeichnet (SVG), **QR nicht** (dann nur Nummer). Der Logik-Test liest die
+  gezeichneten Codes mit ZXing zurück.
+
+## Tests (vor jedem Push alle drei, jeder einzeln)
+
+- `node test/worker.mjs` · `node test/logik.mjs` · `node test/oberflaeche.mjs` — jeweils mit `--gegenprobe` (muss anschlagen).
+  `oberflaeche.mjs --bilder <ordner>` macht Bildschirmfotos.
+- `docs/KATALOG-LB.md` neu erzeugen nach Katalogänderungen (Skript ist kurz: Zeilen von `katalog.js` lesen, Tabelle schreiben —
+  bei Bedarf neu schreiben).
 
 ## Arbeitsweise (vom Nutzer, 16.12.2026)
 

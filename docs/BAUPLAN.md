@@ -1,7 +1,7 @@
 # Einkaufs- und Listen-App — Bauplan (Entwurf, 16.12.2026)
 
 Grundlage: `docs/IDEEN.md` (alle Entscheidungen mit Begründung). Hier steht nur, **wie** gebaut wird.
-Noch nichts gebaut. Liegt seit 16.12.2026 im Repo `rizziapps/listen` (vorher Branch im Repo panini-wm-2026).
+Erste Fassung gebaut am 16.12.2026 (Stand: `CLAUDE.md`). Liegt seit 16.12.2026 im Repo `rizziapps/listen` (vorher Branch im Repo panini-wm-2026).
 
 ## 1. Aufbau
 
