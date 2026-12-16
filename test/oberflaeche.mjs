@@ -94,6 +94,7 @@ await A.click("[data-act=artikelWeg]");
 await tippen(A, "Zahnpasta");
 await A.click("[data-act=eingabeZu]");
 ok((await A.textContent("#koerper")).includes("Bei DM"), "Laden je Produkt gemerkt");
+ok((await A.textContent("[data-block='laden:DM'] .abtkopf")).includes("Drogerie"), "Bei DM nach Abteilung unterteilt");
 // Schnellleiste nach dem Eintragen (vom Nutzer, 16.12.2026)
 await tippen(A, "Zucker");
 ok((await A.textContent("#vorschlag .schnell")).includes("Zucker"), "Schnellleiste für den eben eingetragenen");

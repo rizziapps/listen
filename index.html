@@ -234,7 +234,7 @@ select.textfeld{appearance:none;-webkit-appearance:none}
 <script>
 "use strict";
 /* ===================== Logik ===================== (kein DOM bis „Oberfläche“; Test: node test/logik.mjs) */
-const FASSUNG = "16.12.2026 r";
+const FASSUNG = "16.12.2026 s";
 // Adresse des Cloudflare-Workers (worker/ANLEITUNG.md). Leer = alles nur auf diesem Handy.
 const WORKER_URL = "https://listen.rjtp6r9s9h.workers.dev";
 
@@ -847,6 +847,14 @@ function abtKopf(k, n) {
   const [bg, fg] = ABT_FARBE[k] || ABT_FARBE.sonstiges;
   return `<div class="abtkopf" style="background:${bg};color:${fg}"><span aria-hidden="true">${ABT_ICO[k] || ""}</span>${esc(ABT_NAME[k] || k)}${n ? `<span class="n">${n}</span>` : ""}</div>`;
 }
+// Artikel eines Blocks (Laden, Gelegenheit) nach Abteilung, in Ladenreihenfolge
+function nachAbteilung(artikel, opt) {
+  const gruppen = new Map();
+  for (const a of artikel) { const k = abteilung(K, produkte(D), a.name, a.p); if (!gruppen.has(k)) gruppen.set(k, []); gruppen.get(k).push(a); }
+  let h = "";
+  for (const [k] of ABTEILUNGEN) if (gruppen.has(k)) h += abtKopf(k, gruppen.get(k).filter(a => !a.erledigt).length) + gruppen.get(k).map(a => zeileHtml(a, opt)).join("");
+  return h;
+}
 function listePunkt(l) { return l && l.farbe ? `<span class="punkt" style="background:${l.farbe}"></span>` : ""; }
 function zeileHtml(a, opt = {}) {
   const l = D.ents.liste[a.liste];
@@ -897,9 +905,9 @@ function renderEinkaufen() {
   if (v.dringend.length) h += `<div class="abtkopf abschnitt rot" style="background:var(--rotH);color:#991B1B"><span aria-hidden="true">❗</span>Dringend<span class="n">${v.dringend.filter(a => !a.erledigt).length}</span></div>` + v.dringend.map(a => zeileHtml(a, { laden: true, liste: true, ico: true })).join("");
   for (const g of v.abteilungen) h += abtKopf(g.abt, g.artikel.filter(a => !a.erledigt).length) + g.artikel.map(a => zeileHtml(a, { liste: true, ico: true })).join("");
   for (const b of v.laeden) {
-    h += `<details class="block" data-block="laden:${esc(b.laden)}" ${E.offen["laden:" + b.laden] ? "open" : ""}><summary>Bei ${esc(b.laden)} <span class="zahl">${b.offen}${b.dringend ? ` · <b>${b.dringend} dringend</b>` : ""}</span></summary><div class="innen">${b.artikel.map(a => zeileHtml(a, { liste: true, dringendTag: true, ico: true })).join("")}</div></details>`;
+    h += `<details class="block" data-block="laden:${esc(b.laden)}" ${E.offen["laden:" + b.laden] ? "open" : ""}><summary>Bei ${esc(b.laden)} <span class="zahl">${b.offen}${b.dringend ? ` · <b>${b.dringend} dringend</b>` : ""}</span></summary><div class="innen">${nachAbteilung(b.artikel, { liste: true, dringendTag: true, ico: true })}</div></details>`;
   }
-  if (v.gelegenheit.length) h += `<details class="block" data-block="gelegenheit" ${E.offen.gelegenheit ? "open" : ""}><summary>Bei Gelegenheit <span class="zahl">${v.gelegenheit.filter(a => !a.erledigt).length}</span></summary><div class="innen">${v.gelegenheit.map(a => zeileHtml(a, { liste: true, ico: true })).join("")}</div></details>`;
+  if (v.gelegenheit.length) h += `<details class="block" data-block="gelegenheit" ${E.offen.gelegenheit ? "open" : ""}><summary>Bei Gelegenheit <span class="zahl">${v.gelegenheit.filter(a => !a.erledigt).length}</span></summary><div class="innen">${nachAbteilung(v.gelegenheit, { liste: true, ico: true })}</div></details>`;
   if (v.leer) h += `<div class="leer"><div class="gross">🎉</div><b>Alles da!</b><span style="font-size:14px">Oben eintippen, was fehlt — auch mehrere mit Komma: „Milch, 6 Eier, Brot“.</span></div>`;
   if (!LOKAL && (D.mitglieder || []).length > 1) h += `<div style="margin-top:22px"><button class="knopf zwei" data-act="gehe">🛒 Ich gehe einkaufen <span style="font-weight:400;color:var(--t2)">— Bescheid geben</span></button></div>`;
   $("#koerper").innerHTML = h;
