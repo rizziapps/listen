@@ -134,6 +134,24 @@ ok(!(await B.textContent("#koerper")).includes("Geschenke"), "private Liste bei 
 await B.click("nav [data-tab=einkaufen]");
 ok(!(await B.textContent("#koerper")).includes("Parfum"), "privater Artikel bei Anna unsichtbar");
 
+// Blatt schließen: nach unten wischen und ✕ (vom Nutzer, 16.12.2026: neue Liste ließ sich nicht wegwischen)
+await A.click("nav [data-tab=listen]");
+await A.click("[data-act=listenZurueck]").catch(() => {});
+await A.click("[data-act=listeNeu]");
+const wisch = (dy) => A.evaluate(dy => {
+  const b = document.getElementById("blatt"), t = y => new Touch({ identifier: 1, target: b, clientX: 200, clientY: y });
+  b.dispatchEvent(new TouchEvent("touchstart", { touches: [t(300)], bubbles: true }));
+  b.dispatchEvent(new TouchEvent("touchmove", { touches: [t(300 + dy)], bubbles: true, cancelable: true }));
+  b.dispatchEvent(new TouchEvent("touchend", { touches: [], bubbles: true }));
+  return document.body.classList.contains("offen");
+}, dy);
+ok(await wisch(40) === true, "kurz gewischt: Blatt bleibt");
+ok(await wisch(160) === false, "nach unten gewischt: Blatt zu");
+ok(!(await texte(A, ".listzeile .name")).includes(""), "keine leere Liste angelegt");
+await A.click("[data-act=listeNeu]");
+await A.click("#blatt .blattx");
+ok(!(await A.evaluate(() => document.body.classList.contains("offen"))), "✕ schließt");
+
 // Westende-Liste mit Farbe, Schalter nur auf diesem Handy
 await A.click("nav [data-tab=listen]");
 await A.click("[data-act=listenZurueck]").catch(() => {});
