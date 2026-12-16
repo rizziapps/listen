@@ -78,7 +78,9 @@ h2{margin:22px 0 6px;font-size:13px;font-weight:600;color:var(--t2);text-transfo
 .leer{color:var(--t2);text-align:center;padding:40px 10px;font-size:15px}
 .leer .gross{font-size:56px;line-height:1.1;margin-bottom:8px}
 .leer b{display:block;color:var(--t);font-size:20px;margin-bottom:6px}
-.hallo{font-size:15px;color:var(--t2);font-weight:500;margin-bottom:-2px}
+.hallo{font-size:34px;line-height:1.15;color:var(--t);font-weight:800;letter-spacing:-.02em;margin-bottom:6px}
+.hallo+.kopfzeile h1{font-size:21px;color:var(--t2)}
+.hallo+.kopfzeile{min-height:32px}
 .abtkopf{margin-top:18px;margin-bottom:2px;display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:10px;font-size:14px;font-weight:700}
 .abtkopf .n{margin-left:auto;font-weight:600;opacity:.7;font-size:13px}
 .schnell{margin-top:10px;border:1px solid var(--a2);background:#F4FAF9;border-radius:14px;padding:10px 12px}
@@ -232,7 +234,7 @@ select.textfeld{appearance:none;-webkit-appearance:none}
 <script>
 "use strict";
 /* ===================== Logik ===================== (kein DOM bis „Oberfläche“; Test: node test/logik.mjs) */
-const FASSUNG = "16.12.2026 q";
+const FASSUNG = "16.12.2026 r";
 // Adresse des Cloudflare-Workers (worker/ANLEITUNG.md). Leer = alles nur auf diesem Handy.
 const WORKER_URL = "https://listen.rjtp6r9s9h.workers.dev";
 
