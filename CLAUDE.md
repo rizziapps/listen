@@ -5,8 +5,11 @@ Repo der Organisation **rizziapps** (vom Nutzer am 16.12.2026 angelegt, gedacht 
 die Listen liegen auf dem Server, nie im Repo. Keine Daten, Schlüssel oder Tokens committen.
 
 **Stand 16.12.2026: erste Fassung gebaut (Branch `claude/vibrant-cerf-witydw`), noch nicht online, nicht am iPhone ausprobiert.**
-Worker noch nicht bei Cloudflare eingerichtet (Anleitung für den Nutzer: `worker/ANLEITUNG.md`), darum ist `WORKER_URL`
-in `index.html` leer → die App läuft dann nur lokal auf einem Handy (so gewollt als Rückfall, Status sagt es).
+**Worker eingerichtet vom Nutzer am 16.12.2026:** `https://listen.rjtp6r9s9h.workers.dev` (Cloudflare-Konto des Nutzers, D1 `listen-daten`,
+Binding `DB`, Cron stündlich; Anleitung `worker/ANLEITUNG.md`), steht als `WORKER_URL` in `index.html`. Geprüft: `GET /` →
+`db:true`; zwei Testhandys (Playwright) gegen den echten Worker, Einladung + Eintrag kommt an, Testkonten danach gelöscht.
+Host in der Umgebung freigegeben. Der Browsertest setzt `WORKER_URL` immer selbst (nie den echten). Leeres `WORKER_URL` = nur lokal.
+**Worker-Code geändert → der Nutzer muss ihn bei Cloudflare neu einfügen** (`GET /` zeigt die `fassung`).
 - `docs/IDEEN.md` — alle Entscheidungen mit Begründung, in der Reihenfolge, in der sie fielen
   (spätere Abschnitte überholen frühere; was gestrichen ist, steht dort).
 - `docs/BAUPLAN.md` — Aufbau, Daten, Abgleich, Bildschirme, Reihenfolge, Tests.

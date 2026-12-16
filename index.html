@@ -199,9 +199,9 @@ select.textfeld{appearance:none;-webkit-appearance:none}
 <script>
 "use strict";
 /* ===================== Logik ===================== (kein DOM bis „Oberfläche“; Test: node test/logik.mjs) */
-const FASSUNG = "16.12.2026 c";
+const FASSUNG = "16.12.2026 d";
 // Adresse des Cloudflare-Workers (worker/ANLEITUNG.md). Leer = alles nur auf diesem Handy.
-const WORKER_URL = "";
+const WORKER_URL = "https://listen.rjtp6r9s9h.workers.dev";
 
 const ABTEILUNGEN = [["obst","Obst & Gemüse"],["brot","Brot & Gebäck"],["milch","Milch, Käse & Eier"],["fleisch","Fleisch & Wurst"],["fisch","Fisch"],["kuehl","Kühlregal"],["tk","Tiefkühl"],["vorrat","Nudeln, Reis & Vorrat"],["backen","Backen & Gewürze"],["fruehstueck","Frühstück, Kaffee & Süßes"],["snacks","Snacks"],["getraenke","Getränke"],["drogerie","Drogerie"],["haushalt","Haushalt & Putzen"],["baby","Baby"],["tier","Tier"],["sonstiges","Sonstiges"]];
 const ABT_NAME = Object.fromEntries(ABTEILUNGEN);

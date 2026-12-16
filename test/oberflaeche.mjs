@@ -25,7 +25,8 @@ const server = createServer(async (req, res) => {
   try {
     let inhalt = await readFile(join(WURZEL, pfad));
     if (pfad === "/index.html" && GEGEN) inhalt = Buffer.from(inhalt.toString().replace("if (t[k] !== undefined && at < t[k]) continue;", "if (t[k] !== undefined && at > t[k]) continue;").replace("if (!aus[id]) delete E.aus[id];", "E.aus = {};"));
-    if (pfad === "/index.html" && mitServer) inhalt = Buffer.from(inhalt.toString().replace('const WORKER_URL = "";', `const WORKER_URL = "http://localhost:${server.address().port}";`));
+    // Nie den echten Worker: mit Server der Worker-Code hier im Test, sonst ohne Server
+    if (pfad === "/index.html") inhalt = Buffer.from(inhalt.toString().replace(/const WORKER_URL = ".*?";/, `const WORKER_URL = "${mitServer ? "http://localhost:" + server.address().port : ""}";`));
     res.writeHead(200, { "content-type": TYPEN[extname(pfad)] || "application/octet-stream" }); res.end(inhalt);
   } catch (e) { res.writeHead(404); res.end(); }
 });
