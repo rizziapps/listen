@@ -14,7 +14,7 @@ if (GEGEN) {
 const ctx = { window: {}, crypto: globalThis.crypto, btoa, atob, Intl, console };
 vm.createContext(ctx);
 vm.runInContext(readFileSync(new URL("../katalog.js", import.meta.url), "utf8"), ctx);
-vm.runInContext(code + "\n;globalThis.__L = { norm, katalogBauen, katalogTreffer, produktSchluessel, abteilung, parseEingabe, parseMenge, mengePlus, mengeEinheit, leererStand, mischen, lokalAendern, antwortAnwenden, einkaufsAnsicht, fertigPlan, eintragPlan, vorschlaege, oftGekauft, sicherungBauen, sicherungEinspielen, ean13Muster, ean8Muster, code128Muster, eanGueltig, kartenFormat, strichcodeSvg, offAbteilung, istDringend, tagPlus, tagVon, codeArt, C128, ABTEILUNGEN, ABT_ICO, symbol, FERTIGE, LISTENARTEN };", ctx);
+vm.runInContext(code + "\n;globalThis.__L = { norm, katalogBauen, katalogTreffer, produktSchluessel, abteilung, parseEingabe, parseMenge, mengePlus, mengeEinheit, leererStand, mischen, lokalAendern, antwortAnwenden, einkaufsAnsicht, fertigPlan, eintragPlan, vorschlaege, oftGekauft, sicherungBauen, sicherungEinspielen, ean13Muster, ean8Muster, code128Muster, eanGueltig, kartenFormat, strichcodeSvg, offAbteilung, istDringend, tagPlus, tagVon, codeArt, C128, ABTEILUNGEN, ABT_ICO, symbol, FERTIGE, LISTENARTEN, merkEintrag };", ctx);
 const L = ctx.__L;
 
 let fehler = 0, n = 0;
@@ -51,6 +51,18 @@ for (const f of L.FERTIGE) {
   ok(L.LISTENARTEN.some(x => x[0] === f.art) && teile.length >= 10 && teile.every(t => t.name && !t.menge), "Fertige Liste " + f.name + ": " + teile.length);
   const ks = teile.map(t => L.produktSchluessel(K, t.name));
   gleich(ks.filter((x, i) => ks.indexOf(x) !== i), [], "Fertige Liste " + f.name + " ohne Doppelte");
+}
+// Merkliste: ein Eintrag, Telefon und Link heraus (vom Nutzer, 16.12.2026)
+gleich(L.merkEintrag("Pizzeria Da Mario, Westende 058 23 45 67"), { tel: "058 23 45 67", name: "Pizzeria Da Mario, Westende" }, "Merk: Name + Telefon, Komma bleibt");
+gleich(L.merkEintrag("+352 621 123 456"), { tel: "+352 621 123 456", name: "+352 621 123 456" }, "Merk: nur Nummer");
+gleich(L.merkEintrag("Fischrestaurant am Hafen www.zeehaven.be"), { link: "www.zeehaven.be", name: "Fischrestaurant am Hafen" }, "Merk: Link");
+gleich(L.merkEintrag("vor 2027 die 3 Fahrräder zur Inspektion"), { name: "Vor 2027 die 3 Fahrräder zur Inspektion" }, "Merk: Satz mit Zahlen bleibt Satz");
+gleich(L.merkEintrag("Zahnarzt anrufen Tel: 26 12 34 56"), { tel: "26 12 34 56", name: "Zahnarzt anrufen" }, "Merk: „Tel:“ weg");
+{
+  const D3 = L.leererStand();
+  L.lokalAendern(D3, "liste", "m", { name: "Ferienideen", art: "merken" }, 1);
+  const pl = L.eintragPlan(D3, K, "Restaurant Le Homard, 1 rue de la Mer, 059 11 22 33", "m", 2);
+  gleich(pl.neu.map(n => [n.felder.name, n.felder.tel, n.felder.menge]), [["Restaurant Le Homard, 1 rue de la Mer", "059 11 22 33", ""]], "Merkliste: ein Eintrag statt drei, keine Menge");
 }
 gleich([T("Miel"), T("miel"), T("Mehl")], ["backen:mehl", "backen:mehl", "backen:mehl"], "Miel = Mehl (vom Nutzer, 16.12.2026)");
 gleich([T("Milch"), T("Mëllech"), T("lait")], Array(3).fill("milch:milch"), "Milch");

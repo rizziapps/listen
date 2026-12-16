@@ -207,6 +207,19 @@ await A.click("[data-act=fertigeNehmen][data-w=grill]");
 ok((await A.textContent("#kopf h1")).includes("Grillabend 2"), "zweites Mal: eigener Name");
 for (const n of ["Grillabend 2", "Grillabend"]) { await A.click("[data-act=listeBearbeiten]"); await A.click("[data-act=listeLoeschen]"); if (n === "Grillabend 2") { await A.click(".listzeile:has-text('Grillabend')"); } }
 
+// Merkliste: ein Eintrag mit Telefon, keine Katalog-Vorschläge (vom Nutzer, 16.12.2026)
+await A.click("[data-act=listeNeu]");
+await A.locator("#lName").pressSequentially("Ferienideen");
+await A.click("[data-act=lArt][data-w=merken]");
+await A.click("[data-act=listeSpeichern]");
+await A.click("#neu");
+await A.locator("#neu").pressSequentially("Pizzeria Da Mario, Westende 058 23 45 67");
+ok((await texte(A, "#vorschlag .vzeile")).length === 1 && (await A.textContent("#vorschlag")).includes("☎︎ 058 23 45 67"), "Merk: nur „eintragen“, Telefon erkannt");
+await A.keyboard.press("Enter");
+await A.click("[data-act=eingabeZu]");
+ok((await namen(A)).join("|") === "Pizzeria Da Mario, Westende" && (await A.locator("#koerper a[href^='tel:']").count()) === 1, "Merk: ein Eintrag mit Anrufen");
+await A.click("[data-act=listeBearbeiten]"); await A.click("[data-act=listeLoeschen]");
+
 // Westende-Liste mit Farbe, Schalter nur auf diesem Handy
 await A.click("nav [data-tab=listen]");
 await A.click("[data-act=listenZurueck]").catch(() => {});

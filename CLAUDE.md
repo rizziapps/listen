@@ -56,6 +56,9 @@ Host in der Umgebung freigegeben. Der Browsertest setzt `WORKER_URL` immer selbs
   120 px), Meldung mit Rückgängig; senkrecht bleibt Scrollen; der Klick danach wird geschluckt (`WISCH_KLICK`). Rechts wischen gibt es nicht.
 - **Fertige Listen** (vom Nutzer, 16.12.2026, Fassung i): `FERTIGE` (Wocheneinkauf = Vorlage, Ferien = Packliste,
   Grillabend = Vorlage), im Blatt „Neue Liste“ oben wählbar; legt eine normale Liste an (Name + Zahl, falls schon da), danach frei änderbar.
+- **Merk- und Packlisten sind frei** (vom Nutzer, 16.12.2026, Fassung j): keine Katalog-Vorschläge beim Tippen. Merkliste: ein
+  Eintrag je Eingabe (Komma bleibt, keine Menge), `merkEintrag` zieht Telefon (≥ 6 Ziffern) und Link heraus → „Anrufen“/„Link“;
+  Adresse nur über „mehr …“. Packliste: Komma trennt weiter, Menge ja, Schnellleiste ohne Einheiten.
 - **Produkt** = Katalog-id (`obst:kartoffeln`) oder `x:<wort>`; trägt Laden, Abteilung (für den Haushalt), Strichcodes, Zähler.
   Doppelte werden über das Produkt erkannt, also auch über Sprachen („Steht schon drauf: Gromperen“).
 - Abteilung: eigene Zuordnung → Katalog (mit Plural-Varianten) → Wortteil am Ende („…joghurt“) → Sonstiges.

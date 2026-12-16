@@ -232,7 +232,7 @@ select.textfeld{appearance:none;-webkit-appearance:none}
 <script>
 "use strict";
 /* ===================== Logik ===================== (kein DOM bis „Oberfläche“; Test: node test/logik.mjs) */
-const FASSUNG = "16.12.2026 i";
+const FASSUNG = "16.12.2026 j";
 // Adresse des Cloudflare-Workers (worker/ANLEITUNG.md). Leer = alles nur auf diesem Handy.
 const WORKER_URL = "https://listen.rjtp6r9s9h.workers.dev";
 
@@ -514,12 +514,31 @@ function offeneSchluessel(D, listeIds) {
   return s;
 }
 // Neue Artikel aus einer Eingabe. Doppelte (gleiches Produkt, auch in anderer Sprache) werden gemeldet.
+// Merkliste (vom Nutzer, 16.12.2026: Telefonnummern, kurze Sätze, Adressen): ein Eintrag je Eingabe, keine Kommas,
+// keine Mengen; Telefonnummer und Link werden herausgezogen (→ Knöpfe „Anrufen“, „Link“), der Rest ist der Text.
+function merkEintrag(text) {
+  let rest = String(text || "").replace(/\s+/g, " ").trim();
+  const out = {};
+  const link = rest.match(/(?:https?:\/\/|www\.)\S+/i);
+  if (link) { out.link = link[0]; rest = rest.replace(link[0], " "); }
+  const tel = rest.match(/(?:\+|\b0{0,2})\d[\d \/.\-]{4,}\d/);
+  if (tel && tel[0].replace(/\D/g, "").length >= 6) { out.tel = tel[0].trim(); rest = rest.replace(tel[0], " "); }
+  rest = rest.replace(/\s+/g, " ").replace(/^[\s,;:\-–·]+|[\s,;:\-–·]+$/g, "").replace(/\b(tel|telefon|tél|phone)\.?:?$/i, "").trim();
+  out.name = rest || out.tel || out.link || "";
+  if (out.name) out.name = out.name.charAt(0).toUpperCase() + out.name.slice(1);
+  return out;
+}
 function eintragPlan(D, K, text, listeId, jetzt, trotzdem) {
   const liste = D.ents.liste[listeId];
   const art = (liste && liste.art) || "einkauf";
   const pruefen = art === "einkauf" ? new Set(einkaufsListen(D).map(l => l.id).concat(listeId)) : new Set([listeId]);
   const offen = offeneSchluessel(D, pruefen);
   const neu = [], doppelt = [];
+  if (art === "merken") {
+    const m = merkEintrag(text);
+    if (m.name) neu.push({ id: neueId(), felder: { liste: listeId, ...m, menge: "", p: "x:" + norm(m.name).slice(0, 50), erledigt: null } });
+    return { neu, doppelt };
+  }
   for (const { name, menge } of parseEingabe(text)) {
     const p = produktSchluessel(K, name);
     const da = offen.get(p);
@@ -870,9 +889,15 @@ function renderVorschlag() {
     const ziele = listenSortiert(D, "einkauf");
     if (ziele.length > 1) h += `<div class="ziel">Auf: ${ziele.map(z => `<button class="chip ${z.id === listeId ? "an" : ""}" data-act="ziel" data-id="${esc(z.id)}">${listePunkt(z)}${esc(z.name)}</button>`).join("")}</div>`;
   }
-  const teile = parseEingabe(text);
+  const lart = (l && l.art) || "einkauf";
+  const teile = lart === "merken" ? [merkEintrag(text)].filter(x => x.name) : parseEingabe(text);
   const letztes = text.split(TRENNER).pop();
-  if (text.trim()) {
+  if (text.trim() && (lart === "merken" || lart === "pack")) {
+    // freie Einträge: nur „eintragen“, keine Vorschläge aus dem Einkaufskatalog
+    const m = lart === "merken" ? teile[0] : null;
+    const getippt = m ? `„${esc(m.name)}“${m.tel ? ` · ☎︎ ${esc(m.tel)}` : ""}${m.link ? " · Link" : ""} eintragen` : teile.length > 1 ? `${teile.length} Einträge: ${teile.map(t => esc((t.menge ? t.menge + " " : "") + t.name)).join(", ")}` : `„${esc(text.trim())}“ eintragen`;
+    h += `<button class="vzeile" data-act="eintragen"><b>＋</b> <span>${getippt}</span></button>`;
+  } else if (text.trim()) {
     const vs = vorschlaege(D, K, parseMenge(letztes)?.name || letztes, ids);
     const getippt = teile.length > 1 ? `${teile.length} Artikel eintragen: ${teile.map(t => esc((t.menge ? t.menge + " " : "") + t.name)).join(", ")}` : `„${esc(text.trim())}“ eintragen`;
     h += `<button class="vzeile" data-act="eintragen"><b>＋</b> <span>${getippt}</span></button>`;
@@ -897,7 +922,8 @@ function schnellHtml() {
   let h = `<div class="schnell"><div class="schnellkopf"><span>✓</span>${art === "einkauf" || art === "vorlage" ? `<span class="ico" aria-hidden="true">${symbol(K, produkte(D), a.name, a.p)}</span>` : ""}<span><b>${esc(a.name)}</b> eingetragen</span><button class="lknopf" data-act="schnellMehr" data-id="${id}">mehr …</button></div>`;
   if (art !== "merken") {
     const einheit = u => String(a.menge || "").endsWith(" " + u);
-    h += `<div class="chips"><span class="mengeklein"><button data-act="menge" data-id="${id}" data-w="-1" aria-label="weniger">−</button><span>${esc(a.menge || "1")}</span><button data-act="menge" data-id="${id}" data-w="1" aria-label="mehr">+</button></span>${["Stk", "g", "kg", "l", "Pkg"].map(u => `<button class="chip ${einheit(u) ? "an" : ""}" data-act="einheit" data-id="${id}" data-w="${u}">${u}</button>`).join("")}</div>`;
+    const mitEinheit = art === "einkauf" || art === "vorlage";
+    h += `<div class="chips"><span class="mengeklein"><button data-act="menge" data-id="${id}" data-w="-1" aria-label="weniger">−</button><span>${esc(a.menge || "1")}</span><button data-act="menge" data-id="${id}" data-w="1" aria-label="mehr">+</button></span>${(mitEinheit ? ["Stk", "g", "kg", "l", "Pkg"] : []).map(u => `<button class="chip ${einheit(u) ? "an" : ""}" data-act="einheit" data-id="${id}" data-w="${u}">${u}</button>`).join("")}</div>`;
   }
   if (art === "einkauf") {
     h += `<div class="chips">${[["", "egal"], ...laedenVon(D).map(x => [x, x])].map(([w, t]) => `<button class="chip ${(a.laden || "") === w ? "an" : ""}" data-act="laden" data-id="${id}" data-w="${esc(w)}">${w ? esc(t) : "Laden: egal"}</button>`).join("")}</div>`;
@@ -955,7 +981,7 @@ function renderListe() {
   $("#kopf").innerHTML = `<button class="zurueck" data-act="listenZurueck">‹ Listen</button>
     <div class="kopfzeile"><h1 style="display:flex;align-items:center;gap:10px">${listePunkt(l)}${esc(l.name)}</h1><button class="knopf klein zwei" data-act="listeBearbeiten" data-id="${esc(l.id)}">Bearbeiten</button></div>
     <div class="status">${esc(LISTENARTEN.find(x => x[0] === art)[1])}${l.privat ? " · 🔒 nur für mich" : ""}${l.erinnern ? " · 🔔 " + tagLesbar(l.erinnern) : ""}</div>`;
-  $("#neu").placeholder = art === "merken" ? "Neuer Eintrag" : "Hinzufügen";
+  $("#neu").placeholder = art === "merken" ? "Notiz, Telefon, Adresse …" : art === "pack" ? "Was mitnehmen?" : "Hinzufügen";
   let h = "";
   const sort = arr => arr.sort((x, y) => vergleich.compare(x.name || "", y.name || ""));
   if (art === "einkauf") {
