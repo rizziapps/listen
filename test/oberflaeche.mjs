@@ -172,6 +172,24 @@ await sync(A); await sync(B); await sync(A);
 const butterB = await B.textContent("#koerper .zeile:has-text('Butter')");
 ok(butterB.includes("2") && (await B.getAttribute("#koerper .zeile:has-text('Butter')", "class")).includes("weg"), "abgehakt (A) und Menge 2 (B) beide da");
 
+// Gekauftes aus Westende: beim Einkaufen weg, in Westende durchgestrichen bis „löschen“ (vom Nutzer, 16.12.2026)
+await A.click("nav [data-tab=einkaufen]");
+await A.click("#koerper .zeile:has-text('Kaffee') .haken");
+await A.click("#unten [data-act=fertig]");
+ok((await A.textContent("#toastText")).includes("durchgestrichen in Westende"), "Meldung nennt Westende");
+ok(!(await namen(A)).includes("Kaffee") && !(await namen(A)).includes("Butter"), "Fertig: beides beim Einkaufen weg");
+await sync(A); await sync(B);
+ok(!(await namen(B)).includes("Kaffee"), "auch bei Anna beim Einkaufen weg");
+await A.click("nav [data-tab=listen]");
+await A.click(".listzeile:has-text('Westende')");
+ok((await texte(A, ".abschnitt")).includes("GEKAUFT") || (await texte(A, ".abschnitt")).includes("Gekauft"), "Abschnitt Gekauft");
+ok((await A.getAttribute("#koerper .zeile:has-text('Kaffee')", "class")).includes("weg"), "Kaffee durchgestrichen in Westende");
+if (BILDER) await A.screenshot({ path: BILDER + "/6-westende.png" });
+ok((await A.textContent("#unten")).includes("löschen"), "Knopf löschen");
+await A.click("#unten [data-act=fertigListe]");
+ok(!(await namen(A)).includes("Kaffee"), "gelöscht");
+await A.click("[data-act=listenZurueck]").catch(() => {});
+
 if (BILDER) { await A.click("nav [data-tab=einkaufen]"); await A.screenshot({ path: BILDER + "/1-einkaufen.png", fullPage: true }); await A.click("#koerper .zeile:has-text('Milch') .name"); await A.screenshot({ path: BILDER + "/2-artikel.png" }); await A.click("#blatt [data-act=blattZu]"); await A.click("#neu"); await A.keyboard.type("Ka"); await A.screenshot({ path: BILDER + "/3-eintragen.png" }); await A.keyboard.press("Escape"); await A.locator("#neu").fill(""); await A.click("[data-act=eingabeZu]"); await A.click("nav [data-tab=listen]"); await A.screenshot({ path: BILDER + "/4-listen.png" }); await A.click("nav [data-tab=mehr]"); await A.screenshot({ path: BILDER + "/5-haushalt.png", fullPage: true }); }
 // ---------- Handy verbinden (neues Handy für Anna) ----------
 await A.click("nav [data-tab=mehr]");

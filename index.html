@@ -199,7 +199,7 @@ select.textfeld{appearance:none;-webkit-appearance:none}
 <script>
 "use strict";
 /* ===================== Logik ===================== (kein DOM bis „Oberfläche“; Test: node test/logik.mjs) */
-const FASSUNG = "16.12.2026 b";
+const FASSUNG = "16.12.2026 c";
 // Adresse des Cloudflare-Workers (worker/ANLEITUNG.md). Leer = alles nur auf diesem Handy.
 const WORKER_URL = "";
 
@@ -403,7 +403,7 @@ function einkaufsAnsicht(D, aus, K, jetzt) {
   let erledigt = 0;
   for (const a of artikelAlle(D)) {
     const l = listeVon.get(a.liste);
-    if (!l) continue;
+    if (!l || a.geraeumt) continue;   // gekauft, steht nur noch durchgestrichen in seiner Liste
     if (!a.erledigt) zahl[l.id] = (zahl[l.id] || 0) + 1;
     const an = !aus[l.id];
     const dr = istDringend(a, heute);
@@ -436,7 +436,12 @@ function einkaufsAnsicht(D, aus, K, jetzt) {
   };
 }
 // „Fertig“: Abgehaktes weg, Produkte zählen, nach Listen sortiert ansagen
-function fertigPlan(D, aus, jetzt, nurListe) {
+// Beim Einkaufen (`nurListe` leer): Abgehaktes der Hauptliste wird gelöscht, das anderer Listen nur „geräumt“ —
+// es verschwindet aus dem Einkaufen, bleibt aber durchgestrichen in seiner Liste, bis dort jemand „löschen“ tippt
+// (vom Nutzer, 16.12.2026). In einer Liste (`nurListe`): Abgehaktes löschen. `opt.bis`: nur vor diesem Zeitpunkt
+// Abgehaktes (Wegräumen nach 12 h), `opt.ich`: davon Fremdes erst nach `opt.fremdBis`.
+const AUTO_RAEUMEN_MS = 12 * 3600e3;
+function fertigPlan(D, aus, jetzt, nurListe, opt = {}) {
   const heute = tagVon(jetzt);
   const ls = nurListe ? listen(D).filter(l => l.id === nurListe) : einkaufsListen(D);
   const listeVon = new Map(ls.map(l => [l.id, l]));
@@ -445,15 +450,17 @@ function fertigPlan(D, aus, jetzt, nurListe) {
   for (const a of artikelAlle(D)) {
     const l = listeVon.get(a.liste);
     if (!l || !a.erledigt) continue;
-    if (!nurListe && aus[l.id] && !istDringend(a, heute)) continue;
-    aend.push(["artikel", a.id, { geloescht: true }]);
+    if (!nurListe && (a.geraeumt || (aus[l.id] && !istDringend(a, heute)))) continue;
+    if (opt.bis && !(a.erledigt <= opt.bis && (!opt.ich || a.erledigtVon === opt.ich || a.erledigt <= opt.fremdBis))) continue;
+    const loeschen = nurListe || l.id === "haupt";
+    aend.push(["artikel", a.id, loeschen ? { geloescht: true } : { geraeumt: jetzt }]);
     ids.push(a.id);
     const key = a.p;
-    if (key) {
+    if (key && !a.geraeumt) {
       const p = P[key];
       aend.push(["produkt", key, { name: a.name, n: ((p && p.n) || 0) + 1, zuletzt: jetzt }]);
     }
-    if (l.id !== "haupt") {
+    if (!loeschen) {
       if (!gruppen.has(l.id)) gruppen.set(l.id, { liste: l.name, farbe: l.farbe, namen: [] });
       gruppen.get(l.id).namen.push(a.name);
     }
@@ -883,10 +890,12 @@ function renderListe() {
   const sort = arr => arr.sort((x, y) => vergleich.compare(x.name || "", y.name || ""));
   if (art === "einkauf") {
     const gruppen = new Map();
-    for (const a of items) { const k = abteilung(K, produkte(D), a.name, a.p); if (!gruppen.has(k)) gruppen.set(k, []); gruppen.get(k).push(a); }
+    for (const a of items.filter(a => !a.erledigt)) { const k = abteilung(K, produkte(D), a.name, a.p); if (!gruppen.has(k)) gruppen.set(k, []); gruppen.get(k).push(a); }
     for (const [k, name] of ABTEILUNGEN) if (gruppen.has(k)) h += `<div class="abschnitt">${esc(name)}</div>` + sort(gruppen.get(k)).map(a => zeileHtml(a, { laden: true, dringendTag: true, ico: true })).join("");
+    const gekauft = sort(items.filter(a => a.erledigt));   // bleibt durchgestrichen, bis jemand unten „löschen“ tippt
+    if (gekauft.length) h += `<div class="abschnitt">Gekauft</div>` + gekauft.map(a => zeileHtml(a, { ico: true })).join("");
     if (l.einkauf !== false && items.length) h += `<div class="status" style="margin-top:14px">Erscheint auch beim Einkaufen.</div>`;
-    untenFertig(items.filter(a => a.erledigt).length, "fertigListe");
+    { const n = items.filter(a => a.erledigt).length; untenFertig(n, "fertigListe", `${n} abgehakt${n === 1 ? "es" : "e"} löschen`); }
   } else if (art === "pack") {
     const offen = sort(items.filter(a => !a.erledigt)), fertig = sort(items.filter(a => a.erledigt));
     h += offen.map(a => zeileHtml(a)).join("");
@@ -1231,7 +1240,7 @@ const AKTION = {
   haken(el) {
     const id = el.dataset.id, a = D.ents.artikel[id];
     if (!lebt(a)) return;
-    aendern("artikel", id, a.erledigt ? { erledigt: null } : { erledigt: Date.now(), erledigtVon: D.ich ? D.ich.id : "" });
+    aendern("artikel", id, a.erledigt ? { erledigt: null, geraeumt: null } : { erledigt: Date.now(), erledigtVon: D.ich ? D.ich.id : "" });
     render();
   },
   artikel(el) { artikelBlatt(el.dataset.id); },
@@ -1240,8 +1249,8 @@ const AKTION = {
     if (!plan.ids.length) return;
     for (const [art, id, f] of plan.aend) lokalAendern(D, art, id, f, Date.now());
     speichern(); baldAbgleichen(); render();
-    const text = plan.gruppen.length ? plan.gruppen.map(g => `Für ${g.liste}: ${g.namen.join(", ")}`).join(" — ") : `${plan.ids.length} weggeräumt`;
-    meldung(text, "Rückgängig", () => { for (const id of plan.ids) lokalAendern(D, "artikel", id, { geloescht: false }, Date.now()); speichern(); baldAbgleichen(); render(); }, plan.gruppen.length ? 12000 : 5000);
+    const text = `${plan.ids.length} weggeräumt` + (plan.gruppen.length ? ` · durchgestrichen in ${plan.gruppen.map(g => g.liste).join(", ")}` : "");
+    meldung(text, "Rückgängig", () => { for (const id of plan.ids) lokalAendern(D, "artikel", id, { geloescht: false, geraeumt: null }, Date.now()); speichern(); baldAbgleichen(); render(); }, plan.gruppen.length ? 8000 : 5000);
   },
   fertigListe() {
     const plan = fertigPlan(D, {}, Date.now(), E.liste);
@@ -1465,10 +1474,21 @@ if (!LOKAL && !TOKEN) {
   history.replaceState(null, "", location.pathname);
   setTimeout(() => { E.tab = "mehr"; render(); AKTION.beitreten(null, startCode); }, 300);
 }
+// Abgehaktes, das nach 12 h noch beim Einkaufen steht, räumt die App selbst weg (vom Nutzer, 16.12.2026).
+// Eigenes Abgehaktes nach 12 h, das von anderen erst nach 24 h — sonst zählten zwei Handys dasselbe Produkt doppelt.
+function autoRaeumen() {
+  if (!D || !D.ents) return;
+  const jetzt = Date.now();
+  const plan = fertigPlan(D, {}, jetzt, null, { bis: jetzt - AUTO_RAEUMEN_MS, ich: D.ich ? D.ich.id : "", fremdBis: jetzt - 2 * AUTO_RAEUMEN_MS });
+  if (!plan.ids.length) return;
+  for (const [art, id, f] of plan.aend) lokalAendern(D, art, id, f, jetzt);
+  speichern(); baldAbgleichen(); render();
+}
+autoRaeumen();
 render();
 abgleichen();
-setInterval(() => { if (document.visibilityState === "visible") abgleichen(); }, 15000);
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") abgleichen(); });
+setInterval(() => { if (document.visibilityState === "visible") { autoRaeumen(); abgleichen(); } }, 15000);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { autoRaeumen(); abgleichen(); } });
 window.addEventListener("online", abgleichen);
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>

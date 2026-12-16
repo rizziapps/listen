@@ -20,7 +20,7 @@ in `index.html` leer → die App läuft dann nur lokal auf einem Handy (so gewol
 | `index.html` | die App; Logik zwischen `/* ===== Logik` und `/* ===== Oberfläche` fasst kein DOM an |
 | `katalog.js` | 617 Artikel, je Zeile `Deutsch;Französisch;Luxemburgisch;Emoji`, `|` = Synonyme. **Emoji neben dem Wort** (vom Nutzer, 16.12.2026: neben, nie statt des Worts): 343 Artikel mit eigenem, sonst das der Abteilung (`ABT_ICO`, eigene Wörter 🛒 bis verschoben), `symbol()`; nur Einkauf/Vorlage/Einkaufen/Vorschläge, nicht Pack- und Merklisten; nur Emojis bis Version 14 (Test). **Luxemburgisch aus dem LOD** (vom Nutzer gewünscht, 16.12.2026), mit Mehrzahl; `?` = nicht im LOD, von Claude |
 | `worker/worker.js` | Cloudflare-Worker (D1-Binding `DB`, Cron stündlich), legt Tabellen selbst an |
-| `sw.js`, `manifest.webmanifest`, `bilder/` | offline (erst Netz, dann Speicher), Mitteilungen, Symbole |
+| `sw.js`, `manifest.webmanifest`, `bilder/` | offline (erst Netz, dann Speicher), Mitteilungen, Symbole. App-Icon „B“ (vom Nutzer gewählt): Quelle `bilder/icon.svg`, PNG 180 voll (iPhone), 192/512 auf 80 % mit Rand (Android-Maske) |
 | `vendor/zxing.min.js` | Strichcode-Leser @zxing/library 0.21.3 (Apache-2.0, `vendor/zxing-LICENSE.txt`), nur geladen, wenn das Gerät kein `BarcodeDetector` hat (iPhone) |
 | `test/` | `worker.mjs` (nachgebautes D1 auf `node:sqlite`, `d1.mjs`), `logik.mjs`, `oberflaeche.mjs` (Playwright) |
 
@@ -38,8 +38,12 @@ in `index.html` leer → die App läuft dann nur lokal auf einem Handy (so gewol
 - **Haushalt wechseln**: allein → alles zieht mit, die alte Hauptliste geht in der neuen auf; sonst nur Privates.
 - **Einkaufsansicht** (`einkaufsAnsicht`): alle Einkaufslisten mit `einkauf !== false`; Schalter `E.aus` nur auf diesem Handy;
   Dringend (auch „bis morgen“ und aus ausgeschalteten Listen) oben; Artikel mit Laden im Block „Bei X“ (dort auch das Dringende,
-  als Zahl rot); `irgendwann` → „Bei Gelegenheit“. „Fertig“ (`fertigPlan`) löscht Abgehaktes, zählt Produkte (`n` → „Oft gekauft“),
-  sagt „Für Westende: …“. Rückgängig per Meldung.
+  als Zahl rot); `irgendwann` → „Bei Gelegenheit“. „Fertig“ (`fertigPlan`) zählt Produkte (`n` → „Oft gekauft“) und
+  löscht Abgehaktes der Hauptliste; das **anderer Listen** (Westende, Putzfrau) bekommt nur `geraeumt` — weg beim Einkaufen, aber
+  **durchgestrichen unter „Gekauft“ in seiner Liste**, bis dort jemand „n abgehakte löschen“ tippt (vom Nutzer, 16.12.2026; bewusst
+  nicht „mitnehmen“ genannt). Haken weg → `geraeumt` weg. Meldung „n weggeräumt · durchgestrichen in Westende“, Rückgängig.
+  **Wegräumen nach 12 h von selbst** (`autoRaeumen`, `AUTO_RAEUMEN_MS`, vom Nutzer): eigenes Abgehaktes nach 12 h, fremdes nach 24 h
+  (sonst zählten zwei Handys dasselbe doppelt).
 - **Produkt** = Katalog-id (`obst:kartoffeln`) oder `x:<wort>`; trägt Laden, Abteilung (für den Haushalt), Strichcodes, Zähler.
   Doppelte werden über das Produkt erkannt, also auch über Sprachen („Steht schon drauf: Gromperen“).
 - Abteilung: eigene Zuordnung → Katalog (mit Plural-Varianten) → Wortteil am Ende („…joghurt“) → Sonstiges.

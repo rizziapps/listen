@@ -70,7 +70,7 @@ zuletzt offener Bildschirm.
 
 1. **Einkaufen** (Start): alle Listen mit „in der Einkaufsansicht: ja“, Schalter oben (nur dieses Handy),
    Dringend → Abteilungen (mit Listenpunkt) → zugeklappt „Bei DM (n · x dringend)“, „Bei Gelegenheit“.
-   „Fertig“ räumt Abgehaktes weg und sortiert vor („In die Westende-Tasche: …“). Knopf „Ich gehe einkaufen“.
+   „Fertig“ räumt Abgehaktes weg; was aus Westende & Co. kam, bleibt dort durchgestrichen unter „Gekauft“, bis man es löscht. Nach 12 h räumt die App selbst weg. Knopf „Ich gehe einkaufen“.
 2. **Listen**: Einkaufslisten, Vorlagen, Packlisten, Merklisten; neue Liste (Art, Farbe, privat/Haushalt,
    in der Einkaufsansicht, Datum zum Erinnern).
 3. **Eine Liste** öffnen: wie Einkaufen, nur diese Liste. Packliste: abhaken + „Neu starten“ + „→ in den

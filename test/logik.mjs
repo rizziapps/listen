@@ -9,7 +9,7 @@ const GEGEN = process.argv.includes("--gegenprobe");
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 let code = html.slice(html.indexOf("/* ===================== Logik"), html.indexOf("/* ===================== Oberfläche"));
 if (GEGEN) {
-  code = code.replace('"212222 222122', '"222122 212222').replace("w.length > t.length && w.endsWith(t)", "false").replace('fisch: "🐟"', 'fisch: "x"');
+  code = code.replace('"212222 222122', '"222122 212222').replace("w.length > t.length && w.endsWith(t)", "false").replace('fisch: "🐟"', 'fisch: "x"').replace('const loeschen = nurListe || l.id === "haupt"', 'const loeschen = true').replace('a.erledigtVon === opt.ich ||', '');
 }
 const ctx = { window: {}, crypto: globalThis.crypto, btoa, atob, Intl, console };
 vm.createContext(ctx);
@@ -129,10 +129,26 @@ v = L.einkaufsAnsicht(D, { putz: true }, K, JETZT);
 gleich(v.erledigt, 3, "abgehakt gezählt (Spülmittel ist aus)");
 const plan = L.fertigPlan(D, { putz: true }, JETZT);
 gleich(plan.ids.sort(), ["a1", "a2", "a6"], "Fertig räumt Sichtbares weg");
-gleich(plan.gruppen.map(g => g.liste + ":" + g.namen.join("+")), ["Westende:Brot", "Putzfrau:Glasreiniger"], "Fertig sagt, was wofür ist");
+gleich(plan.gruppen.map(g => g.liste + ":" + g.namen.join("+")), ["Westende:Brot", "Putzfrau:Glasreiniger"], "Fertig: was in anderen Listen bleibt");
 for (const [art, id, f] of plan.aend) L.lokalAendern(D, art, id, f, JETZT + 1);
 gleich(D.ents.produkt["milch:milch"].n, 1, "Produkt gezählt");
 gleich(L.oftGekauft(D, new Set(["haupt"]))[0], "Milch", "Oft gekauft");
+// Gekauftes anderer Listen bleibt dort durchgestrichen (vom Nutzer, 16.12.2026), Hauptliste wird gelöscht
+ok(D.ents.artikel.a1.geloescht && !D.ents.artikel.a2.geloescht && D.ents.artikel.a2.geraeumt && D.ents.artikel.a2.erledigt, "Hauptliste gelöscht, Westende nur geräumt");
+v = L.einkaufsAnsicht(D, {}, K, JETZT);
+ok(!JSON.stringify(v).includes('"Brot"') && v.erledigt === 1 && v.chips.find(c => c.id === "west").offen === 0, "Geräumtes nicht mehr beim Einkaufen");
+gleich(L.fertigPlan(D, {}, JETZT + 2).ids, ["a5"], "zweites Fertig: Geräumtes nicht nochmal");
+const loesch = L.fertigPlan(D, {}, JETZT + 3, "west");
+gleich([loesch.ids, loesch.aend.filter(x => x[0] === "produkt").length], [["a2"], 0], "In der Liste löschen, ohne doppelt zu zählen");
+// Wegräumen nach 12 h: eigenes ab 12 h, fremdes ab 24 h
+{
+  const D2 = stand(), H = 3600e3, T0 = JETZT;
+  L.lokalAendern(D2, "artikel", "a1", { erledigt: T0, erledigtVon: "ich" }, T0);
+  L.lokalAendern(D2, "artikel", "a3", { erledigt: T0, erledigtVon: "anna" }, T0);
+  L.lokalAendern(D2, "artikel", "a2", { erledigt: T0 + 2 * H, erledigtVon: "ich" }, T0);
+  const auto = jetzt => L.fertigPlan(D2, {}, jetzt, null, { bis: jetzt - 12 * H, ich: "ich", fremdBis: jetzt - 24 * H }).ids.sort();
+  gleich([auto(T0 + 11 * H), auto(T0 + 13 * H), auto(T0 + 15 * H), auto(T0 + 25 * H)], [[], ["a1"], ["a1", "a2"], ["a1", "a2", "a3"]], "Wegräumen nach 12 h (fremd 24 h)");
+}
 
 // Eintragen: Doppelte über Sprachen, Laden gemerkt
 D = stand();
