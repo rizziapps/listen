@@ -464,7 +464,7 @@ Schwarztee;thé noir;
 Müsli;muesli;Müsli|Müüsli|Müüslien
 Cornflakes|Frühstücksflocken;céréales|corn flakes;Cornflakes
 Marmelade|Konfitüre;confiture;Gebeess|Gebeesser
-Honig;miel;Hunneg|Hunneger
+Honig;;Hunneg|Hunneger
 Nutella|Schokocreme|Nussnougatcreme;pâte à tartiner|nutella;Schockelasbotter
 Erdnussbutter;beurre de cacahuète;
 Kaffee;café;Kaffi

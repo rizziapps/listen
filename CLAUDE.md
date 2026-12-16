@@ -53,7 +53,7 @@ in `index.html` leer → die App läuft dann nur lokal auf einem Handy (so gewol
 - **LOD (lod.lu)** ist in der Umgebung freigegeben. Schnittstelle ohne Anmeldung: `GET https://lod.lu/api/de/search?lang=de&query=Kartoffel`
   (`results[].word_lb`, `meanings[].translation`; mit `lang=fr` französisch, `lang=lb` luxemburgisch) und
   `GET https://lod.lu/api/de/entry/<id>` (Mehrzahl in `entry.microStructures[].inflection.forms[].content`). Übersetzt wird
-  in der **Einzahl** („Kartoffeln“ findet nichts). Node braucht hier `NODE_USE_ENV_PROXY=1`. Neue Katalogwörter so nachschlagen,
+  in der **Einzahl** („Kartoffeln“ findet nichts). Node braucht hier `NODE_USE_ENV_PROXY=1`. „Miel“ = Mehl (vom Nutzer, 16.12.2026; französisch wäre es Honig, steht darum nicht beim Honig). Neue Katalogwörter so nachschlagen,
   nicht raten. Zu weit gefasste Treffer von Hand streichen (Quark → „Kéis“, Krapfen → „Berlin“); jedes LB-Wort nur bei einem
   Produkt (der Logik-Test prüft es).
 - `docs/KATALOG-LB.md` neu erzeugen nach Katalogänderungen (Skript ist kurz: Zeilen von `katalog.js` lesen, Tabelle schreiben —

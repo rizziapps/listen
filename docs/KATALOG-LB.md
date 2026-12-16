@@ -12,7 +12,7 @@ nur, wenn jemand genau dieses Wort für etwas anderes benutzt.
 2. die Liste **„Gestrichen“**: dort stand ein Wort von Claude, das LOD schreibt es anders. Benutzt ihr
    trotzdem Claudes Wort (z. B. „Kugomer“), sagt es — es kommt dann wieder dazu.
 
-**Doppeldeutig:** „Miel“ ist luxemburgisch Mehl, französisch Honig. Die App nimmt **Mehl**.
+**Miel = Mehl** (entschieden 16.12.2026). Das französische „miel“ (Honig) ist darum nicht im Katalog.
 
 ## 1. Nicht im LOD — bitte prüfen (28)
 

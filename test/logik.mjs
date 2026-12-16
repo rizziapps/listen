@@ -29,8 +29,7 @@ ok(K.eintraege.every(e => abtGueltig.has(e.abt)), "Abteilungen gültig");
 const ids = K.eintraege.map(e => e.id);
 gleich(ids.filter((x, i) => ids.indexOf(x) !== i), [], "Katalog-ids eindeutig");
 // Wörter, die in zwei Produkten vorkommen: erlaubt nur, wenn hier bewusst aufgeführt
-// miel: luxemburgisch Mehl, französisch Honig — die App nimmt Mehl (Katalogreihenfolge), steht in docs/KATALOG-LB.md
-const ERLAUBT_DOPPELT = new Set(["miel", "paprika", "sirop", "noix", "kakao", "dosen", "pizza", "glace", "kekse", "pate a pizza", "biscuits", "hefe"]);
+const ERLAUBT_DOPPELT = new Set(["paprika", "sirop", "noix", "kakao", "dosen", "pizza", "glace", "kekse", "pate a pizza", "biscuits", "hefe"]);
 const wo = new Map();
 for (const e of K.eintraege) for (const w of new Set([...e.de, ...e.fr, ...e.lb].map(L.norm))) { if (!wo.has(w)) wo.set(w, []); wo.get(w).push(e.id); }
 const doppelt = [...wo.entries()].filter(([w, es]) => es.length > 1 && !ERLAUBT_DOPPELT.has(w));
@@ -38,6 +37,7 @@ gleich(doppelt.map(([w, es]) => w + "→" + es.join("/")), [], "Wort in zwei Pro
 
 const T = name => L.katalogTreffer(K, name)?.id;
 gleich([T("Gromperen"), T("Kartoffeln"), T("pommes de terre"), T("Kartoffel"), T("PATATES")], Array(5).fill("obst:kartoffeln"), "drei Sprachen, ein Produkt");
+gleich([T("Miel"), T("miel"), T("Mehl")], ["backen:mehl", "backen:mehl", "backen:mehl"], "Miel = Mehl (vom Nutzer, 16.12.2026)");
 gleich([T("Milch"), T("Mëllech"), T("lait")], Array(3).fill("milch:milch"), "Milch");
 gleich([T("Äpfel"), T("apfel"), T("Äppel")], Array(3).fill("obst:apfel"), "Umlaute egal");
 gleich(T("Eis"), "tk:tiefkuhlpizza" === T("Eis") ? "x" : T("Eis"), "Eis ist da");
