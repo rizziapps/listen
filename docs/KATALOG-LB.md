@@ -14,7 +14,7 @@ nur, wenn jemand genau dieses Wort für etwas anderes benutzt.
 
 **Miel = Mehl** (entschieden 16.12.2026). Das französische „miel“ (Honig) ist darum nicht im Katalog.
 
-## 1. Nicht im LOD — bitte prüfen (15)
+## 1. Nicht im LOD — bitte prüfen (16)
 
 | Deutsch | Französisch | Luxemburgisch (Claude) | stimmt? / richtig wäre |
 |---|---|---|---|
@@ -33,6 +33,7 @@ nur, wenn jemand genau dieses Wort für etwas anderes benutzt.
 | Feuchttücher | lingettes | Lingetten | |
 | Katzenfutter | nourriture pour chats | Kazefudder | |
 | Hundefutter | nourriture pour chiens | Hondsfudder | |
+| Kinderzahnpasta | dentifrice pour enfants | Kannerzännseef, Kannerzanpasta | |
 
 ## 2. Gestrichen — Claudes Wort, LOD schreibt anders (68)
 

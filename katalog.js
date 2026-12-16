@@ -559,6 +559,7 @@ Toilettenpapier|Klopapier;papier toilette|papier WC;Toilettëpabeier|Cabinetspab
 Taschentücher;mouchoirs;Nuesschnappecher|Nuesschnappech|Schnappech|Schnappecher
 Küchenrolle|Küchenpapier;essuie-tout|papier absorbant;Kichepabeier;🧻
 Zahnpasta;dentifrice;Zännseef|Zännseefen|Zanpasta|Zanpastaen;🪥
+Kinderzahnpasta;dentifrice pour enfants|dentifrice enfant;Kannerzännseef?|Kannerzanpasta?;🪥
 Zahnbürste|Zahnbürsten;brosse à dents;Zännbiischt|Zännbiischten;🪥
 Zahnseide;fil dentaire;
 Mundspülung;bain de bouche;

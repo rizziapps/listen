@@ -78,6 +78,7 @@ gleich(L.merkEintrag("Zahnarzt anrufen Tel: 26 12 34 56"), { tel: "26 12 34 56",
   const pl = L.eintragPlan(D3, K, "Restaurant Le Homard, 1 rue de la Mer, 059 11 22 33", "m", 2);
   gleich(pl.neu.map(n => [n.felder.name, n.felder.tel, n.felder.menge]), [["Restaurant Le Homard, 1 rue de la Mer", "059 11 22 33", ""]], "Merkliste: ein Eintrag statt drei, keine Menge");
 }
+gleich([T("Kinderzahnpasta"), T("Kannerzännseef"), T("Zahnpasta")], ["drogerie:kinderzahnpasta", "drogerie:kinderzahnpasta", "drogerie:zahnpasta"], "Kinderzahnpasta eigenes Produkt (vom Nutzer, 16.12.2026)");
 gleich([T("Miel"), T("miel"), T("Mehl")], ["backen:mehl", "backen:mehl", "backen:mehl"], "Miel = Mehl (vom Nutzer, 16.12.2026)");
 gleich([T("Milch"), T("Mëllech"), T("lait")], Array(3).fill("milch:milch"), "Milch");
 gleich([T("Äpfel"), T("apfel"), T("Äppel")], Array(3).fill("obst:apfel"), "Umlaute egal");
