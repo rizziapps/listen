@@ -250,7 +250,8 @@ const aboOk = a => a && typeof a.endpoint === "string" && a.endpoint.length < 10
 
 // Stunde in Luxemburg (Mitteilungen nur 7–22 Uhr)
 export function stundeLux(ms) {
-  return Number(new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Luxembourg", hour: "numeric", hourCycle: "h23" }).format(new Date(ms)));
+  const t = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Luxembourg", hour: "2-digit", hourCycle: "h23" }).formatToParts(new Date(ms));
+  return Number(t.find(x => x.type === "hour").value);
 }
 export function tagLux(ms) {
   return new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Luxembourg" }).format(new Date(ms)); // JJJJ-MM-TT
