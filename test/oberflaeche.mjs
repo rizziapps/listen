@@ -100,6 +100,21 @@ await A.click("[data-block='laden:DM'] .zeile:has-text('Zahnpasta') .name");
 await A.click("#bEile [data-w=irgendwann]");
 await A.click("#blatt [data-act=blattZu]");
 ok((await A.textContent("[data-block='laden:DM'] .zeile:has-text('Zahnpasta')")).includes("bei Gelegenheit"), "Bei DM: graues Schildchen bei Gelegenheit");
+// Laden-Block: bleibt offen (auch nach Neuaufbau), nach 6 h zu (vom Nutzer, 16.12.2026)
+const dmOffen = () => A.$eval("[data-block='laden:DM']", d => d.open);
+await A.evaluate(() => render());
+ok(await dmOffen(), "Bei DM bleibt offen");
+await A.evaluate(() => { E.offen["laden:DM"] = Date.now() - 7 * 3600e3; render(); });
+ok(!(await dmOffen()), "Bei DM nach 6 h von selbst zu");
+await A.click("[data-block='laden:DM'] summary");
+ok(await dmOffen(), "wieder aufklappbar");
+const dmIds = await A.$$eval("[data-block='laden:DM'] .zeile:not(.weg)", z => z.map(x => x.dataset.id));
+for (const id of dmIds) { if (!(await dmOffen())) break; await A.click(`[data-block='laden:DM'] .zeile[data-id='${id}'] .haken`); }
+ok(dmIds.length > 0 && !(await dmOffen()), "letzter Artikel bei DM abgehakt → Block zu");
+await A.click("[data-block='laden:DM'] summary");
+ok(await dmOffen(), "danach wieder aufklappbar (Haken zurücknehmen)");
+for (const id of dmIds) await A.click(`[data-block='laden:DM'] .zeile[data-id='${id}'] .haken`);
+ok(await dmOffen() && (await A.$$eval("[data-block='laden:DM'] .zeile.weg", z => z.length)) === 0, "Haken zurückgenommen, Block bleibt offen");
 await A.click("[data-block='laden:DM'] .zeile:has-text('Zahnpasta') .name");
 await A.click("#bEile [data-w=normal]");
 await A.click("#blatt [data-act=blattZu]");

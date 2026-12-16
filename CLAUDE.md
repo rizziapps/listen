@@ -119,3 +119,10 @@ Vorbild von akaf.lu (eigener Code, nichts kopiert):
 - Grüner Strich läuft auf und ab, Rand abgedunkelt, Knopf „Nummer tippen“, nach 12 s Hinweis.
 - Suche in **Open Food Facts, dann Open Beauty / Products / Pet Food Facts** (`OFF_QUELLEN`). `katalogAusProdukt` macht aus dem Produktnamen den Katalogartikel („Heinz Curry Ketchup Original“ → Curryketchup), der volle Name mit Marke wird Notiz; Name bleibt im Blatt änderbar.
 - **Am iPhone noch nicht ausprobiert** — ob der Sprung weg ist, sieht nur der Nutzer. Im Testbrowser liest er ein Kamerabild mit EAN-13 (`test/scanner.mjs`).
+
+## Laden-Blöcke auf „Einkaufen“ (Fassung 16.12.2026 x, vom Nutzer)
+„Bei DM“, „Bei Cactus“ … und „Bei Gelegenheit“ sind nach Abteilung unterteilt (`nachAbteilung`), zeigen „dringend“ rot und
+„bei Gelegenheit“ grau. Auf-/Zugeklappt merkt sich jedes Handy (`E.offen[block]` = Zeitpunkt des Aufklappens), aber nur
+**6 h** (`BLOCK_OFFEN_MS`), und der Block klappt zu, **sobald der letzte offene Artikel darin abgehakt wird** (`blockOffen`,
+`BLOCK_ZAHL` = Zahl beim letzten Aufbau) — danach lässt er sich wieder öffnen, um einen Haken zurückzunehmen. Der Neuaufbau
+mit `open` löst auch `toggle` aus; der Zeitpunkt wird dann nicht neu gesetzt. Alte gespeicherte `true` gelten als abgelaufen.

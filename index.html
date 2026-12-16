@@ -238,7 +238,7 @@ select.textfeld{appearance:none;-webkit-appearance:none}
 <script>
 "use strict";
 /* ===================== Logik ===================== (kein DOM bis „Oberfläche“; Test: node test/logik.mjs) */
-const FASSUNG = "16.12.2026 w";
+const FASSUNG = "16.12.2026 x";
 // Adresse des Cloudflare-Workers (worker/ANLEITUNG.md). Leer = alles nur auf diesem Handy.
 const WORKER_URL = "https://listen.rjtp6r9s9h.workers.dev";
 
@@ -942,6 +942,19 @@ function render() {
   if (mitEingabe) renderVorschlag();
   if (BLATT && BLATT.auffrischen) BLATT.auffrischen();
 }
+// Laden-Block („Bei DM“) bleibt offen, wie man ihn verlassen hat — aber nur 6 h lang und nur, solange
+// darin noch etwas offen ist (vom Nutzer, 16.12.2026). E.offen[block] = Zeitpunkt des Aufklappens.
+// Zu geht er in dem Moment, in dem der letzte offene Artikel abgehakt wird; danach lässt er sich wieder
+// aufklappen (z. B. um einen Haken zurückzunehmen).
+const BLOCK_OFFEN_MS = 6 * 3600e3, BLOCK_ZAHL = {};
+function blockOffen(block, offeneArtikel, jetzt = Date.now()) {
+  const vorher = BLOCK_ZAHL[block];
+  BLOCK_ZAHL[block] = offeneArtikel;
+  const t = E.offen[block];
+  if (typeof t === "number" && jetzt - t < BLOCK_OFFEN_MS && !(vorher > 0 && offeneArtikel === 0)) return true;
+  delete E.offen[block];
+  return false;
+}
 function renderEinkaufen() {
   const v = einkaufsAnsicht(D, E.aus, K, Date.now());
   const chips = v.chips.length > 1 ? `<div class="chips">${v.chips.map(c => `<button class="chip ${c.an ? "" : "aus"}" data-act="schalter" data-id="${esc(c.id)}">${c.farbe ? `<span class="punkt" style="background:${c.an ? c.farbe : "#B8BEC6"}"></span>` : ""}${esc(c.name)}${c.an ? "" : " · aus"}${c.offen ? ` <span style="opacity:.6">${c.offen}</span>` : ""}</button>`).join("")}</div>` : "";
@@ -953,9 +966,9 @@ function renderEinkaufen() {
   if (v.dringend.length) h += `<div class="abtkopf abschnitt rot" style="background:var(--rotH);color:#991B1B"><span aria-hidden="true">❗</span>Dringend<span class="n">${v.dringend.filter(a => !a.erledigt).length}</span></div>` + v.dringend.map(a => zeileHtml(a, { laden: true, liste: true, ico: true })).join("");
   for (const g of v.abteilungen) h += abtKopf(g.abt, g.artikel.filter(a => !a.erledigt).length) + g.artikel.map(a => zeileHtml(a, { liste: true, ico: true })).join("");
   for (const b of v.laeden) {
-    h += `<details class="block" data-block="laden:${esc(b.laden)}" ${E.offen["laden:" + b.laden] ? "open" : ""}><summary>Bei ${esc(b.laden)} <span class="zahl">${b.offen}${b.dringend ? ` · <b>${b.dringend} dringend</b>` : ""}</span></summary><div class="innen">${nachAbteilung(b.artikel, { liste: true, dringendTag: true, ico: true })}</div></details>`;
+    h += `<details class="block" data-block="laden:${esc(b.laden)}" ${blockOffen("laden:" + b.laden, b.offen) ? "open" : ""}><summary>Bei ${esc(b.laden)} <span class="zahl">${b.offen}${b.dringend ? ` · <b>${b.dringend} dringend</b>` : ""}</span></summary><div class="innen">${nachAbteilung(b.artikel, { liste: true, dringendTag: true, ico: true })}</div></details>`;
   }
-  if (v.gelegenheit.length) h += `<details class="block" data-block="gelegenheit" ${E.offen.gelegenheit ? "open" : ""}><summary>Bei Gelegenheit <span class="zahl">${v.gelegenheit.filter(a => !a.erledigt).length}</span></summary><div class="innen">${nachAbteilung(v.gelegenheit, { liste: true, ico: true })}</div></details>`;
+  if (v.gelegenheit.length) h += `<details class="block" data-block="gelegenheit" ${blockOffen("gelegenheit", v.gelegenheit.filter(a => !a.erledigt).length) ? "open" : ""}><summary>Bei Gelegenheit <span class="zahl">${v.gelegenheit.filter(a => !a.erledigt).length}</span></summary><div class="innen">${nachAbteilung(v.gelegenheit, { liste: true, ico: true })}</div></details>`;
   if (v.leer) h += `<div class="leer"><div class="gross">🎉</div><b>Alles da!</b><span style="font-size:14px">Oben eintippen, was fehlt — auch mehrere mit Komma: „Milch, 6 Eier, Brot“.</span></div>`;
   if (!LOKAL && (D.mitglieder || []).length > 1) h += `<div style="margin-top:22px"><button class="knopf zwei" data-act="gehe">🛒 Ich gehe einkaufen <span style="font-weight:400;color:var(--t2)">— Bescheid geben</span></button></div>`;
   $("#koerper").innerHTML = h;
@@ -1813,7 +1826,10 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("toggle", e => {
   const d = e.target;
-  if (d.matches && d.matches("details[data-block]")) { if (d.open) E.offen[d.dataset.block] = true; else delete E.offen[d.dataset.block]; speichern(); }
+  if (d.matches && d.matches("details[data-block]")) { const k = d.dataset.block;
+    if (!d.open) delete E.offen[k];
+    else if (typeof E.offen[k] !== "number") E.offen[k] = Date.now();   // Neuaufbau mit „open“ löst auch toggle aus: Uhr nicht neu stellen
+    speichern(); }
 }, true);
 const neuFeld = $("#neu");
 neuFeld.addEventListener("focus", () => { EINGABE_OFFEN = true; renderVorschlag(); });
