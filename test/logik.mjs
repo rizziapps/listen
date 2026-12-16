@@ -13,7 +13,7 @@ if (GEGEN) {
 const ctx = { window: {}, crypto: globalThis.crypto, btoa, atob, Intl, console };
 vm.createContext(ctx);
 vm.runInContext(readFileSync(new URL("../katalog.js", import.meta.url), "utf8"), ctx);
-vm.runInContext(code + "\n;globalThis.__L = { norm, katalogBauen, katalogTreffer, produktSchluessel, abteilung, parseEingabe, parseMenge, mengePlus, mengeEinheit, leererStand, mischen, lokalAendern, antwortAnwenden, einkaufsAnsicht, fertigPlan, eintragPlan, vorschlaege, oftGekauft, sicherungBauen, sicherungEinspielen, ean13Muster, ean8Muster, code128Muster, eanGueltig, kartenFormat, strichcodeSvg, offAbteilung, istDringend, tagPlus, tagVon, codeArt, C128, ABTEILUNGEN, ABT_ICO, symbol, FERTIGE, LISTENARTEN, merkEintrag, fertigeAnlegen, scanGueltig, katalogAusProdukt, offName, SCAN_FORMATE };", ctx);
+vm.runInContext(code + "\n;globalThis.__L = { norm, katalogBauen, katalogTreffer, produktSchluessel, abteilung, parseEingabe, parseMenge, mengePlus, mengeEinheit, leererStand, mischen, lokalAendern, antwortAnwenden, einkaufsAnsicht, fertigPlan, eintragPlan, vorschlaege, oftGekauft, sicherungBauen, sicherungEinspielen, ean13Muster, ean8Muster, code128Muster, eanGueltig, kartenFormat, strichcodeSvg, offAbteilung, istDringend, tagPlus, tagVon, codeArt, C128, ABTEILUNGEN, ABT_ICO, symbol, FERTIGE, LISTENARTEN, merkEintrag, fertigeAnlegen, fertigeUmstellen, fertigeText, scanGueltig, katalogAusProdukt, offName, SCAN_FORMATE };", ctx);
 const L = ctx.__L;
 
 let fehler = 0, n = 0;
@@ -288,6 +288,20 @@ gleich(kat({ product_name: "Xyzzy Spezial" }), "–", "Unbekanntes → kein Kata
 gleich(L.offName({ product_name_fr: "  Ketchup   aux tomates " }), "Ketchup aux tomates", "OFF-Name aufgeräumt");
 ok(L.strichcodeSvg("4006381333931").startsWith("<svg"), "SVG");
 gleich(L.strichcodeSvg("ä"), "", "nicht zeichenbar → leer");
+
+// Fertige Listen luxemburgisch (vom Nutzer, 16.12.2026), alte deutsche einmal umgestellt — Geändertes bleibt
+{ const fe = L.FERTIGE.find(f => f.id === "ferien");
+  gleich(L.parseEingabe(fe.text).length, L.parseEingabe(fe.textDe).length, "Vakanz: gleich viele Einträge wie die deutsche Fassung");
+  gleich(L.parseEingabe(L.fertigeText(L.FERTIGE[0], K)).slice(0, 3).map(x => x.name), ["Mëllech", "Brout", "Eeër"], "Wocheakaf luxemburgisch");
+  const Da = L.leererStand(), t0 = 1;
+  L.lokalAendern(Da, "liste", "f-woche", { name: "Wocheneinkauf", art: "vorlage" }, t0);
+  L.lokalAendern(Da, "artikel", "f-woche-0", { liste: "f-woche", name: "Milch" }, t0);
+  L.lokalAendern(Da, "artikel", "f-woche-1", { liste: "f-woche", name: "Vollkornbrot" }, t0);
+  L.lokalAendern(Da, "liste", "f-ferien", { name: "Unsere Ferien", art: "pack" }, t0);
+  L.lokalAendern(Da, "artikel", "f-ferien-0", { liste: "f-ferien", name: "Ausweis oder Reisepass" }, t0);
+  const u = L.fertigeUmstellen(Da, K).map(([art, id, f]) => id + "=" + (f.name));
+  gleich(u, ["f-woche=Wocheakaf", "f-woche-0=Mëllech", "f-ferien-0=Identitéitskaart oder Pass"], "Umstellen: nur Unverändertes");
+  gleich(L.fertigeAnlegen(Da, K, 2).filter(([art]) => art === "liste").map(([, id]) => id), ["f-grill"], "Anlegen: nur was fehlt"); }
 
 console.log(`${n - fehler}/${n} in Ordnung · Katalog ${K.eintraege.length} Artikel, ${K.eintraege.reduce((s, e) => s + e.unsicher.length, 0)} unsichere luxemburgische Wörter`);
 if (GEGEN) { console.log(fehler ? "Gegenprobe: schlägt an ✓" : "Gegenprobe: schlägt NICHT an ✗"); process.exit(fehler ? 0 : 1); }

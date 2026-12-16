@@ -66,11 +66,11 @@ await A.click("#neu");
 for (const c of "2 l Milch, Gromp") { await A.keyboard.type(c); await sync(A); }
 ok(await A.inputValue("#neu") === "2 l Milch, Gromp", "Text bleibt beim Neuzeichnen");
 ok(await A.evaluate(() => document.activeElement.id) === "neu", "Fokus bleibt");
-ok((await texte(A, "#vorschlag .vzeile")).some(t => /^\P{L}*Gromper\b/u.test(t)), "Vorschlag Luxemburgisch");
-await A.locator("#vorschlag .vzeile", { hasText: /^\P{L}*Gromper(?!e)/u }).first().click();
+ok((await texte(A, "#vorschlag .vzeile")).some(t => /^\P{L}*Gromperen\b/u.test(t)), "Vorschlag Luxemburgisch (wie in der Vorlage Wocheakaf)");
+await A.locator("#vorschlag .vzeile", { hasText: /^\P{L}*Gromperen/u }).first().click();
 ok(await A.evaluate(() => document.activeElement.id) === "neu", "nach Vorschlag weitertippen");
 let nm = await namen(A);
-ok(nm.includes("Milch") && nm.includes("Gromper"), "Milch und Gromper eingetragen: " + nm);
+ok(nm.includes("Milch") && nm.includes("Gromperen"), "Milch und Gromperen eingetragen: " + nm);
 ok((await A.textContent("#koerper")).includes("2 l"), "Menge erkannt");
 await tippen(A, "Kartoffeln");
 ok((await A.textContent("#toastText")).includes("Steht schon drauf: Gromper"), "Doppelt über Sprachen erkannt");
@@ -181,7 +181,7 @@ await B.click("[data-act=startLos]");
 await B.waitForSelector("#app h1");
 await sync(B);
 nm = await namen(B);
-ok(nm.includes("Milch") && nm.includes("Gromper"), "Anna sieht die gemeinsame Liste: " + nm);
+ok(nm.includes("Milch") && nm.includes("Gromperen"), "Anna sieht die gemeinsame Liste: " + nm);
 await sync(A);
 ok((await A.textContent("#koerper")).includes("Anna"), "Laurent sieht Anna im Haushalt");
 // Läden mit ＋ und ✕ (vom Nutzer, 16.12.2026)
@@ -234,28 +234,28 @@ ok(!(await A.evaluate(() => document.body.classList.contains("offen"))), "✕ sc
 // Fertige Listen stehen von Anfang an da, je einmal, auch bei Anna (vom Nutzer, 16.12.2026)
 await sync(A); await sync(B); await sync(A);
 const lnamen = async p => (await texte(p, ".listzeile .name"));
-ok((await lnamen(A)).filter(n => ["Wocheneinkauf", "Ferien", "Grillabend"].includes(n)).length === 3, "drei fertige Listen da: " + (await lnamen(A)));
+ok((await lnamen(A)).filter(n => ["Wocheakaf", "Vakanz", "Grillowend"].includes(n)).length === 3, "drei fertige Listen da: " + (await lnamen(A)));
 await B.click("nav [data-tab=listen]");
-ok((await lnamen(B)).filter(n => ["Wocheneinkauf", "Ferien", "Grillabend"].includes(n)).length === 3, "bei Anna dieselben, nicht doppelt: " + (await lnamen(B)));
+ok((await lnamen(B)).filter(n => ["Wocheakaf", "Vakanz", "Grillowend"].includes(n)).length === 3, "bei Anna dieselben, nicht doppelt: " + (await lnamen(B)));
 await B.click("nav [data-tab=einkaufen]");
-await A.click(".listzeile:has-text('Grillabend')");
-ok((await namen(A)).includes("Grillkohle") && (await namen(A)).length >= 15, "Grillabend mit Einträgen");
+await A.click(".listzeile:has-text('Grillowend')");
+ok((await namen(A)).includes("Holzkuel") && (await namen(A)).length >= 15, "Grillowend mit Einträgen (luxemburgisch)");
 await A.click("[data-act=listenZurueck]");
 // Vorlage: Notiz sichtbar und geht mit in den Einkauf (vom Nutzer, 16.12.2026: „Tranchen“ am Käse fehlte)
-await A.click(".listzeile:has-text('Wocheneinkauf')");
-await A.click("#koerper .zeile:has-text('Käse') .name");
+await A.click(".listzeile:has-text('Wocheakaf')");
+await A.click("#koerper .zeile:has-text('Kéis') .name");
 await A.locator("#bNotiz").pressSequentially("Tranchen");
 await A.click("#blatt .blattkopf [data-act=blattZu]");
-ok((await A.textContent("#koerper .zeile:has-text('Käse')")).includes("Tranchen"), "Vorlage zeigt die Notiz");
-await A.click("#koerper .zeile:has-text('Käse') [data-act=vorlageWahl]");
+ok((await A.textContent("#koerper .zeile:has-text('Kéis')")).includes("Tranchen"), "Vorlage zeigt die Notiz");
+await A.click("#koerper .zeile:has-text('Kéis') [data-act=vorlageWahl]");
 await A.click("#unten [data-act=vorlageRein]");
 await A.click("nav [data-tab=einkaufen]");
-ok((await A.textContent("#koerper .zeile:has-text('Käse')")).includes("Tranchen"), "Notiz mit in den Einkauf");
+ok((await A.textContent("#koerper .zeile:has-text('Kéis')")).includes("Tranchen"), "Notiz mit in den Einkauf");
 await A.click("nav [data-tab=listen]");
 // Nochmal über „Neue Liste“ (z. B. nach dem Löschen): eigener Name
 await A.click("[data-act=listeNeu]");
 await A.click("[data-act=fertigeNehmen][data-w=grill]");
-ok((await A.textContent("#kopf h1")).includes("Grillabend 2"), "nochmal genommen: eigener Name");
+ok((await A.textContent("#kopf h1")).includes("Grillowend 2"), "nochmal genommen: eigener Name");
 await A.click("[data-act=listeBearbeiten]"); await A.click("[data-act=listeLoeschen]");
 
 // Merkliste: ein Eintrag mit Telefon, keine Katalog-Vorschläge (vom Nutzer, 16.12.2026)

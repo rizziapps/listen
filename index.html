@@ -238,7 +238,7 @@ select.textfeld{appearance:none;-webkit-appearance:none}
 <script>
 "use strict";
 /* ===================== Logik ===================== (kein DOM bis „Oberfläche“; Test: node test/logik.mjs) */
-const FASSUNG = "16.12.2026 za";
+const FASSUNG = "16.12.2026 zb";
 // Adresse des Cloudflare-Workers (worker/ANLEITUNG.md). Leer = alles nur auf diesem Handy.
 const WORKER_URL = "https://listen.rjtp6r9s9h.workers.dev";
 
@@ -255,11 +255,13 @@ const EINHEITEN = ["Stk", "g", "kg", "l", "ml", "Pkg", "Dose", "Flasche", "Bund"
 const KOPF_FARBEN = [["#CCE7E4", "#0F4F4A"], ["#F2E3C6", "#6B4A0F"], ["#DCE3F9", "#1E3A8A"], ["#F9DDE6", "#831843"], ["#E5E7EB", "#374151"]];
 // Fertige Listen zum Übernehmen (vom Nutzer, 16.12.2026): beim Anlegen einer neuen Liste wählbar, danach frei änderbar
 const FERTIGE = [
-  { id: "woche", ico: "🛒", name: "Wocheneinkauf", art: "vorlage", text: "Milch, Brot, Eier, Butter, Käse, Joghurt, Schinken, Äpfel, Bananen, Tomaten, Gurke, Salat, Kartoffeln, Zwiebeln, Nudeln, Reis, Kaffee, Wasser, Toilettenpapier, Küchenrolle" },
-  { id: "ferien", ico: "🧳", name: "Ferien", art: "pack", text: "Ausweis | Reisepass, Krankenkassenkarte, Führerschein, Handy-Ladekabel, Kopfhörer, Sonnenbrille, Sonnencreme, Zahnbürste, Zahnpasta, Duschgel, Shampoo, Deo, Medikamente, Pflaster, Unterwäsche, Socken, T-Shirts, Hosen, Pullover, Schlafanzug, Badesachen, Handtuch, Regenjacke, Schuhe, Bücher | Spiele" },
-  { id: "grill", ico: "🔥", name: "Grillabend", art: "vorlage", text: "Grillwurst, Steak, Hähnchen, Merguez, Baguette, Grillkohle, Ofenanzünder, Ketchup, Senf, Grillsoße, Kartoffelsalat, Salat, Tomaten, Mais, Feta, Bier, Wasser, Servietten, Pappteller" },
+  // Luxemburgisch (vom Nutzer, 16.12.2026). nameDe/textDe = alter deutscher Stand, nur für die einmalige Umstellung
+  // schon angelegter Listen (fertigeUmstellen). Einkaufs-Vorlagen übersetzt der Katalog (fertigeText), Packliste von Hand (LOD).
+  { id: "woche", ico: "🛒", name: "Wocheakaf", nameDe: "Wocheneinkauf", art: "vorlage", text: "Milch, Brot, Eier, Butter, Käse, Joghurt, Schinken, Äpfel, Bananen, Tomaten, Gurke, Salat, Kartoffeln, Zwiebeln, Nudeln, Reis, Kaffee, Wasser, Toilettenpapier, Küchenrolle" },
+  { id: "ferien", ico: "🧳", name: "Vakanz", nameDe: "Ferien", art: "pack", text: "Identitéitskaart | Pass, CNS-Kaart, Führerschäin, Chargeur fir den Handy, Kopfhörer, Sonnebrëll, Sonnecrème, Zännbiischt, Zännseef, Duschgel, Shampoing, Deo, Medikamenter, Plooschter, Ënnerwäsch, Strëmp, T-Shirten, Boxen, Pullover, Pyjama, Schwammsaachen, Handduch, Reemantel, Schong, Bicher | Spiller", textDe: "Ausweis | Reisepass, Krankenkassenkarte, Führerschein, Handy-Ladekabel, Kopfhörer, Sonnenbrille, Sonnencreme, Zahnbürste, Zahnpasta, Duschgel, Shampoo, Deo, Medikamente, Pflaster, Unterwäsche, Socken, T-Shirts, Hosen, Pullover, Schlafanzug, Badesachen, Handtuch, Regenjacke, Schuhe, Bücher | Spiele" },
+  { id: "grill", ico: "🔥", name: "Grillowend", nameDe: "Grillabend", art: "vorlage", text: "Grillwurst, Steak, Hähnchen, Merguez, Baguette, Grillkohle, Ofenanzünder, Ketchup, Senf, Grillsoße, Kartoffelsalat, Salat, Tomaten, Mais, Feta, Bier, Wasser, Servietten, Pappteller" },
 ];
-const OFT_START = ["Milch", "Brot", "Eier", "Butter", "Bananen", "Äpfel", "Käse", "Joghurt", "Kaffee", "Toilettenpapier", "Tomaten", "Nudeln"];
+const OFT_START = ["Mëllech", "Brout", "Eeër", "Botter", "Banann", "Äppel", "Kéis", "Jugurt", "Kaffi", "Toilettëpabeier", "Tomaten", "Nuddelen"];
 
 function norm(s) {
   return String(s || "").toLowerCase().replace(/ß/g, "ss").replace(/œ/g, "oe").replace(/æ/g, "ae")
@@ -526,14 +528,34 @@ function offeneSchluessel(D, listeIds) {
 // („f-grill“, „f-grill-3“): legen zwei Handys sie gleichzeitig an, ist es dieselbe Liste. Angelegt wird nur, was das Handy
 // noch gar nicht kennt (auch nicht gelöscht) und wofür es keine Liste gleichen Namens gibt — Gelöschtes kommt nie wieder,
 // Geändertes wird nicht überschrieben. Einmal je Handy und Konto (`D.fertige`), erst nach dem ersten Abgleich.
+// Text einer fertigen Liste, wie er eingetragen wird: Einkaufs-Vorlagen über den Katalog luxemburgisch, Packliste wie sie steht
+function fertigeText(f, K) {
+  if (f.art === "pack") return f.text.replace(/ \| /g, " oder ");
+  return parseEingabe(f.text).map(({ name }) => { const e = katalogTreffer(K, name); return e ? anzeigeName(K, e.id, name).name : name; }).join(", ");
+}
+// Schon angelegte fertige Listen einmal auf Luxemburgisch umstellen (16.12.2026) — nur, was noch wie angelegt heißt.
+function fertigeUmstellen(D, K) {
+  const aend = [];
+  for (const f of FERTIGE) {
+    const lid = "f-" + f.id, l = D.ents.liste[lid];
+    if (!l || !lebt(l)) continue;
+    if (f.nameDe && l.name === f.nameDe) aend.push(["liste", lid, { name: f.name }]);
+    const alt = parseEingabe((f.textDe || f.text).replace(/ \| /g, " oder ")), neu = parseEingabe(fertigeText(f, K));
+    alt.forEach(({ name }, i) => {
+      const a = D.ents.artikel[lid + "-" + i];
+      if (a && lebt(a) && a.name === name && neu[i] && neu[i].name !== name) aend.push(["artikel", lid + "-" + i, { name: neu[i].name }]);
+    });
+  }
+  return aend;
+}
 function fertigeAnlegen(D, K, jetzt) {
   const aend = [];
   const namen = new Set(listen(D).map(l => norm(l.name)));
   FERTIGE.forEach((f, nr) => {
     const lid = "f-" + f.id;
-    if (D.ents.liste[lid] || namen.has(norm(f.name))) return;
+    if (D.ents.liste[lid] || namen.has(norm(f.name)) || (f.nameDe && namen.has(norm(f.nameDe)))) return;
     aend.push(["liste", lid, { name: f.name, art: f.art, farbe: FARBEN[(nr * 3 + 4) % FARBEN.length], einkauf: true, erinnern: "" }]);
-    parseEingabe(f.text.replace(/ \| /g, " oder ")).forEach(({ name, menge }, i) => {
+    parseEingabe(fertigeText(f, K)).forEach(({ name, menge }, i) => {
       const aid = lid + "-" + i;
       if (!D.ents.artikel[aid]) aend.push(["artikel", aid, { liste: lid, name, menge, p: produktSchluessel(K, name), erledigt: null }]);
     });
@@ -880,7 +902,8 @@ function abgemeldet() {
 // Hauptliste anlegen, falls es sie noch nicht gibt (feste id → zwei Handys gleichzeitig ergeben eine)
 function grundausstattung() {
   if (!D.ents.liste.haupt) lokalAendern(D, "liste", "haupt", { name: "Einkauf", art: "einkauf", einkauf: true, farbe: "" }, Date.now());
-  if (!D.fertige) { const jetzt = Date.now(); for (const [art, id, f] of fertigeAnlegen(D, K, jetzt)) lokalAendern(D, art, id, f, jetzt); D.fertige = true; baldAbgleichen(); }
+  if (!D.fertige) { const jetzt = Date.now(); for (const [art, id, f] of fertigeAnlegen(D, K, jetzt)) lokalAendern(D, art, id, f, jetzt); D.fertige = true; D.fertigeLb = true; baldAbgleichen(); }
+  if (!D.fertigeLb) { const jetzt = Date.now(); for (const [art, id, f] of fertigeUmstellen(D, K)) lokalAendern(D, art, id, f, jetzt); D.fertigeLb = true; baldAbgleichen(); }
   if (!D.ents.liste[E.ziel] || !lebt(D.ents.liste[E.ziel])) E.ziel = "haupt";
 }
 function aendern(art, id, felder) {
@@ -1309,7 +1332,7 @@ function fertigeNehmen(fid) {
   while (namen.has(name)) name = f.name + " " + i++;
   const id = neueId(), jetzt = Date.now();
   aendern("liste", id, { name, art: f.art, farbe: FARBEN[listen(D).length % FARBEN.length], einkauf: true, erinnern: "" });
-  const plan = eintragPlan(D, K, f.text.replace(/ \| /g, " oder "), id, jetzt, true);
+  const plan = eintragPlan(D, K, fertigeText(f, K), id, jetzt, true);
   for (const n of plan.neu) lokalAendern(D, "artikel", n.id, n.felder, jetzt);
   speichern(); baldAbgleichen();
   blattZu();
