@@ -65,14 +65,14 @@ await A.click("#neu");
 for (const c of "2 l Milch, Gromp") { await A.keyboard.type(c); await sync(A); }
 ok(await A.inputValue("#neu") === "2 l Milch, Gromp", "Text bleibt beim Neuzeichnen");
 ok(await A.evaluate(() => document.activeElement.id) === "neu", "Fokus bleibt");
-ok((await texte(A, "#vorschlag .vzeile")).some(t => t.startsWith("Gromperen")), "Vorschlag Luxemburgisch");
-await A.click("#vorschlag .vzeile:has-text('Gromperen')");
+ok((await texte(A, "#vorschlag .vzeile")).some(t => /^Gromper\b/.test(t)), "Vorschlag Luxemburgisch");
+await A.locator("#vorschlag .vzeile", { hasText: /^Gromper(?!e)/ }).first().click();
 ok(await A.evaluate(() => document.activeElement.id) === "neu", "nach Vorschlag weitertippen");
 let nm = await namen(A);
-ok(nm.includes("Milch") && nm.includes("Gromperen"), "Milch und Gromperen eingetragen: " + nm);
+ok(nm.includes("Milch") && nm.includes("Gromper"), "Milch und Gromper eingetragen: " + nm);
 ok((await A.textContent("#koerper")).includes("2 l"), "Menge erkannt");
 await tippen(A, "Kartoffeln");
-ok((await A.textContent("#toastText")).includes("Steht schon drauf: Gromperen"), "Doppelt über Sprachen erkannt");
+ok((await A.textContent("#toastText")).includes("Steht schon drauf: Gromper"), "Doppelt über Sprachen erkannt");
 await tippen(A, "Zahnpasta, Brot");
 await A.click("[data-act=eingabeZu]");
 
@@ -108,7 +108,7 @@ await B.click("[data-act=startLos]");
 await B.waitForSelector("#app h1");
 await sync(B);
 nm = await namen(B);
-ok(nm.includes("Milch") && nm.includes("Gromperen"), "Anna sieht die gemeinsame Liste: " + nm);
+ok(nm.includes("Milch") && nm.includes("Gromper"), "Anna sieht die gemeinsame Liste: " + nm);
 await sync(A);
 ok((await A.textContent("#koerper")).includes("Anna"), "Laurent sieht Anna im Haushalt");
 
