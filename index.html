@@ -232,7 +232,7 @@ select.textfeld{appearance:none;-webkit-appearance:none}
 <script>
 "use strict";
 /* ===================== Logik ===================== (kein DOM bis „Oberfläche“; Test: node test/logik.mjs) */
-const FASSUNG = "16.12.2026 p";
+const FASSUNG = "16.12.2026 q";
 // Adresse des Cloudflare-Workers (worker/ANLEITUNG.md). Leer = alles nur auf diesem Handy.
 const WORKER_URL = "https://listen.rjtp6r9s9h.workers.dev";
 
@@ -1030,7 +1030,7 @@ function renderListe() {
     if (items.length) h += `<div class="reihe"><button class="knopf zwei" data-act="packNeu">↺ Neu starten</button></div>`;
     $("#unten").classList.add("versteckt");
   } else if (art === "vorlage") {
-    h += sort(items).map(a => `<div class="zeile ${VORLAGE_WAHL.has(a.id) ? "weg" : ""}" data-act="artikel" data-id="${esc(a.id)}"><button class="haken" data-act="vorlageWahl" data-id="${esc(a.id)}"></button><span class="ico" aria-hidden="true">${symbol(K, produkte(D), a.name, a.p)}</span><div class="text"><div class="name" style="text-decoration:none;color:var(--t)">${esc(a.name)}</div></div>${a.menge ? `<span class="menge">${esc(a.menge)}</span>` : ""}</div>`).join("");
+    h += sort(items).map(a => `<div class="zeile ${VORLAGE_WAHL.has(a.id) ? "weg" : ""}" data-act="artikel" data-id="${esc(a.id)}"><button class="haken" data-act="vorlageWahl" data-id="${esc(a.id)}"></button><span class="ico" aria-hidden="true">${symbol(K, produkte(D), a.name, a.p)}</span><div class="text"><div class="name" style="text-decoration:none;color:var(--t)">${esc(a.name)}</div>${a.notiz ? `<div class="sub">${esc(a.notiz)}</div>` : ""}</div>${a.menge ? `<span class="menge">${esc(a.menge)}</span>` : ""}</div>`).join("");
     if (items.length) h += `<div class="status" style="margin-top:10px">Antippen, was gebraucht wird, dann unten in den Einkauf.</div><div class="reihe"><button class="knopf zwei" data-act="vorlageAlle">Alle auswählen</button></div>`;
     untenFertig(VORLAGE_WAHL.size, "vorlageRein", `${VORLAGE_WAHL.size} in den Einkauf`);
   } else {
@@ -1511,11 +1511,18 @@ const AKTION = {
   },
   vorlageWahl(el) { const id = el.dataset.id; VORLAGE_WAHL.has(id) ? VORLAGE_WAHL.delete(id) : VORLAGE_WAHL.add(id); render(); },
   vorlageAlle() { for (const a of artikelAlle(D)) if (a.liste === E.liste) VORLAGE_WAHL.add(a.id); render(); },
+  // Aus der Vorlage in den Einkauf — mit Menge UND Notiz (vom Nutzer, 16.12.2026: „Tranchen“ am Käse ging verloren)
   vorlageRein() {
-    const text = [...VORLAGE_WAHL].map(id => D.ents.artikel[id]).filter(lebt).map(a => (a.menge ? a.menge + " " : "") + a.name).join(", ");
-    const vorher = E.tab, liste = E.liste;
-    E.tab = "einkaufen"; eintragen(text); E.tab = vorher; E.liste = liste;
-    meldung(VORLAGE_WAHL.size + " in den Einkauf");
+    grundausstattung();
+    const jetzt = Date.now();
+    let n = 0, schon = 0;
+    for (const a of [...VORLAGE_WAHL].map(id => D.ents.artikel[id]).filter(lebt)) {
+      const plan = eintragPlan(D, K, (a.menge ? a.menge + " " : "") + a.name.replace(/[,;]/g, " "), "haupt", jetzt);
+      schon += plan.doppelt.length;
+      for (const x of plan.neu) { lokalAendern(D, "artikel", x.id, { ...x.felder, name: a.name, ...(a.notiz ? { notiz: a.notiz } : {}) }, jetzt); n++; }
+    }
+    speichern(); baldAbgleichen();
+    meldung(`${n} in den Einkauf${schon ? ` · ${schon} stand${schon === 1 ? "" : "en"} schon drauf` : ""}`);
     VORLAGE_WAHL = new Set(); render();
   },
   karteNeu() { karteBlatt(null); },

@@ -212,6 +212,17 @@ await B.click("nav [data-tab=einkaufen]");
 await A.click(".listzeile:has-text('Grillabend')");
 ok((await namen(A)).includes("Grillkohle") && (await namen(A)).length >= 15, "Grillabend mit Einträgen");
 await A.click("[data-act=listenZurueck]");
+// Vorlage: Notiz sichtbar und geht mit in den Einkauf (vom Nutzer, 16.12.2026: „Tranchen“ am Käse fehlte)
+await A.click(".listzeile:has-text('Wocheneinkauf')");
+await A.click("#koerper .zeile:has-text('Käse') .name");
+await A.locator("#bNotiz").pressSequentially("Tranchen");
+await A.click("#blatt .blattkopf [data-act=blattZu]");
+ok((await A.textContent("#koerper .zeile:has-text('Käse')")).includes("Tranchen"), "Vorlage zeigt die Notiz");
+await A.click("#koerper .zeile:has-text('Käse') [data-act=vorlageWahl]");
+await A.click("#unten [data-act=vorlageRein]");
+await A.click("nav [data-tab=einkaufen]");
+ok((await A.textContent("#koerper .zeile:has-text('Käse')")).includes("Tranchen"), "Notiz mit in den Einkauf");
+await A.click("nav [data-tab=listen]");
 // Nochmal über „Neue Liste“ (z. B. nach dem Löschen): eigener Name
 await A.click("[data-act=listeNeu]");
 await A.click("[data-act=fertigeNehmen][data-w=grill]");
