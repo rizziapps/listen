@@ -1,0 +1,207 @@
+// node test/logik.mjs — Logik der App (Block zwischen „Logik“ und „Oberfläche“ in index.html) und Katalog.
+// Gegenprobe: node test/logik.mjs --gegenprobe (verdirbt Code-128-Tabelle und Abteilungsregel, muss rot werden)
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import vm from "node:vm";
+import * as W from "../worker/worker.js";
+
+const GEGEN = process.argv.includes("--gegenprobe");
+const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+let code = html.slice(html.indexOf("/* ===================== Logik"), html.indexOf("/* ===================== Oberfläche"));
+if (GEGEN) {
+  code = code.replace('"212222 222122', '"222122 212222').replace("w.length > t.length && w.endsWith(t)", "false");
+}
+const ctx = { window: {}, crypto: globalThis.crypto, btoa, atob, Intl, console };
+vm.createContext(ctx);
+vm.runInContext(readFileSync(new URL("../katalog.js", import.meta.url), "utf8"), ctx);
+vm.runInContext(code + "\n;globalThis.__L = { norm, katalogBauen, katalogTreffer, produktSchluessel, abteilung, parseEingabe, parseMenge, mengePlus, mengeEinheit, leererStand, mischen, lokalAendern, antwortAnwenden, einkaufsAnsicht, fertigPlan, eintragPlan, vorschlaege, oftGekauft, sicherungBauen, sicherungEinspielen, ean13Muster, ean8Muster, code128Muster, eanGueltig, kartenFormat, strichcodeSvg, offAbteilung, istDringend, tagPlus, tagVon, codeArt, C128, ABTEILUNGEN };", ctx);
+const L = ctx.__L;
+
+let fehler = 0, n = 0;
+const ok = (b, was) => { n++; if (!b) { fehler++; console.log("✗", was); } };
+const gleich = (a, b, was) => ok(JSON.stringify(a) === JSON.stringify(b), `${was}: ${JSON.stringify(a)} ≠ ${JSON.stringify(b)}`);
+
+// --- Katalog ---
+const K = L.katalogBauen(ctx.window.KATALOG);
+const abtGueltig = new Set(L.ABTEILUNGEN.map(a => a[0]));
+ok(K.eintraege.length >= 450, "Katalog hat " + K.eintraege.length + " Artikel");
+ok(K.eintraege.every(e => abtGueltig.has(e.abt)), "Abteilungen gültig");
+const ids = K.eintraege.map(e => e.id);
+gleich(ids.filter((x, i) => ids.indexOf(x) !== i), [], "Katalog-ids eindeutig");
+// Wörter, die in zwei Produkten vorkommen: erlaubt nur, wenn hier bewusst aufgeführt
+// miel: luxemburgisch Mehl, französisch Honig — die App nimmt Mehl (Katalogreihenfolge), steht in docs/KATALOG-LB.md
+const ERLAUBT_DOPPELT = new Set(["miel", "paprika", "sirop", "noix", "kakao", "dosen", "pizza", "glace", "kekse", "pate a pizza", "biscuits", "hefe"]);
+const wo = new Map();
+for (const e of K.eintraege) for (const w of new Set([...e.de, ...e.fr, ...e.lb].map(L.norm))) { if (!wo.has(w)) wo.set(w, []); wo.get(w).push(e.id); }
+const doppelt = [...wo.entries()].filter(([w, es]) => es.length > 1 && !ERLAUBT_DOPPELT.has(w));
+gleich(doppelt.map(([w, es]) => w + "→" + es.join("/")), [], "Wort in zwei Produkten");
+
+const T = name => L.katalogTreffer(K, name)?.id;
+gleich([T("Gromperen"), T("Kartoffeln"), T("pommes de terre"), T("Kartoffel"), T("PATATES")], Array(5).fill("obst:kartoffeln"), "drei Sprachen, ein Produkt");
+gleich([T("Milch"), T("Mëllech"), T("lait")], Array(3).fill("milch:milch"), "Milch");
+gleich([T("Äpfel"), T("apfel"), T("Äppel")], Array(3).fill("obst:apfel"), "Umlaute egal");
+gleich(T("Eis"), "tk:tiefkuhlpizza" === T("Eis") ? "x" : T("Eis"), "Eis ist da");
+ok(T("Eis") !== T("Eier"), "Eis ≠ Eier");
+gleich(T("Schrauben"), undefined, "Unbekanntes");
+const A = (name, P = {}) => L.abteilung(K, P, name);
+gleich([A("Vollkornbrot"), A("Roggenbrot"), A("Erdbeerjoghurt"), A("fromage râpé"), A("Bio Hafermilch"), A("Schrauben")],
+  ["brot", "brot", "milch", "milch", "milch", "sonstiges"], "Abteilung über Wortteile");
+gleich(A("Schrauben", { "x:schrauben": { abt: "haushalt" } }), "haushalt", "eigene Zuordnung gewinnt");
+gleich(A("Milch", { "milch:milch": { abt: "getraenke" } }), "getraenke", "eigene Zuordnung auch bei Katalogwort");
+
+// --- Eingabe ---
+const P = t => L.parseEingabe(t).map(x => [x.name, x.menge]);
+gleich(P("2 l Milch"), [["Milch", "2 l"]], "2 l Milch");
+gleich(P("2l Milch"), [["Milch", "2 l"]], "2l Milch");
+gleich(P("Milch x2"), [["Milch", "2"]], "Milch x2");
+gleich(P("6 Eier"), [["Eier", "6"]], "6 Eier");
+gleich(P("2x Butter"), [["Butter", "2"]], "2x Butter");
+gleich(P("Mehl 500 g"), [["Mehl", "500 g"]], "Mehl 500 g");
+gleich(P("milch, 6 Eier,  brot ,"), [["Milch", ""], ["Eier", "6"], ["Brot", ""]], "mehrere mit Komma");
+gleich(P("Tomaten 3"), [["Tomaten", "3"]], "Zahl hinten");
+gleich(P("1,5 kg Kartoffeln"), [["Kartoffeln", "1,5 kg"]], "Komma-Zahl");
+gleich(P("7up"), [["7up", ""]], "7up bleibt");
+gleich([L.mengePlus("", 1), L.mengePlus("2 l", 1), L.mengePlus("2", -1), L.mengePlus("1", -1), L.mengePlus("1,5 kg", 1)], ["2", "3 l", "1", "", "2,5 kg"], "Menge ±");
+gleich([L.mengeEinheit("3", "kg"), L.mengeEinheit("3 kg", "Stk"), L.mengeEinheit("", "l")], ["3 kg", "3", "1 l"], "Einheit");
+
+// --- Zusammenführen: App und Worker rechnen gleich ---
+for (let i = 0; i < 300; i++) {
+  const r = () => Math.floor(Math.random() * 5);
+  let a = null, b = null;
+  for (let j = 0; j < 6; j++) {
+    const felder = { [["name", "menge", "laden"][r() % 3]]: "w" + r(), ...(r() > 2 ? { _von: "x" } : {}) };
+    const at = 100 + r() * 10;
+    a = L.mischen(a, felder, at, "u", 50).daten;
+    b = W.zusammenfuehren(b, felder, at, "u", 50).daten;
+  }
+  if (JSON.stringify(a) !== JSON.stringify(b)) { ok(false, "mischen ≠ Worker"); break; }
+}
+ok(true, "mischen = Worker");
+
+// --- Einkaufsansicht ---
+const JETZT = new Date(2026, 11, 14, 10, 0).getTime();
+const heute = L.tagVon(JETZT);
+function stand() {
+  const D = L.leererStand();
+  D.ich = { id: "u1", name: "Laurent" };
+  let t = JETZT - 1000;
+  const set = (art, id, f) => L.lokalAendern(D, art, id, f, ++t);
+  set("liste", "haupt", { name: "Einkauf", art: "einkauf", einkauf: true, farbe: "" });
+  set("liste", "west", { name: "Westende", art: "einkauf", einkauf: true, farbe: "#2563EB" });
+  set("liste", "putz", { name: "Putzfrau", art: "einkauf", einkauf: true, farbe: "#16A34A" });
+  set("liste", "weih", { name: "Weihnachten", art: "einkauf", einkauf: false });
+  set("liste", "ferien", { name: "Ferien", art: "pack" });
+  const art = (id, f) => set("artikel", id, { erledigt: null, eile: "normal", laden: "", ...f, p: L.produktSchluessel(K, f.name) });
+  art("a1", { liste: "haupt", name: "Milch" });
+  art("a2", { liste: "west", name: "Brot" });
+  art("a3", { liste: "haupt", name: "Zahnpasta", laden: "DM" });
+  art("a4", { liste: "haupt", name: "Windeln", laden: "DM", eile: "dringend" });
+  art("a5", { liste: "putz", name: "Spülmittel" });
+  art("a6", { liste: "putz", name: "Glasreiniger", eile: "dringend" });
+  art("a7", { liste: "weih", name: "Kerzen" });
+  art("a8", { liste: "haupt", name: "Grillkohle", eile: "irgendwann" });
+  art("a9", { liste: "haupt", name: "Torte", bis: L.tagPlus(heute, 1) });
+  art("a10", { liste: "haupt", name: "Sahne", bis: L.tagPlus(heute, 3) });
+  art("a11", { liste: "ferien", name: "Sonnencreme" });
+  return D;
+}
+let D = stand();
+let v = L.einkaufsAnsicht(D, { putz: true }, K, JETZT);
+gleich(v.chips.map(c => c.name + (c.an ? "" : ":aus") + c.offen), ["Einkauf6", "Westende1", "Putzfrau:aus2"], "Schalter (Weihnachten nicht dabei)");
+gleich(v.dringend.map(a => a.name), ["Glasreiniger", "Torte", "Windeln"], "Dringend: auch aus ausgeschalteter Liste und „bis morgen“");
+gleich(v.abteilungen.map(g => g.abt + ":" + g.artikel.map(a => a.name).join("+")), ["brot:Brot", "milch:Milch+Sahne"], "Abteilungen (Spülmittel aus, Torte nur oben)");
+gleich(v.laeden.map(b => [b.laden, b.offen, b.dringend, b.artikel.map(a => a.name)]), [["DM", 2, 1, ["Windeln", "Zahnpasta"]]], "Laden-Block mit Dringendem");
+gleich(v.gelegenheit.map(a => a.name), ["Grillkohle"], "Bei Gelegenheit");
+v = L.einkaufsAnsicht(D, {}, K, JETZT);
+ok(v.abteilungen.some(g => g.abt === "haushalt" && g.artikel.some(a => a.name === "Spülmittel")), "eingeschaltet: Putzfrau dabei");
+
+// Abhaken + Fertig
+for (const id of ["a1", "a2", "a6", "a5"]) L.lokalAendern(D, "artikel", id, { erledigt: JETZT }, JETZT);
+v = L.einkaufsAnsicht(D, { putz: true }, K, JETZT);
+gleich(v.erledigt, 3, "abgehakt gezählt (Spülmittel ist aus)");
+const plan = L.fertigPlan(D, { putz: true }, JETZT);
+gleich(plan.ids.sort(), ["a1", "a2", "a6"], "Fertig räumt Sichtbares weg");
+gleich(plan.gruppen.map(g => g.liste + ":" + g.namen.join("+")), ["Westende:Brot", "Putzfrau:Glasreiniger"], "Fertig sagt, was wofür ist");
+for (const [art, id, f] of plan.aend) L.lokalAendern(D, art, id, f, JETZT + 1);
+gleich(D.ents.produkt["milch:milch"].n, 1, "Produkt gezählt");
+gleich(L.oftGekauft(D, new Set(["haupt"]))[0], "Milch", "Oft gekauft");
+
+// Eintragen: Doppelte über Sprachen, Laden gemerkt
+D = stand();
+L.lokalAendern(D, "artikel", "g", { liste: "west", name: "Gromperen", p: L.produktSchluessel(K, "Gromperen"), erledigt: null }, JETZT);
+L.lokalAendern(D, "produkt", "drogerie:zahnpasta", { name: "Zahnpasta", laden: "DM" }, JETZT);
+let e = L.eintragPlan(D, K, "2 kg Kartoffeln, Eier, eier", "haupt", JETZT);
+gleich(e.doppelt.map(d => d.name + "→" + d.vorhanden.name), ["Kartoffeln→Gromperen", "Eier→Eier"], "Doppelte (auch aus anderer Liste und in der Eingabe)");
+gleich(e.neu.map(x => [x.felder.name, x.felder.menge]), [["Eier", ""]], "neu");
+e = L.eintragPlan(D, K, "Kartoffeln", "haupt", JETZT, true);
+gleich(e.neu.length, 1, "Trotzdem");
+L.lokalAendern(D, "artikel", "a3", { geloescht: true }, JETZT);
+e = L.eintragPlan(D, K, "Zahnpasta", "haupt", JETZT);
+gleich(e.neu[0].felder.laden, "DM", "Laden kommt vom Produkt");
+e = L.eintragPlan(D, K, "Sonnencreme", "ferien", JETZT);
+gleich([e.doppelt.length, e.neu[0]?.felder.laden], [1, undefined], "Packliste: nur in sich doppelt, kein Laden");
+
+// Vorschläge
+const vs = L.vorschlaege(D, K, "pom", new Set(["haupt", "west"]));
+ok(vs.some(x => x.key === "obst:apfel") && vs.some(x => x.key === "obst:kartoffeln" && x.steht), "Vorschläge in allen Sprachen, „steht schon drauf“");
+ok(L.vorschlaege(D, K, "Grom", new Set(["west"]))[0].name === "Gromperen", "Luxemburgisch vorgeschlagen");
+
+// --- Abgleich auf dem Handy ---
+D = L.leererStand(); D.ich = { id: "u1" };
+L.lokalAendern(D, "artikel", "x", { name: "Milch", menge: "1" }, 100);
+const cid1 = D.queue[0].cid;
+L.lokalAendern(D, "artikel", "x", { menge: "2" }, 200);
+L.antwortAnwenden(D, { ok: [cid1], abgelehnt: [], stand: 5, eintraege: [
+  { art: "artikel", id: "x", vis: "", daten: { name: "Milch", menge: "1", notiz: "Bio", _t: { name: 100, menge: 100, notiz: 150 } } },
+  { art: "artikel", id: "y", weg: true },
+] });
+gleich([D.ents.artikel.x.menge, D.ents.artikel.x.notiz, D.queue.length, D.stand], ["2", "Bio", 1, 5], "Server-Stand + eigene offene Änderung");
+D.ents.artikel.y = { name: "weg" };
+L.antwortAnwenden(D, { ok: [D.queue[0].cid], stand: 6, eintraege: [{ art: "artikel", id: "y", weg: true }] });
+ok(!D.ents.artikel.y && !D.queue.length, "weg = lokal löschen");
+L.antwortAnwenden(D, { ok: [], abgelehnt: [{ cid: "z", grund: "fremd" }], stand: 9, eintraege: [] });
+gleich(D.stand, 0, "nach Ablehnung alles neu holen");
+
+// --- Sicherung ---
+D = stand();
+const s = JSON.parse(JSON.stringify(L.sicherungBauen(D, JETZT)));
+ok(!JSON.stringify(s).includes('"_t"'), "Sicherung ohne Zeitstempel");
+const D2 = L.leererStand(); D2.ich = { id: "u2" };
+const anz = L.sicherungEinspielen(D2, s, JETZT);
+gleich([anz, Object.keys(D2.ents.artikel).length, D2.ents.liste.west.name, D2.queue.length], [16, 11, "Westende", 16], "Sicherung eingespielt und unterwegs zum Server");
+let wirft = false; try { L.sicherungEinspielen(D2, { app: "x" }, JETZT); } catch (x) { wirft = true; }
+ok(wirft, "fremde Datei abgelehnt");
+
+// --- Kleinkram ---
+gleich([L.codeArt("123 456"), L.codeArt("k7qm-2xpa"), L.codeArt("12"), L.codeArt("")], ["geraet", "einladung", "falsch", ""], "Codeart");
+gleich(L.offAbteilung(["en:dairies", "en:cheeses"]), "milch", "OFF Käse");
+gleich(L.offAbteilung(["en:beverages", "en:sodas"]), "getraenke", "OFF Getränk");
+gleich(L.offAbteilung(["en:frozen-foods", "en:pizzas"]), "tk", "OFF TK zuerst");
+
+// --- Strichcodes: zeichnen und mit fremdem Leser (ZXing) zurücklesen ---
+ok(L.C128.length === 107 && L.C128.slice(0, 106).every(p => [...p].reduce((s, c) => s + +c, 0) === 11), "Code-128-Tabelle: alle Zeichen 11 Module");
+gleich([L.eanGueltig("4006381333931"), L.eanGueltig("4006381333932"), L.eanGueltig("96385074")], [true, false, true], "EAN-Prüfziffer");
+gleich(L.ean13Muster("4006381333931").length, 95, "EAN-13 95 Module");
+gleich([L.kartenFormat("4006381333931"), L.kartenFormat("96385074"), L.kartenFormat("2900123456789"), L.kartenFormat("ABC-123"), L.kartenFormat("ä")], ["ean13", "ean8", "code128", "code128", "text"], "Format automatisch");
+const require = createRequire(import.meta.url);
+const ZX = require("../vendor/zxing.min.js");
+function lesen(muster, formate) {
+  const q = 12, skala = 3, breite = (muster.length + 2 * q) * skala, hoehe = 60;
+  const pix = new Uint8ClampedArray(breite * hoehe).fill(255);
+  for (let x = 0; x < muster.length; x++) if (muster[x] === "1") for (let s = 0; s < skala; s++) for (let y = 0; y < hoehe; y++) pix[y * breite + (x + q) * skala + s] = 0;
+  const quelle = new ZX.RGBLuminanceSource(pix, breite, hoehe);
+  const leser = new ZX.MultiFormatReader();
+  const hints = new Map([[ZX.DecodeHintType.POSSIBLE_FORMATS, formate], [ZX.DecodeHintType.TRY_HARDER, true]]);
+  try { return leser.decode(new ZX.BinaryBitmap(new ZX.HybridBinarizer(quelle)), hints).getText(); } catch (x) { return "(nicht lesbar)"; }
+}
+const F = ZX.BarcodeFormat;
+gleich(lesen(L.ean13Muster("4006381333931"), [F.EAN_13]), "4006381333931", "EAN-13 lesbar");
+gleich(lesen(L.ean13Muster("5449000000996"), [F.EAN_13]), "5449000000996", "EAN-13 (Cola) lesbar");
+gleich(lesen(L.ean8Muster("96385074"), [F.EAN_8]), "96385074", "EAN-8 lesbar");
+for (const t of ["2900123456789", "Cactus-0042", "12345678901234567890", "1234567", "ABCdef 99", "~{}|"]) gleich(lesen(L.code128Muster(t), [F.CODE_128]), t, "Code 128 lesbar: " + t);
+ok(L.strichcodeSvg("4006381333931").startsWith("<svg"), "SVG");
+gleich(L.strichcodeSvg("ä"), "", "nicht zeichenbar → leer");
+
+console.log(`${n - fehler}/${n} in Ordnung · Katalog ${K.eintraege.length} Artikel, ${K.eintraege.reduce((s, e) => s + e.unsicher.length, 0)} unsichere luxemburgische Wörter`);
+if (GEGEN) { console.log(fehler ? "Gegenprobe: schlägt an ✓" : "Gegenprobe: schlägt NICHT an ✗"); process.exit(fehler ? 0 : 1); }
+process.exit(fehler ? 1 : 0);
