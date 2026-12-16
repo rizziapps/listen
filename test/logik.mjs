@@ -207,7 +207,14 @@ ok(L.vorschlaege(D, K, "Grom", new Set(["west"]))[0].name.startsWith("Gromper"),
 { const v = q => L.vorschlaege(L.leererStand(), K, q, new Set()).map(x => x.name);
   gleich(v("zahnpasta"), ["Zahnpasta", "Kinderzahnpasta"], "mitten im Wort: darunter (vom Nutzer, 16.12.2026)");
   gleich(v("pasta").slice(0, 3), ["Pasta", "Zahnpasta", "Kinderzahnpasta"], "„pasta“: Anfang zuerst, Deutsch vor Luxemburgisch");
-  ok(!v("zah").includes("Kinderzahnpasta"), "unter 4 Buchstaben nicht mitten im Wort"); }
+  ok(!v("zah").includes("Kinderzahnpasta"), "unter 4 Buchstaben nicht mitten im Wort");
+  // Lose Schreibweise (vom Nutzer, 16.12.2026): „jogurt“ findet auch Trink- und Sojajoghurt und Eigenes
+  const keys = q => L.vorschlaege(L.leererStand(), K, q, new Set()).map(x => x.key);
+  ok(["milch:trinkjoghurt", "milch:sojajoghurt", "milch:fruchtjoghurt"].every(k => keys("jogurt").includes(k) || keys("jogurt").some(x => x.endsWith(k.split(":")[1]))), "„jogurt“ findet Trink-, Soja- und Fruchtjoghurt: " + keys("jogurt"));
+  ok(keys("yoghurt").length >= 6, "„yoghurt“ findet die Joghurts");
+  ok(!v("sahne").includes("tisane"), "lose Schreibweise nicht unter 6 Buchstaben mitten im Wort (sahne ≠ tisane)");
+  const De = L.leererStand(); De.ents.produkt["x:aerdbiersjogurt"] = { name: "Äerdbiersjogurt", n: 1, _t: {} };
+  ok(L.vorschlaege(De, K, "jogurt", new Set()).some(x => x.name === "Äerdbiersjogurt"), "eigenes „Äerdbiersjogurt“ bei „jogurt“"); }
 { const vm = L.vorschlaege(L.leererStand(), K, "milch", new Set()).filter(x => x.key === "milch:milch").length; gleich(vm, 1, "„milch“: Milch nur einmal (gleiches Wort)"); }
 
 // --- Abgleich auf dem Handy ---

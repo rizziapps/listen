@@ -115,6 +115,11 @@ await A.click("[data-block='laden:DM'] summary");
 ok(await dmOffen(), "danach wieder aufklappbar (Haken zurücknehmen)");
 for (const id of dmIds) await A.click(`[data-block='laden:DM'] .zeile[data-id='${id}'] .haken`);
 ok(await dmOffen() && (await A.$$eval("[data-block='laden:DM'] .zeile.weg", z => z.length)) === 0, "Haken zurückgenommen, Block bleibt offen");
+// Eigenes Wort schon vorgeschlagen, solange es auf der Liste steht; „jogurt“ findet auch Trinkjoghurt (vom Nutzer, 16.12.2026)
+await tippen(A, "Äerdbiersjogurt");
+await A.click("#neu"); await A.fill("#neu", ""); await A.locator("#neu").pressSequentially("jogurt");
+{ const vz = (await A.textContent("#vorschlag")); ok(vz.includes("Äerdbiersjogurt") && vz.includes("steht schon drauf"), "eigenes Wort auf der Liste wird vorgeschlagen"); ok(vz.includes("Trinkjoghurt"), "„jogurt“ findet Trinkjoghurt"); }
+await A.fill("#neu", ""); await A.click("[data-act=eingabeZu]");
 await A.click("[data-block='laden:DM'] .zeile:has-text('Zahnpasta') .name");
 await A.click("#bEile [data-w=normal]");
 await A.click("#blatt [data-act=blattZu]");
@@ -264,6 +269,7 @@ ok((await texte(A, "#vorschlag .vzeile")).length === 1 && (await A.textContent("
 await A.keyboard.press("Enter");
 await A.click("[data-act=eingabeZu]");
 ok((await namen(A)).join("|") === "Pizzeria Da Mario, Westende" && (await A.locator("#koerper a[href^='tel:']").count()) === 1, "Merk: ein Eintrag mit Anrufen");
+ok(!(await A.evaluate(() => vorschlaege(D, K, "pizz", new Set()).map(x => x.name))).some(n => n.startsWith("Pizzeria")), "Merklisten-Einträge nicht in den Vorschlägen");
 await A.click("[data-act=listeBearbeiten]"); await A.click("[data-act=listeLoeschen]");
 
 // Westende-Liste mit Farbe, Schalter nur auf diesem Handy

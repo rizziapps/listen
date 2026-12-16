@@ -238,7 +238,7 @@ select.textfeld{appearance:none;-webkit-appearance:none}
 <script>
 "use strict";
 /* ===================== Logik ===================== (kein DOM bis „Oberfläche“; Test: node test/logik.mjs) */
-const FASSUNG = "16.12.2026 x";
+const FASSUNG = "16.12.2026 y";
 // Adresse des Cloudflare-Workers (worker/ANLEITUNG.md). Leer = alles nur auf diesem Handy.
 const WORKER_URL = "https://listen.rjtp6r9s9h.workers.dev";
 
@@ -575,28 +575,42 @@ function eintragPlan(D, K, text, listeId, jetzt, trotzdem) {
   }
   return { neu, doppelt };
 }
+// Lose Schreibweise nur fürs Suchen (vom Nutzer, 16.12.2026: „jogurt“ fand kein Trinkjoghurt): h zählt nicht, y = j.
+const lose = n => n.replace(/h/g, "").replace(/y/g, "j");
 function vorschlaege(D, K, text, listeIds, max = 10) {
   const n = norm(text);
   if (!n) return [];
+  const nl = lose(n);
+  const genau = x => x.startsWith(n) || x.includes(" " + n);
+  const vorn = x => genau(x) || (nl.length >= 3 && (lose(x).startsWith(nl) || lose(x).includes(" " + nl)));
+  const drin = x => x.includes(n) || (nl.length >= 6 && lose(x).includes(nl));
   const offen = offeneSchluessel(D, listeIds);
+  // Eigene Wörter: gemerkte Produkte (entstehen beim Wegräumen) und was gerade auf einer Einkaufsliste oder
+  // Vorlage steht (vom Nutzer, 16.12.2026: „Äerdbiersjogurt“ fehlte, solange er nur auf der Liste stand).
+  // Pack- und Merklisten nicht — dort steht freier Text (Telefonnummern …).
+  const eigenP = { ...produkte(D) }, artVon = new Map(listen(D).map(l => [l.id, l.art || "einkauf"]));
+  for (const a of artikelAlle(D)) if (a.p && a.name && !(eigenP[a.p] && lebt(eigenP[a.p])) && ["einkauf", "vorlage"].includes(artVon.get(a.liste) || "einkauf")) eigenP[a.p] = { name: a.name, n: 0 };
   const out = new Map();
-  const treffer = w => { const x = norm(w); return x.startsWith(n) || x.includes(" " + n); };
-  const eigene = Object.entries(produkte(D)).filter(([, p]) => lebt(p) && p.name && treffer(p.name))
+  const treffer = w => vorn(norm(w));
+  const eigene = Object.entries(eigenP).filter(([, p]) => lebt(p) && p.name && treffer(p.name))
     .sort((a, b) => (b[1].n || 0) - (a[1].n || 0));
   // Je Produkt ein Vorschlag je Sprache (vom Nutzer, 16.12.2026: „toilett…“ zeigte nur das deutsche Wort, nicht Toilettëpabeier)
   const sprache = (key, wort) => { const e = K && K.nachId.get(key); const w = norm(wort); return !e ? "x" : e.lb.some(x => norm(x) === w) ? "lb" : e.fr.some(x => norm(x) === w) ? "fr" : "de"; };
   for (const [key, p] of eigene) { const k = key + "|" + sprache(key, p.name); if (!out.has(k)) out.set(k, { name: p.name, key, abt: abteilung(K, produkte(D), p.name, key), steht: offen.has(key), eigen: true }); }
   if (K) {
     const kat = [];
-    for (const [term, { e, wort }] of K.index) if (term.startsWith(n) || term.includes(" " + n)) kat.push({ term, e, wort });
-    kat.sort((a, b) => (a.term.startsWith(n) ? 0 : 1) - (b.term.startsWith(n) ? 0 : 1) || a.term.length - b.term.length);
+    const genauIds = new Set();
+    for (const [term, { e }] of K.index) if (genau(term)) genauIds.add(e.id);
+    for (const [term, { e, wort }] of K.index) if (genau(term) || (!genauIds.has(e.id) && vorn(term))) kat.push({ term, e, wort });
+    const stufe = t => t.startsWith(n) ? 0 : t.includes(" " + n) ? 1 : 2;
+    kat.sort((a, b) => stufe(a.term) - stufe(b.term) || a.term.length - b.term.length);
     for (const { e, wort } of kat) { const k = e.id + "|" + sprache(e.id, wort); if (!out.has(k)) out.set(k, { name: wort, key: e.id, abt: e.abt, steht: offen.has(e.id) }); }
     // Ab 4 Buchstaben auch mitten im Wort, immer darunter (vom Nutzer, 16.12.2026: „zahnpasta“ → auch Kinderzahnpasta)
     if (n.length >= 4) {
       const innen = [];
       const schon = new Set([...out.values()].map(x => x.key));
-      for (const [k2, p] of Object.entries(produkte(D))) if (lebt(p) && p.name && !schon.has(k2) && norm(p.name).includes(n)) innen.push({ term: norm(p.name), name: p.name, key: k2, abt: abteilung(K, produkte(D), p.name, k2), eigen: true });
-      for (const [term, { e, wort }] of K.index) if (term.includes(n) && !term.startsWith(n) && !term.includes(" " + n) && !schon.has(e.id)) innen.push({ term, name: wort, key: e.id, abt: e.abt });
+      for (const [k2, p] of Object.entries(eigenP)) if (lebt(p) && p.name && !schon.has(k2) && drin(norm(p.name))) innen.push({ term: norm(p.name), name: p.name, key: k2, abt: abteilung(K, produkte(D), p.name, k2), eigen: true });
+      for (const [term, { e, wort }] of K.index) if (drin(term) && !vorn(term) && !schon.has(e.id)) innen.push({ term, name: wort, key: e.id, abt: e.abt });
       const rang = x => ({ de: 0, x: 0, lb: 1, fr: 2 })[sprache(x.key, x.name)];
       innen.sort((a, b) => rang(a) - rang(b) || a.term.length - b.term.length);
       for (const x of innen) if (![...out.values()].some(y => y.key === x.key)) out.set(x.key + "|innen", { name: x.name, key: x.key, abt: x.abt, steht: offen.has(x.key), ...(x.eigen ? { eigen: true } : {}) });

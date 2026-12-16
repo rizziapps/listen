@@ -126,3 +126,10 @@ Vorbild von akaf.lu (eigener Code, nichts kopiert):
 **6 h** (`BLOCK_OFFEN_MS`), und der Block klappt zu, **sobald der letzte offene Artikel darin abgehakt wird** (`blockOffen`,
 `BLOCK_ZAHL` = Zahl beim letzten Aufbau) — danach lässt er sich wieder öffnen, um einen Haken zurückzunehmen. Der Neuaufbau
 mit `open` löst auch `toggle` aus; der Zeitpunkt wird dann nicht neu gesetzt. Alte gespeicherte `true` gelten als abgelaufen.
+
+## Vorschläge beim Tippen (Fassung 16.12.2026 y, vom Nutzer)
+- **Lose Schreibweise** (`lose`): beim Suchen zählt „h“ nicht und „y“ = „j“ — „jogurt“, „joghurt“, „yoghurt“ finden dasselbe.
+  Am Wortanfang ab 3 Buchstaben, aber nur für Artikel ohne genauen Treffer (sonst käme zu „zahnpasta“ auch „Zanpasta“);
+  mitten im Wort erst ab 6 Buchstaben (sonst „sahne“ → „tisane“). „jugurt“ (u statt o) bleibt bewusst draussen.
+- **Eigene Wörter** kommen auch, solange sie nur auf einer Einkaufsliste oder Vorlage stehen (`eigenP`); ein Produkt
+  entsteht sonst erst beim Wegräumen (`fertigPlan`). Pack- und Merklisten nie (Telefonnummern, Adressen).
