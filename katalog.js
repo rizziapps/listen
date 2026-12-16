@@ -39,7 +39,7 @@ Limetten|Limette;citrons verts|limes;Limett|Limetten|Limoun|Limounen;🍋
 Grapefruit;pamplemousse;Grapefruit|Grapefruiten|Pamplemousse|Pamplemoussen
 Trauben|Weintrauben;raisins;Drauwen|Drauf|Gron|Gronen|Kludder|Kludderen;🍇
 Erdbeeren;fraises;Äerdbieren|Äerdbier;🍓
-Himbeeren;framboises;Hammbier
+Himbeeren;framboises;Hammbier|Hammbieren
 Heidelbeeren|Blaubeeren;myrtilles;Molbier;🫐
 Johannisbeeren;groseilles;
 Kirschen;cerises;Kiischten|Kirsch|Kiischt;🍒
