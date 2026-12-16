@@ -47,6 +47,11 @@ Host in der Umgebung freigegeben. Der Browsertest setzt `WORKER_URL` immer selbs
   nicht „mitnehmen“ genannt). Haken weg → `geraeumt` weg. Meldung „n weggeräumt · durchgestrichen in Westende“, Rückgängig.
   **Wegräumen nach 12 h von selbst** (`autoRaeumen`, `AUTO_RAEUMEN_MS`, vom Nutzer): eigenes Abgehaktes nach 12 h, fremdes nach 24 h
   (sonst zählten zwei Handys dasselbe doppelt).
+- **Schnellleiste** (vom Nutzer, 16.12.2026, Fassung g): nach dem Eintragen unter dem Feld Menge/Einheit, Laden, Eile für
+  den zuletzt eingetragenen Artikel (`ZULETZT`, `schnellHtml`), „mehr …“ = ganzes Blatt; Aktionen `menge/einheit/laden/eile`
+  nehmen `data-id` oder das Blatt (`artikelId`). Tippen in der Leiste lässt die Tastatur offen (mousedown). Der Nutzer hatte
+  sich eher „＋ → Fenster von unten mit allen Optionen“ vorgestellt — falls ihm die Leiste nicht reicht, das ist die Alternative.
+  Einkaufen: „Hallo Name 👋“, Abteilungen als farbige Köpfe (`ABT_FARBE`, `abtKopf`), Listen-Seite als Karten mit Farbstreifen.
 - **Produkt** = Katalog-id (`obst:kartoffeln`) oder `x:<wort>`; trägt Laden, Abteilung (für den Haushalt), Strichcodes, Zähler.
   Doppelte werden über das Produkt erkannt, also auch über Sprachen („Steht schon drauf: Gromperen“).
 - Abteilung: eigene Zuordnung → Katalog (mit Plural-Varianten) → Wortteil am Ende („…joghurt“) → Sonstiges.

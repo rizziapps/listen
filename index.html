@@ -34,6 +34,7 @@ h2{margin:22px 0 6px;font-size:13px;font-weight:600;color:var(--t2);text-transfo
 .chip{flex:none;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:17px;border:1px solid var(--l);background:#fff;font-size:14px;font-weight:500;white-space:nowrap}
 .chip.an{background:var(--t);color:#fff;border-color:var(--t)}
 .chip.aus{color:var(--t3);background:var(--g);border-color:var(--g)}
+.chip.rotchip{background:var(--rot);border-color:var(--rot)}
 .chip.akz{background:var(--a);color:#fff;border-color:var(--a)}
 .punkt{width:9px;height:9px;border-radius:50%;flex:none;display:inline-block}
 .leiste{display:flex;gap:8px;margin-top:12px}
@@ -72,6 +73,30 @@ h2{margin:22px 0 6px;font-size:13px;font-weight:600;color:var(--t2);text-transfo
 .block[open]>summary::after{content:"▴"}
 .block .innen{padding:0 14px 6px}
 .leer{color:var(--t2);text-align:center;padding:40px 10px;font-size:15px}
+.leer .gross{font-size:56px;line-height:1.1;margin-bottom:8px}
+.leer b{display:block;color:var(--t);font-size:20px;margin-bottom:6px}
+.hallo{font-size:15px;color:var(--t2);font-weight:500;margin-bottom:-2px}
+.abtkopf{margin-top:18px;margin-bottom:2px;display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:10px;font-size:14px;font-weight:700}
+.abtkopf .n{margin-left:auto;font-weight:600;opacity:.7;font-size:13px}
+.schnell{margin-top:10px;border:1px solid var(--a2);background:#F4FAF9;border-radius:14px;padding:10px 12px}
+.schnellkopf{display:flex;align-items:center;gap:8px;font-size:15px}
+.schnellkopf .ico{margin-right:0}
+.schnellkopf .lknopf{margin-left:auto}
+.schnell .chips{margin-top:8px}
+.schnell .chip{height:32px;font-size:13px}
+.mengeklein{display:inline-flex;align-items:center;gap:0;border:1px solid var(--l);border-radius:16px;background:#fff;height:32px;flex:none}
+.mengeklein button{border:0;background:none;width:34px;height:32px;font-size:18px;padding:0}
+.mengeklein span{min-width:40px;text-align:center;font-size:14px;font-weight:600}
+.lgruppe{margin:22px 0 8px;display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700}
+.lgruppe .zahl{margin-left:auto;font-size:13px;color:var(--t3);font-weight:500}
+.lkarte{display:flex;align-items:center;gap:12px;min-height:64px;margin-top:8px;padding:10px 14px 10px 0;border:1px solid var(--l);border-radius:14px;background:#fff;cursor:pointer;overflow:hidden;box-shadow:0 1px 2px rgba(20,23,26,.05)}
+.lkarte.listzeile{border-bottom:1px solid var(--l)}
+.lkarte .streifen{width:6px;align-self:stretch;margin:-10px 0;flex:none}
+.lkarte .text{flex:1;min-width:0}
+.lkarte .name{font-weight:600;font-size:17px}
+.lkarte .sub{font-size:13px;color:var(--t2);margin-top:2px}
+.lkarte .anz{min-width:28px;height:28px;border-radius:14px;padding:0 8px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff}
+.lkarte .anz.null{background:var(--g)!important;color:var(--t3)}
 .knopf{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;border-radius:14px;border:0;background:var(--a);color:#fff;font-weight:600;font-size:16px;padding:0 16px}
 .knopf.zwei{background:var(--g);color:var(--t)}
 .knopf.rot{background:var(--rotH);color:#991B1B}
@@ -204,13 +229,15 @@ select.textfeld{appearance:none;-webkit-appearance:none}
 <script>
 "use strict";
 /* ===================== Logik ===================== (kein DOM bis „Oberfläche“; Test: node test/logik.mjs) */
-const FASSUNG = "16.12.2026 f";
+const FASSUNG = "16.12.2026 g";
 // Adresse des Cloudflare-Workers (worker/ANLEITUNG.md). Leer = alles nur auf diesem Handy.
 const WORKER_URL = "https://listen.rjtp6r9s9h.workers.dev";
 
 const ABTEILUNGEN = [["obst","Obst & Gemüse"],["brot","Brot & Gebäck"],["milch","Milch, Käse & Eier"],["fleisch","Fleisch & Wurst"],["fisch","Fisch"],["kuehl","Kühlregal"],["tk","Tiefkühl"],["vorrat","Nudeln, Reis & Vorrat"],["backen","Backen & Gewürze"],["fruehstueck","Frühstück, Kaffee & Süßes"],["snacks","Snacks"],["getraenke","Getränke"],["drogerie","Drogerie"],["haushalt","Haushalt & Putzen"],["baby","Baby"],["tier","Tier"],["sonstiges","Sonstiges"]];
 const ABT_NAME = Object.fromEntries(ABTEILUNGEN);
 // Zeichen je Abteilung: für Artikel ohne eigenes Emoji im Katalog (und eigene Wörter)
+// Farbton je Abteilung für die Überschriften beim Einkaufen [Hintergrund, Schrift]
+const ABT_FARBE = { obst: ["#E7F6EC", "#166534"], brot: ["#FBF1E2", "#92400E"], milch: ["#EAF2FD", "#1E40AF"], fleisch: ["#FDECEC", "#991B1B"], fisch: ["#E3F3F8", "#155E75"], kuehl: ["#E6F5F2", "#115E59"], tk: ["#EEF0FD", "#3730A3"], vorrat: ["#FDF5E2", "#854D0E"], backen: ["#F9EFE4", "#7C4A14"], fruehstueck: ["#F6ECE6", "#7C2D12"], snacks: ["#FFF1DD", "#9A3412"], getraenke: ["#E7F0FE", "#1D4ED8"], drogerie: ["#FBEAF3", "#9D174D"], haushalt: ["#EEF2F6", "#334155"], baby: ["#FCEEF5", "#9D174D"], tier: ["#F4EEE6", "#78350F"], sonstiges: ["#F1F2F4", "#374151"] };
 const ABT_ICO = { obst: "🥕", brot: "🍞", milch: "🥛", fleisch: "🥩", fisch: "🐟", kuehl: "🥡", tk: "❄️", vorrat: "🥫", backen: "🧂", fruehstueck: "☕", snacks: "🍿", getraenke: "🥤", drogerie: "🧴", haushalt: "🧹", baby: "🍼", tier: "🐾", sonstiges: "🛒" };
 const LAEDEN_START = ["Cactus", "Delhaize", "Aldi", "Lidl", "Leclerc", "DM"];
 const FARBEN = ["#DC2626", "#EA580C", "#CA8A04", "#16A34A", "#0891B2", "#2563EB", "#9333EA", "#DB2777", "#6B7280"];
@@ -652,6 +679,7 @@ let TOKEN = "";
 let E = { tab: "einkaufen", aus: {}, offen: {}, ziel: "haupt", liste: null };
 let SYNC = { laeuft: false, fehler: "", zuletzt: 0, timer: null, bald: null };
 let EINGABE_OFFEN = false;
+let ZULETZT = null;      // id des zuletzt eingetragenen Artikels → Schnellleiste unter dem Eingabefeld
 let BLATT = null;        // { art, id, auffrischen }
 let VORLAGE_WAHL = new Set();
 const LOKAL = !WORKER_URL;
@@ -754,6 +782,10 @@ function statusText() {
   if (D.queue.length) return "Wird übertragen …";
   return (D.mitglieder || []).length > 1 ? "Geteilt mit " + D.mitglieder.filter(m => !D.ich || m.id !== D.ich.id).map(m => m.name).join(", ") : "Aktuell";
 }
+function abtKopf(k, n) {
+  const [bg, fg] = ABT_FARBE[k] || ABT_FARBE.sonstiges;
+  return `<div class="abtkopf" style="background:${bg};color:${fg}"><span aria-hidden="true">${ABT_ICO[k] || ""}</span>${esc(ABT_NAME[k] || k)}${n ? `<span class="n">${n}</span>` : ""}</div>`;
+}
 function listePunkt(l) { return l && l.farbe ? `<span class="punkt" style="background:${l.farbe}"></span>` : ""; }
 function zeileHtml(a, opt = {}) {
   const l = D.ents.liste[a.liste];
@@ -796,17 +828,18 @@ function render() {
 function renderEinkaufen() {
   const v = einkaufsAnsicht(D, E.aus, K, Date.now());
   const chips = v.chips.length > 1 ? `<div class="chips">${v.chips.map(c => `<button class="chip ${c.an ? "" : "aus"}" data-act="schalter" data-id="${esc(c.id)}">${c.farbe ? `<span class="punkt" style="background:${c.an ? c.farbe : "#B8BEC6"}"></span>` : ""}${esc(c.name)}${c.an ? "" : " · aus"}${c.offen ? ` <span style="opacity:.6">${c.offen}</span>` : ""}</button>`).join("")}</div>` : "";
-  $("#kopf").innerHTML = `<div class="kopfzeile"><h1>Einkaufen</h1>${koepfeHtml()}</div>
+  const hallo = D.ich && D.ich.name ? `<div class="hallo">Hallo ${esc(D.ich.name)} 👋</div>` : "";
+  $("#kopf").innerHTML = `${hallo}<div class="kopfzeile"><h1>Einkaufen</h1>${koepfeHtml()}</div>
     <div class="status ${SYNC.fehler ? "off" : ""}">${esc(statusText())}</div>${chips}`;
   $("#neu").placeholder = "Was fehlt?";
   let h = "";
-  if (v.dringend.length) h += `<div class="abschnitt rot">Dringend</div>` + v.dringend.map(a => zeileHtml(a, { laden: true, liste: true })).join("");
-  for (const g of v.abteilungen) h += `<div class="abschnitt">${esc(g.name)}</div>` + g.artikel.map(a => zeileHtml(a, { liste: true, ico: true })).join("");
+  if (v.dringend.length) h += `<div class="abtkopf abschnitt rot" style="background:var(--rotH);color:#991B1B"><span aria-hidden="true">❗</span>Dringend<span class="n">${v.dringend.filter(a => !a.erledigt).length}</span></div>` + v.dringend.map(a => zeileHtml(a, { laden: true, liste: true, ico: true })).join("");
+  for (const g of v.abteilungen) h += abtKopf(g.abt, g.artikel.filter(a => !a.erledigt).length) + g.artikel.map(a => zeileHtml(a, { liste: true, ico: true })).join("");
   for (const b of v.laeden) {
-    h += `<details class="block" data-block="laden:${esc(b.laden)}" ${E.offen["laden:" + b.laden] ? "open" : ""}><summary>Bei ${esc(b.laden)} <span class="zahl">${b.offen}${b.dringend ? ` · <b>${b.dringend} dringend</b>` : ""}</span></summary><div class="innen">${b.artikel.map(a => zeileHtml(a, { liste: true, dringendTag: true })).join("")}</div></details>`;
+    h += `<details class="block" data-block="laden:${esc(b.laden)}" ${E.offen["laden:" + b.laden] ? "open" : ""}><summary>Bei ${esc(b.laden)} <span class="zahl">${b.offen}${b.dringend ? ` · <b>${b.dringend} dringend</b>` : ""}</span></summary><div class="innen">${b.artikel.map(a => zeileHtml(a, { liste: true, dringendTag: true, ico: true })).join("")}</div></details>`;
   }
-  if (v.gelegenheit.length) h += `<details class="block" data-block="gelegenheit" ${E.offen.gelegenheit ? "open" : ""}><summary>Bei Gelegenheit <span class="zahl">${v.gelegenheit.filter(a => !a.erledigt).length}</span></summary><div class="innen">${v.gelegenheit.map(a => zeileHtml(a, { liste: true })).join("")}</div></details>`;
-  if (v.leer) h += `<div class="leer">Alles da. 🎉<br><span style="font-size:14px">Oben eintippen, was fehlt — auch mehrere mit Komma: „Milch, 6 Eier, Brot“.</span></div>`;
+  if (v.gelegenheit.length) h += `<details class="block" data-block="gelegenheit" ${E.offen.gelegenheit ? "open" : ""}><summary>Bei Gelegenheit <span class="zahl">${v.gelegenheit.filter(a => !a.erledigt).length}</span></summary><div class="innen">${v.gelegenheit.map(a => zeileHtml(a, { liste: true, ico: true })).join("")}</div></details>`;
+  if (v.leer) h += `<div class="leer"><div class="gross">🎉</div><b>Alles da!</b><span style="font-size:14px">Oben eintippen, was fehlt — auch mehrere mit Komma: „Milch, 6 Eier, Brot“.</span></div>`;
   if (!LOKAL && (D.mitglieder || []).length > 1) h += `<div style="margin-top:22px"><button class="knopf zwei" data-act="gehe">🛒 Ich gehe einkaufen <span style="font-weight:400;color:var(--t2)">— Bescheid geben</span></button></div>`;
   $("#koerper").innerHTML = h;
   untenFertig(v.erledigt, "fertig");
@@ -835,11 +868,33 @@ function renderVorschlag() {
     const getippt = teile.length > 1 ? `${teile.length} Artikel eintragen: ${teile.map(t => esc((t.menge ? t.menge + " " : "") + t.name)).join(", ")}` : `„${esc(text.trim())}“ eintragen`;
     h += `<button class="vzeile" data-act="eintragen"><b>＋</b> <span>${getippt}</span></button>`;
     h += vs.filter(x => norm(x.name) !== norm(teile[teile.length - 1]?.name)).map(x => `<button class="vzeile ${x.steht ? "steht" : ""}" data-act="vorschlagNehmen" data-name="${esc(x.name)}"><span class="ico" aria-hidden="true">${symbol(K, produkte(D), x.name, x.key)}</span><span>${esc(x.name)}</span><span class="rechts">${x.steht ? "steht schon drauf" : esc(ABT_NAME[x.abt] || "")}</span></button>`).join("");
-  } else if ((l && (l.art || "einkauf")) === "einkauf") {
+  } else {
+    h += schnellHtml();
+  }
+  if (!text.trim() && (l && (l.art || "einkauf")) === "einkauf") {
     h += `<div class="etikett">Oft gekauft</div><div class="wrapchips">${oftGekauft(D, ids).map(n => `<button class="chip" data-act="vorschlagNehmen" data-name="${esc(n)}"><span aria-hidden="true">${symbol(K, produkte(D), n)}</span>${esc(n)}</button>`).join("")}</div>`;
   }
   h += `<div style="display:flex;justify-content:flex-end;margin-top:6px"><button class="lknopf" data-act="eingabeZu">Fertig</button></div>`;
   box.innerHTML = h;
+}
+// Schnellleiste (vom Nutzer, 16.12.2026: Optionen ohne nochmal auf den Artikel zu tippen): Menge, Laden, Eile
+// für den gerade eingetragenen Artikel; „mehr …“ öffnet das ganze Blatt. Gilt immer für den letzten.
+function schnellHtml() {
+  const a = ZULETZT && D.ents.artikel[ZULETZT];
+  if (!lebt(a) || a.erledigt) return "";
+  const l = D.ents.liste[a.liste];
+  const art = (l && l.art) || "einkauf";
+  const id = esc(ZULETZT);
+  let h = `<div class="schnell"><div class="schnellkopf"><span>✓</span>${art === "einkauf" || art === "vorlage" ? `<span class="ico" aria-hidden="true">${symbol(K, produkte(D), a.name, a.p)}</span>` : ""}<span><b>${esc(a.name)}</b> eingetragen</span><button class="lknopf" data-act="schnellMehr" data-id="${id}">mehr …</button></div>`;
+  if (art !== "merken") {
+    const einheit = u => String(a.menge || "").endsWith(" " + u);
+    h += `<div class="chips"><span class="mengeklein"><button data-act="menge" data-id="${id}" data-w="-1" aria-label="weniger">−</button><span>${esc(a.menge || "1")}</span><button data-act="menge" data-id="${id}" data-w="1" aria-label="mehr">+</button></span>${["Stk", "g", "kg", "l", "Pkg"].map(u => `<button class="chip ${einheit(u) ? "an" : ""}" data-act="einheit" data-id="${id}" data-w="${u}">${u}</button>`).join("")}</div>`;
+  }
+  if (art === "einkauf") {
+    h += `<div class="chips">${[["", "egal"], ...laedenVon(D).map(x => [x, x])].map(([w, t]) => `<button class="chip ${(a.laden || "") === w ? "an" : ""}" data-act="laden" data-id="${id}" data-w="${esc(w)}">${w ? esc(t) : "Laden: egal"}</button>`).join("")}</div>`;
+    h += `<div class="chips">${[["normal", "normal"], ["dringend", "dringend"], ["irgendwann", "bei Gelegenheit"]].map(([w, t]) => `<button class="chip ${(a.eile || "normal") === w ? (w === "dringend" ? "an rotchip" : "an") : ""}" data-act="eile" data-id="${id}" data-w="${w}">${t}</button>`).join("")}</div>`;
+  }
+  return h + `</div>`;
 }
 function zielListe() {
   if (E.tab === "listen" && E.liste) return E.liste;
@@ -851,6 +906,7 @@ function eintragen(text, trotzdem) {
   const listeId = zielListe();
   const plan = eintragPlan(D, K, text, listeId, Date.now(), trotzdem);
   for (const n of plan.neu) lokalAendern(D, "artikel", n.id, n.felder, Date.now());
+  if (plan.neu.length) ZULETZT = plan.neu[plan.neu.length - 1].id;
   speichern(); baldAbgleichen();
   if (plan.doppelt.length) {
     const d = plan.doppelt[0];
@@ -863,10 +919,11 @@ function renderListen() {
   $("#kopf").innerHTML = `<div class="kopfzeile"><h1>Listen</h1><button class="knopf klein" data-act="listeNeu">＋ Neue Liste</button></div>`;
   let h = "";
   const alle = artikelAlle(D);
-  for (const [art, titel] of LISTENARTEN) {
+  const GRUPPE = { einkauf: ["🛒", "Einkaufslisten"], pack: ["🧳", "Packlisten"], vorlage: ["📋", "Vorlagen"], merken: ["📌", "Merklisten"] };
+  for (const [art] of LISTENARTEN) {
     const ls = listenSortiert(D, art);
     if (!ls.length) continue;
-    h += `<h2>${art === "einkauf" ? "Einkaufslisten" : titel === "Vorlage" ? "Vorlagen" : titel === "Packliste" ? "Packlisten" : "Merklisten"}</h2><div class="karte">`;
+    h += `<div class="lgruppe"><span aria-hidden="true">${GRUPPE[art][0]}</span>${GRUPPE[art][1]}<span class="zahl">${ls.length}</span></div>`;
     for (const l of ls) {
       const offen = alle.filter(a => a.liste === l.id && !a.erledigt).length;
       const sub = [];
@@ -874,9 +931,9 @@ function renderListen() {
       if (l.privat) sub.push("🔒 nur für mich");
       else if (l._von && D.ich && l._von !== D.ich.id) sub.push("von " + esc(nameVon(D, l._von) || "jemandem"));
       if (l.erinnern) sub.push("🔔 " + tagLesbar(l.erinnern));
-      h += `<div class="listzeile" data-act="listeAuf" data-id="${esc(l.id)}">${l.farbe ? `<span class="punkt" style="background:${l.farbe};width:12px;height:12px"></span>` : `<span class="punkt" style="background:var(--t);width:12px;height:12px"></span>`}<div class="text"><div class="name">${esc(l.name)}</div><div class="sub">${sub.join(" · ")}</div></div><span class="zahl">${offen || ""}</span><span style="color:var(--t3)">›</span></div>`;
+      const farbe = l.farbe || "#0F766E";
+      h += `<div class="lkarte listzeile" data-act="listeAuf" data-id="${esc(l.id)}"><span class="streifen" style="background:${farbe}"></span><div class="text"><div class="name">${esc(l.name)}</div><div class="sub">${sub.join(" · ")}</div></div>${offen ? `<span class="anz" style="background:${farbe}">${offen}</span>` : ""}<span style="color:var(--t3)">›</span></div>`;
     }
-    h += `</div>`;
   }
   if (!listen(D).length) h = `<div class="leer">Noch keine Liste.</div>`;
   h += `<div class="status" style="margin-top:16px">Tipp: Westende, Putzfrau … als eigene Einkaufsliste mit Farbe — beim Einkaufen erscheint alles zusammen, mit Punkt.</div>`;
@@ -896,7 +953,7 @@ function renderListe() {
   if (art === "einkauf") {
     const gruppen = new Map();
     for (const a of items.filter(a => !a.erledigt)) { const k = abteilung(K, produkte(D), a.name, a.p); if (!gruppen.has(k)) gruppen.set(k, []); gruppen.get(k).push(a); }
-    for (const [k, name] of ABTEILUNGEN) if (gruppen.has(k)) h += `<div class="abschnitt">${esc(name)}</div>` + sort(gruppen.get(k)).map(a => zeileHtml(a, { laden: true, dringendTag: true, ico: true })).join("");
+    for (const [k] of ABTEILUNGEN) if (gruppen.has(k)) h += abtKopf(k, gruppen.get(k).length) + sort(gruppen.get(k)).map(a => zeileHtml(a, { laden: true, dringendTag: true, ico: true })).join("");
     const gekauft = sort(items.filter(a => a.erledigt));   // bleibt durchgestrichen, bis jemand unten „löschen“ tippt
     if (gekauft.length) h += `<div class="abschnitt">Gekauft</div>` + gekauft.map(a => zeileHtml(a, { ico: true })).join("");
     if (l.einkauf !== false && items.length) h += `<div class="status" style="margin-top:14px">Erscheint auch beim Einkaufen.</div>`;
@@ -1261,6 +1318,9 @@ async function haushaltWechsel(fn) {
 }
 
 // ---------- Aktionen ----------
+// Menge/Laden/Eile gibt es im Blatt und in der Schnellleiste: die Leiste trägt data-id, das Blatt nicht
+const artikelId = el => (el && el.dataset && el.dataset.id) || (BLATT && BLATT.id);
+function nachChip() { if (BLATT && BLATT.art === "artikel") artikelBlattChips(BLATT.id); render(); }
 const AKTION = {
   schalter(el) { const id = el.dataset.id; E.aus[id] = !E.aus[id]; if (!E.aus[id]) delete E.aus[id]; speichern(); render(); },
   haken(el) {
@@ -1294,7 +1354,7 @@ const AKTION = {
     eintragen(teile.join(""));
     i.value = ""; i.focus(); renderVorschlag();
   },
-  eingabeZu() { EINGABE_OFFEN = false; $("#neu").blur(); renderVorschlag(); },
+  eingabeZu() { EINGABE_OFFEN = false; ZULETZT = null; $("#neu").blur(); renderVorschlag(); },
   scanArtikel() { scanArtikel(); },
   scanZu() { if (SCAN) SCAN.ende(null); else scanStopp(); },
   scanEintragen() { scanEintragen(); },
@@ -1308,14 +1368,15 @@ const AKTION = {
     try { const r = await api("melden", { was: "dringend", text: a.name + (a.menge ? " (" + a.menge + ")" : "") }); meldung(r.gesperrt ? "Schon gemeldet." : r.nacht ? "Nachts geht keine Mitteilung raus." : r.gesendet ? "Gemeldet." : "Bei den anderen sind keine Mitteilungen an."); }
     catch (e) { meldung(fehlerText(e)); }
   },
-  menge(el) { const a = D.ents.artikel[BLATT.id]; aendern("artikel", BLATT.id, { menge: mengePlus(a.menge, Number(el.dataset.w)) }); artikelBlattChips(BLATT.id); render(); },
-  einheit(el) { const a = D.ents.artikel[BLATT.id]; aendern("artikel", BLATT.id, { menge: mengeEinheit(a.menge, el.dataset.w) }); artikelBlattChips(BLATT.id); render(); },
+  menge(el) { const id = artikelId(el), a = D.ents.artikel[id]; aendern("artikel", id, { menge: mengePlus(a.menge, Number(el.dataset.w)) }); nachChip(); },
+  einheit(el) { const id = artikelId(el), a = D.ents.artikel[id]; aendern("artikel", id, { menge: mengeEinheit(a.menge, el.dataset.w) }); nachChip(); },
   laden(el) {
-    const a = D.ents.artikel[BLATT.id], laden = el.dataset.w;
-    aendern("artikel", BLATT.id, { laden });
+    const id = artikelId(el), a = D.ents.artikel[id], laden = el.dataset.w;
+    aendern("artikel", id, { laden });
     aendern("produkt", a.p || produktSchluessel(K, a.name), { name: a.name, laden });
-    artikelBlattChips(BLATT.id); render();
+    nachChip();
   },
+  schnellMehr(el) { artikelBlatt(el.dataset.id); },
   ladenNeu() {
     const n = (prompt("Neuer Laden:") || "").trim();
     if (!n) return;
@@ -1323,7 +1384,7 @@ const AKTION = {
     if (!l.includes(n)) aendern("haushalt", "laeden", { liste: [...l, n] });
     AKTION.laden({ dataset: { w: n } });
   },
-  eile(el) { aendern("artikel", BLATT.id, { eile: el.dataset.w }); artikelBlattChips(BLATT.id); render(); },
+  eile(el) { aendern("artikel", artikelId(el), { eile: el.dataset.w }); nachChip(); },
   artikelWeg() {
     const id = BLATT.id;
     aendern("artikel", id, { geloescht: true });
@@ -1340,8 +1401,8 @@ const AKTION = {
   },
   blattZu() { blattZu(); },
   listeNeu() { listeBlatt(null); },
-  listeAuf(el) { E.liste = el.dataset.id; VORLAGE_WAHL = new Set(); EINGABE_OFFEN = false; render(); window.scrollTo(0, 0); },
-  listenZurueck() { E.liste = null; EINGABE_OFFEN = false; render(); },
+  listeAuf(el) { E.liste = el.dataset.id; VORLAGE_WAHL = new Set(); EINGABE_OFFEN = false; ZULETZT = null; render(); window.scrollTo(0, 0); },
+  listenZurueck() { E.liste = null; EINGABE_OFFEN = false; ZULETZT = null; render(); },
   listeBearbeiten(el) { listeBlatt(el.dataset.id); },
   lArt(el) { BLATT.st.art = el.dataset.w; BLATT.chips(); },
   lFarbe(el) { BLATT.st.farbe = el.dataset.w; BLATT.chips(); },
@@ -1476,7 +1537,7 @@ const AKTION = {
 
 document.addEventListener("click", e => {
   const tab = e.target.closest("nav.tabs button");
-  if (tab) { E.tab = tab.dataset.tab; if (E.tab !== "listen") E.liste = null; else if (E.liste && tab.classList.contains("an")) E.liste = null; EINGABE_OFFEN = false; render(); window.scrollTo(0, 0); return; }
+  if (tab) { E.tab = tab.dataset.tab; if (E.tab !== "listen") E.liste = null; else if (E.liste && tab.classList.contains("an")) E.liste = null; EINGABE_OFFEN = false; ZULETZT = null; render(); window.scrollTo(0, 0); return; }
   const el = e.target.closest("[data-act]");
   if (!el) return;
   if (el.dataset.act === "link") return;
@@ -1490,6 +1551,8 @@ document.addEventListener("toggle", e => {
 }, true);
 const neuFeld = $("#neu");
 neuFeld.addEventListener("focus", () => { EINGABE_OFFEN = true; renderVorschlag(); });
+// Tippen in der Schnellleiste lässt die Tastatur offen (der nächste Artikel kommt gleich hinterher)
+$("#vorschlag").addEventListener("mousedown", e => { if (e.target.closest(".schnell button") && document.activeElement === neuFeld) e.preventDefault(); });
 neuFeld.addEventListener("input", () => { EINGABE_OFFEN = true; renderVorschlag(); });
 neuFeld.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); AKTION.eintragen(); } });
 $("#startCode").addEventListener("keydown", e => { if (e.key === "Enter") startLos(); });

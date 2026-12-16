@@ -94,6 +94,23 @@ await A.click("[data-act=artikelWeg]");
 await tippen(A, "Zahnpasta");
 await A.click("[data-act=eingabeZu]");
 ok((await A.textContent("#koerper")).includes("Bei DM"), "Laden je Produkt gemerkt");
+// Schnellleiste nach dem Eintragen (vom Nutzer, 16.12.2026)
+await tippen(A, "Zucker");
+ok((await A.textContent("#vorschlag .schnell")).includes("Zucker"), "Schnellleiste für den eben eingetragenen");
+await A.click("#vorschlag .schnell [data-act=menge][data-w='1']");
+await A.click("#vorschlag .schnell [data-act=einheit][data-w=kg]");
+await A.click("#vorschlag .schnell [data-act=eile][data-w=dringend]");
+ok(await A.evaluate(() => document.activeElement.id) === "neu", "Tastatur bleibt (Fokus im Feld)");
+const zucker = await A.evaluate(() => Object.values(D.ents.artikel).find(a => a.name === "Zucker" && !a.geloescht));
+ok(zucker && zucker.menge === "2 kg" && zucker.eile === "dringend", "Menge und dringend aus der Leiste: " + JSON.stringify(zucker && [zucker.menge, zucker.eile]));
+if (BILDER) await A.screenshot({ path: BILDER + "/7-schnell.png" });
+await tippen(A, "Salz");
+ok((await A.textContent("#vorschlag .schnell")).includes("Salz") && !(await A.textContent("#vorschlag .schnell")).includes("Zucker"), "Leiste gilt für den nächsten");
+await A.click("#vorschlag .schnell [data-act=schnellMehr]");
+ok(await A.evaluate(() => document.body.classList.contains("offen") && BLATT.art === "artikel"), "„mehr …“ öffnet das Blatt");
+await A.click("#blatt [data-act=blattZu]");
+await A.click("[data-act=eingabeZu]");
+ok(!(await A.locator("#vorschlag .schnell").count()), "Fertig: Leiste weg");
 
 // ---------- Einladung → Handy B ----------
 await A.click("nav [data-tab=mehr]");
