@@ -70,6 +70,9 @@ Host in der Umgebung freigegeben. Der Browsertest setzt `WORKER_URL` immer selbs
 
 Gearbeitet wird auf einem Branch (`claude/…`), **keine Pull Requests**. Erst wenn der Nutzer „online stellen“
 o. ä. sagt, kommt der Stand per Fast-Forward auf `main` (= was GitHub Pages ausliefert). Nichts geht ungefragt online.
+**Seit 16.12.2026 online** (https://rizziapps.github.io/listen/, Pages war schon an). **Während er am iPhone testet:**
+kleine Änderungen und Fehlerbehebungen gleich nach grünen Tests auf `main` (vom Nutzer: „Gleich auf main“) — immer erst
+alle drei Tests, `FASSUNG` hochzählen, Branch und `main` gleich halten. Größeres (neue Funktion, Worker-Änderung) vorher fragen.
 
 ## Nutzer und Ton
 
