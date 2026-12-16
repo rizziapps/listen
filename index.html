@@ -232,7 +232,7 @@ select.textfeld{appearance:none;-webkit-appearance:none}
 <script>
 "use strict";
 /* ===================== Logik ===================== (kein DOM bis „Oberfläche“; Test: node test/logik.mjs) */
-const FASSUNG = "16.12.2026 o";
+const FASSUNG = "16.12.2026 p";
 // Adresse des Cloudflare-Workers (worker/ANLEITUNG.md). Leer = alles nur auf diesem Handy.
 const WORKER_URL = "https://listen.rjtp6r9s9h.workers.dev";
 
@@ -1118,6 +1118,7 @@ function blattOeffnen(html, art, id, auffrischen) {
 })();
 document.addEventListener("keydown", e => { if (e.key === "Escape" && BLATT) blattZu(); });
 function blattZu() {
+  if (BLATT && BLATT.sichern) for (const f of BLATT.sichern) f();
   const a = document.activeElement;
   if (a && $("#blatt").contains(a)) a.blur();
   document.body.classList.remove("offen");
@@ -1153,13 +1154,20 @@ function artikelBlatt(id) {
   h += `<div class="reihe"><button class="knopf rot" data-act="artikelWeg">Von der Liste nehmen</button></div>`;
   blattOeffnen(h, "artikel", id, () => artikelBlattChips(id));
   artikelBlattChips(id);
-  const feld = (sel, f, fn) => { const el = $(sel); if (el) el.addEventListener("change", () => { const w = fn ? fn(el.value) : el.value.trim(); aendern("artikel", id, { [f]: w }); render(); }); };
+  // Gespeichert wird bei „change“ UND beim Schließen des Blatts (vom Nutzer, 16.12.2026: die Notiz fehlte danach in der
+  // Liste — am iPhone kommt „change“ nicht zuverlässig, wenn man direkt „Fertig“ tippt oder das Blatt wegwischt)
+  const feld = (sel, f, fn) => {
+    const el = $(sel);
+    if (!el) return;
+    const sichern = () => { const x = D.ents.artikel[id]; if (!lebt(x)) return false; const w = fn ? fn(el.value) : el.value.trim(); if ((x[f] || "") === w) return false; aendern("artikel", id, { [f]: w }); if (f === "name") { const p = produktSchluessel(K, w); if (p !== x.p) aendern("artikel", id, { p }); } return true; };
+    el.addEventListener("change", () => { if (sichern()) render(); });
+    BLATT.sichern = (BLATT.sichern || []).concat(sichern);
+  };
   feld("#bName", "name", v => v.trim() || a.name);
   feld("#bMenge", "menge"); feld("#bNotiz", "notiz"); feld("#bTel", "tel"); feld("#bAdresse", "adresse"); feld("#bLink", "link");
   feld("#bBis", "bis");
   const bl = $("#bListe"); bl && bl.addEventListener("change", () => { aendern("artikel", id, { liste: bl.value }); render(); });
   const ba = $("#bAbt"); ba && ba.addEventListener("change", () => { const x = D.ents.artikel[id]; aendern("produkt", x.p || produktSchluessel(K, x.name), { name: x.name, abt: ba.value }); render(); });
-  $("#bName").addEventListener("change", () => { const x = D.ents.artikel[id]; const p = produktSchluessel(K, x.name); if (p !== x.p) aendern("artikel", id, { p }); });
 }
 function artikelBlattChips(id) {
   const a = D.ents.artikel[id];

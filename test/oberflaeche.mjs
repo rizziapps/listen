@@ -111,6 +111,11 @@ ok(await A.evaluate(() => document.body.classList.contains("offen") && BLATT.art
 await A.click("#blatt [data-act=blattZu]");
 await A.click("[data-act=eingabeZu]");
 ok(!(await A.locator("#vorschlag .schnell").count()), "Fertig: Leiste weg");
+// Notiz bleibt, auch wenn „change“ nicht kommt (iPhone) — gespeichert beim Schließen (vom Nutzer, 16.12.2026)
+await A.click("#koerper .zeile:has-text('Salz') .name");
+await A.evaluate(() => { document.getElementById("bNotiz").value = "die mit Fluor"; });
+await A.click("#blatt .blattx");
+ok((await A.textContent("#koerper .zeile:has-text('Salz')")).includes("die mit Fluor"), "Notiz steht unter dem Artikel");
 // Nach links wischen = löschen, mit Rückgängig (vom Nutzer, 16.12.2026)
 const wischZeile = (name, dx, dy = 0) => A.evaluate(([name, dx, dy]) => {
   const z = [...document.querySelectorAll("#koerper .zeile")].find(x => x.querySelector(".name").textContent === name);
