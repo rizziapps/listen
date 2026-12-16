@@ -69,6 +69,11 @@ ok(await A.evaluate(() => document.activeElement.id) === "neu", "Fokus bleibt");
 ok((await texte(A, "#vorschlag .vzeile")).some(t => /^\P{L}*Gromperen\b/u.test(t)), "Vorschlag Luxemburgisch (wie in der Vorlage Wochenakaf)");
 await A.locator("#vorschlag .vzeile", { hasText: /^\P{L}*Gromperen/u }).first().click();
 ok(await A.evaluate(() => document.activeElement.id) === "neu", "nach Vorschlag weitertippen");
+// Ganz getippt bleibt der Vorschlag stehen (vom Nutzer, 16.12.2026: „Seef“ verschwand beim letzten Buchstaben)
+await A.keyboard.type("Seef");
+{ const vz = await texte(A, "#vorschlag .vzeile");
+  ok(vz.some(t => /^\P{L}*Seef\b/u.test(t)) && !vz.some(t => t.includes("eintragen")), "ganz getippt: Vorschlag bleibt, ohne doppelte Eintragen-Zeile: " + vz.join(" | ")); }
+await A.locator("#neu").fill(""); await A.keyboard.type("x");  await A.keyboard.press("Backspace");
 let nm = await namen(A);
 ok(nm.includes("Milch") && nm.includes("Gromperen"), "Milch und Gromperen eingetragen: " + nm);
 ok((await A.textContent("#koerper")).includes("2 l"), "Menge erkannt");

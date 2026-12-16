@@ -134,6 +134,7 @@ mit `open` löst auch `toggle` aus; der Zeitpunkt wird dann nicht neu gesetzt. A
 - **Eigene Wörter** kommen auch, solange sie nur auf einer Einkaufsliste oder Vorlage stehen (`eigenP`); ein Produkt
   entsteht sonst erst beim Wegräumen (`fertigPlan`). Pack- und Merklisten nie (Telefonnummern, Adressen).
 - **Luxemburgisch vorn** (vom Nutzer, 16.12.2026, Fassung za): **eine Zeile je Artikel** (`anzeigeName`): das luxemburgische Wort
+  - **Ganz getippt bleibt der Vorschlag** (vom Nutzer, 16.12.2026, Fassung ze): passt ein Vorschlag genau auf die eine getippte Eingabe, entfällt die Zeile „„…“ eintragen“ statt des Vorschlags.
   fett und auf die Liste, Deutsch grau daneben; ohne luxemburgisches Wort Deutsch. Wer luxemburgisch tippt, bekommt das
   getroffene Wort („Gromper“), sonst das erste (`lb[0]`, „kartoff“ → Gromperen · Kartoffeln). Französisch nur zum Finden.
   Vorher je Sprache eine Zeile, mitten im Wort aber nur eine → „Drénkyoghurt“ fehlte bei „jogurt“. Der Scanner nimmt

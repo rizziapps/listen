@@ -238,7 +238,7 @@ select.textfeld{appearance:none;-webkit-appearance:none}
 <script>
 "use strict";
 /* ===================== Logik ===================== (kein DOM bis „Oberfläche“; Test: node test/logik.mjs) */
-const FASSUNG = "16.12.2026 zd";
+const FASSUNG = "16.12.2026 ze";
 // Adresse des Cloudflare-Workers (worker/ANLEITUNG.md). Leer = alles nur auf diesem Handy.
 const WORKER_URL = "https://listen.rjtp6r9s9h.workers.dev";
 
@@ -1050,8 +1050,11 @@ function renderVorschlag() {
   } else if (text.trim()) {
     const vs = vorschlaege(D, K, parseMenge(letztes)?.name || letztes, ids);
     const getippt = teile.length > 1 ? `${teile.length} Artikel eintragen: ${teile.map(t => esc((t.menge ? t.menge + " " : "") + t.name)).join(", ")}` : `„${esc(text.trim())}“ eintragen`;
-    h += `<button class="vzeile" data-act="eintragen"><b>＋</b> <span>${getippt}</span></button>`;
-    h += vs.filter(x => norm(x.name) !== norm(teile[teile.length - 1]?.name)).map(x => `<button class="vzeile ${x.steht ? "steht" : ""}" data-act="vorschlagNehmen" data-name="${esc(x.name)}"><span class="ico" aria-hidden="true">${symbol(K, produkte(D), x.name, x.key)}</span><span>${esc(x.name)}${x.neben ? ` <span class="klein">· ${esc(x.neben)}</span>` : ""}</span><span class="rechts">${x.steht ? "steht schon drauf" : esc(ABT_NAME[x.abt] || "")}</span></button>`).join("");
+    // Ganz getippt bleibt der Vorschlag stehen (mit Bild und Abteilung, vom Nutzer, 16.12.2026) — dann entfällt
+    // nur die eigene Zeile „„Seef“ eintragen“, sie täte dasselbe.
+    const ganz = teile.length === 1 && vs.some(x => norm(x.name) === norm(teile[0].name));
+    if (!ganz) h += `<button class="vzeile" data-act="eintragen"><b>＋</b> <span>${getippt}</span></button>`;
+    h += vs.map(x => `<button class="vzeile ${x.steht ? "steht" : ""}" data-act="vorschlagNehmen" data-name="${esc(x.name)}"><span class="ico" aria-hidden="true">${symbol(K, produkte(D), x.name, x.key)}</span><span>${esc(x.name)}${x.neben ? ` <span class="klein">· ${esc(x.neben)}</span>` : ""}</span><span class="rechts">${x.steht ? "steht schon drauf" : esc(ABT_NAME[x.abt] || "")}</span></button>`).join("");
   } else {
     h += schnellHtml();
   }
