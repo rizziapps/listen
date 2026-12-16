@@ -50,6 +50,9 @@ h2{margin:22px 0 6px;font-size:13px;font-weight:600;color:var(--t2);text-transfo
 .ziel .chip{height:30px;font-size:13px}
 .abschnitt{margin-top:18px;font-size:13px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:.04em;display:flex;align-items:center;gap:6px}
 .abschnitt.rot{color:var(--rot)}
+#koerper{position:relative}
+.wischgrund{position:absolute;left:0;right:0;background:var(--rot);color:#fff;font-weight:600;display:flex;align-items:center;justify-content:flex-end;padding-right:18px;border-radius:10px;z-index:0}
+.zeile.wischt{position:relative;z-index:1;background:#fff}
 .zeile{display:flex;align-items:center;gap:12px;min-height:50px;border-bottom:1px solid var(--l2);padding:4px 0;cursor:pointer}
 .haken{width:28px;height:28px;border-radius:50%;border:2px solid #C5CAD1;background:#fff;flex:none;display:flex;align-items:center;justify-content:center;padding:0}
 .zeile.weg .haken{background:var(--a);border-color:var(--a)}
@@ -229,7 +232,7 @@ select.textfeld{appearance:none;-webkit-appearance:none}
 <script>
 "use strict";
 /* ===================== Logik ===================== (kein DOM bis „Oberfläche“; Test: node test/logik.mjs) */
-const FASSUNG = "16.12.2026 g";
+const FASSUNG = "16.12.2026 h";
 // Adresse des Cloudflare-Workers (worker/ANLEITUNG.md). Leer = alles nur auf diesem Handy.
 const WORKER_URL = "https://listen.rjtp6r9s9h.workers.dev";
 
@@ -936,7 +939,6 @@ function renderListen() {
     }
   }
   if (!listen(D).length) h = `<div class="leer">Noch keine Liste.</div>`;
-  h += `<div class="status" style="margin-top:16px">Tipp: Westende, Putzfrau … als eigene Einkaufsliste mit Farbe — beim Einkaufen erscheint alles zusammen, mit Punkt.</div>`;
   $("#koerper").innerHTML = h;
   $("#unten").classList.add("versteckt");
 }
@@ -1535,7 +1537,50 @@ const AKTION = {
   link() { /* Links laufen selbst */ },
 };
 
+// Zeile nach links wischen = von der Liste nehmen, mit Rückgängig (vom Nutzer, 16.12.2026)
+(function zeileWischen() {
+  const k = document.getElementById("koerper");
+  let z = null, x0 = 0, y0 = 0, dx = 0, an = false, grund = null;
+  const zurueck = () => { if (z) { z.style.transition = "transform .2s"; z.style.transform = ""; const zz = z, g = grund; setTimeout(() => { zz.classList.remove("wischt"); zz.style.transition = ""; g && g.remove(); }, 200); } z = null; grund = null; an = false; };
+  k.addEventListener("touchstart", e => {
+    const zeile = e.target.closest(".zeile[data-act=artikel]");
+    z = zeile && e.touches.length === 1 ? zeile : null; an = false; dx = 0;
+    if (z) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }
+  }, { passive: true });
+  k.addEventListener("touchmove", e => {
+    if (!z) return;
+    const mx = e.touches[0].clientX - x0, my = e.touches[0].clientY - y0;
+    if (!an) {
+      if (Math.abs(my) > 10 && Math.abs(my) > Math.abs(mx)) { z = null; return; }   // senkrecht: scrollen
+      if (mx > -12) return;
+      an = true; z.classList.add("wischt");
+      grund = document.createElement("div"); grund.className = "wischgrund"; grund.textContent = "Löschen";
+      grund.style.top = z.offsetTop + "px"; grund.style.height = z.offsetHeight + "px";
+      k.insertBefore(grund, z);
+    }
+    e.preventDefault();
+    dx = Math.min(0, mx);
+    z.style.transform = `translateX(${dx}px)`;
+  }, { passive: false });
+  k.addEventListener("touchend", () => {
+    if (!z || !an) { z = null; return; }
+    WISCH_KLICK = Date.now();
+    if (dx < -Math.min(120, z.offsetWidth * 0.35)) {
+      const id = z.dataset.id, zz = z, g = grund;
+      zz.style.transition = "transform .18s"; zz.style.transform = "translateX(-110%)";
+      z = null; grund = null; an = false;
+      setTimeout(() => {
+        g && g.remove();
+        aendern("artikel", id, { geloescht: true }); render();
+        meldung("Weggenommen", "Rückgängig", () => { aendern("artikel", id, { geloescht: false }); render(); });
+      }, 180);
+    } else zurueck();
+  });
+  k.addEventListener("touchcancel", zurueck);
+})();
+let WISCH_KLICK = 0;
 document.addEventListener("click", e => {
+  if (Date.now() - WISCH_KLICK < 400 && e.target.closest("#koerper")) { e.preventDefault(); return; }
   const tab = e.target.closest("nav.tabs button");
   if (tab) { E.tab = tab.dataset.tab; if (E.tab !== "listen") E.liste = null; else if (E.liste && tab.classList.contains("an")) E.liste = null; EINGABE_OFFEN = false; ZULETZT = null; render(); window.scrollTo(0, 0); return; }
   const el = e.target.closest("[data-act]");

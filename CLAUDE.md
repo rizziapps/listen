@@ -52,6 +52,8 @@ Host in der Umgebung freigegeben. Der Browsertest setzt `WORKER_URL` immer selbs
   nehmen `data-id` oder das Blatt (`artikelId`). Tippen in der Leiste lässt die Tastatur offen (mousedown). Der Nutzer hatte
   sich eher „＋ → Fenster von unten mit allen Optionen“ vorgestellt — falls ihm die Leiste nicht reicht, das ist die Alternative.
   Einkaufen: „Hallo Name 👋“, Abteilungen als farbige Köpfe (`ABT_FARBE`, `abtKopf`), Listen-Seite als Karten mit Farbstreifen.
+- **Wischen** (vom Nutzer, 16.12.2026, Fassung h): Zeile nach links = von der Liste nehmen (roter Grund „Löschen“, ab 35 % bzw.
+  120 px), Meldung mit Rückgängig; senkrecht bleibt Scrollen; der Klick danach wird geschluckt (`WISCH_KLICK`). Rechts wischen gibt es nicht.
 - **Produkt** = Katalog-id (`obst:kartoffeln`) oder `x:<wort>`; trägt Laden, Abteilung (für den Haushalt), Strichcodes, Zähler.
   Doppelte werden über das Produkt erkannt, also auch über Sprachen („Steht schon drauf: Gromperen“).
 - Abteilung: eigene Zuordnung → Katalog (mit Plural-Varianten) → Wortteil am Ende („…joghurt“) → Sonstiges.

@@ -111,6 +111,27 @@ ok(await A.evaluate(() => document.body.classList.contains("offen") && BLATT.art
 await A.click("#blatt [data-act=blattZu]");
 await A.click("[data-act=eingabeZu]");
 ok(!(await A.locator("#vorschlag .schnell").count()), "Fertig: Leiste weg");
+// Nach links wischen = löschen, mit Rückgängig (vom Nutzer, 16.12.2026)
+const wischZeile = (name, dx, dy = 0) => A.evaluate(([name, dx, dy]) => {
+  const z = [...document.querySelectorAll("#koerper .zeile")].find(x => x.querySelector(".name").textContent === name);
+  const t = (x, y) => new Touch({ identifier: 2, target: z, clientX: x, clientY: y });
+  z.dispatchEvent(new TouchEvent("touchstart", { touches: [t(300, 400)], bubbles: true }));
+  for (let i = 1; i <= 5; i++) z.dispatchEvent(new TouchEvent("touchmove", { touches: [t(300 + dx * i / 5, 400 + dy * i / 5)], bubbles: true, cancelable: true }));
+  z.dispatchEvent(new TouchEvent("touchend", { touches: [], bubbles: true }));
+}, [name, dx, dy]);
+await wischZeile("Salz", -60);
+await A.waitForTimeout(300);
+ok((await namen(A)).includes("Salz"), "kurz gewischt: bleibt");
+await wischZeile("Salz", -40, 120);
+await A.waitForTimeout(300);
+ok((await namen(A)).includes("Salz"), "senkrecht: bleibt (scrollen)");
+await wischZeile("Salz", -220);
+await A.waitForTimeout(400);
+ok(!(await namen(A)).includes("Salz"), "nach links gewischt: weg");
+ok((await A.textContent("#toastText")).includes("Weggenommen"), "Meldung mit Rückgängig");
+await A.click("#toast button");
+ok((await namen(A)).includes("Salz"), "Rückgängig holt es zurück");
+ok(!(await A.evaluate(() => document.body.classList.contains("offen"))), "Wischen öffnet kein Blatt");
 
 // ---------- Einladung → Handy B ----------
 await A.click("nav [data-tab=mehr]");
