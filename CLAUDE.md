@@ -18,7 +18,7 @@ in `index.html` leer → die App läuft dann nur lokal auf einem Handy (so gewol
 | Datei | Was |
 |---|---|
 | `index.html` | die App; Logik zwischen `/* ===== Logik` und `/* ===== Oberfläche` fasst kein DOM an |
-| `katalog.js` | 617 Artikel, je Zeile `Deutsch;Französisch;Luxemburgisch`, `|` = Synonyme, `?` = LB unsicher |
+| `katalog.js` | 617 Artikel, je Zeile `Deutsch;Französisch;Luxemburgisch`, `|` = Synonyme. **Luxemburgisch aus dem LOD** (vom Nutzer gewünscht, 16.12.2026), mit Mehrzahl; `?` = nicht im LOD, von Claude |
 | `worker/worker.js` | Cloudflare-Worker (D1-Binding `DB`, Cron stündlich), legt Tabellen selbst an |
 | `sw.js`, `manifest.webmanifest`, `bilder/` | offline (erst Netz, dann Speicher), Mitteilungen, Symbole |
 | `vendor/zxing.min.js` | Strichcode-Leser @zxing/library 0.21.3 (Apache-2.0, `vendor/zxing-LICENSE.txt`), nur geladen, wenn das Gerät kein `BarcodeDetector` hat (iPhone) |
@@ -50,6 +50,12 @@ in `index.html` leer → die App läuft dann nur lokal auf einem Handy (so gewol
 
 - `node test/worker.mjs` · `node test/logik.mjs` · `node test/oberflaeche.mjs` — jeweils mit `--gegenprobe` (muss anschlagen).
   `oberflaeche.mjs --bilder <ordner>` macht Bildschirmfotos.
+- **LOD (lod.lu)** ist in der Umgebung freigegeben. Schnittstelle ohne Anmeldung: `GET https://lod.lu/api/de/search?lang=de&query=Kartoffel`
+  (`results[].word_lb`, `meanings[].translation`; mit `lang=fr` französisch, `lang=lb` luxemburgisch) und
+  `GET https://lod.lu/api/de/entry/<id>` (Mehrzahl in `entry.microStructures[].inflection.forms[].content`). Übersetzt wird
+  in der **Einzahl** („Kartoffeln“ findet nichts). Node braucht hier `NODE_USE_ENV_PROXY=1`. Neue Katalogwörter so nachschlagen,
+  nicht raten. Zu weit gefasste Treffer von Hand streichen (Quark → „Kéis“, Krapfen → „Berlin“); jedes LB-Wort nur bei einem
+  Produkt (der Logik-Test prüft es).
 - `docs/KATALOG-LB.md` neu erzeugen nach Katalogänderungen (Skript ist kurz: Zeilen von `katalog.js` lesen, Tabelle schreiben —
   bei Bedarf neu schreiben).
 

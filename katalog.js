@@ -1,118 +1,119 @@
 // Grundkatalog: Alltagsartikel je Abteilung, Deutsch ; Französisch ; Luxemburgisch.
-// „|“ trennt gleichwertige Wörter, das erste ist das übliche. Ein „?“ hinter einem luxemburgischen
-// Wort heißt: Claude ist nicht sicher — bitte von der Familie prüfen (Liste: docs/KATALOG-LB.md).
+// „|“ trennt gleichwertige Wörter, das erste ist das übliche. Luxemburgisch nach dem LOD (lod.lu, Zenter fir
+// d'Lëtzebuerger Sprooch), abgeglichen am 16.12.2026 mit Mehrzahl. Ein „?“ = nicht im LOD gefunden, von Claude —
+// bitte von der Familie prüfen (Liste: docs/KATALOG-LB.md).
 // Von Claude zusammengestellt (nicht aus einer fremden App übernommen). Abteilungen: ABTEILUNGEN in index.html.
 // Jede Zeile ein Produkt. Leere Sprache = Feld leer lassen.
 window.KATALOG = {
 obst: `
 Kaki;kaki;
 Litschi;litchis;
-Passionsfrucht;fruit de la passion;
-Papaya;papaye;
-Kokosnuss;noix de coco;
-Stachelbeeren;groseilles à maquereau;
+Passionsfrucht;fruit de la passion;Passiounsfruucht|Passiounsfriichten
+Papaya;papaye;Papaya|Papayaen
+Kokosnuss;noix de coco;Kokosnoss|Kokosnëss
+Stachelbeeren;groseilles à maquereau;Kréischel|Kréischelen
 Brombeeren;mûres;
 Cranberries;cranberries|canneberges;
-Topinambur;topinambour;
-Artischocken;artichauts;
+Topinambur;topinambour;Topinambur|Topinamburen
+Artischocken;artichauts;Artichaut|Artichauten
 Okra;gombo;
 Paksoi|Pak Choi;pak choï;
-Romanasalat;romaine|laitue romaine;
+Romanasalat;romaine|laitue romaine;Réimerin|Réimerinnen
 Lollo Rosso;lollo rosso;
 Babyspinat;pousses d'épinards;
-Salbei;sauge;
-Zitronengras;citronnelle;
-Chilischoten|Peperoni;piments|piment frais;
+Salbei;sauge;Salbei|Sauge
+Zitronengras;citronnelle;Zitrounegras
+Chilischoten|Peperoni;piments|piment frais;Peperoni|Peperonien
 Pilzmischung;mélange de champignons;
 Austernpilze;pleurotes;
 Shiitake;shiitaké;
 Steinpilze;cèpes;
 Äpfel|Apfel;pommes|pomme;Äppel|Apel
 Birnen|Birne;poires|poire;Bieren
-Bananen|Banane;bananes|banane;Bananen
-Orangen|Apfelsinen|Orange;oranges|orange;Appelsinnen|Appelsinn
-Mandarinen|Clementinen;mandarines|clémentines;Mandarinnen?
+Bananen|Banane;bananes|banane;Banann|Banannen
+Orangen|Apfelsinen|Orange;oranges|orange;Orange|Orangen
+Mandarinen|Clementinen;mandarines|clémentines;Mandarinnen|Mandarine|Clementine|Clementinnen
 Zitronen|Zitrone;citrons|citron;Zitrounen|Zitroun
-Limetten|Limette;citrons verts|limes;
-Grapefruit;pamplemousse;
+Limetten|Limette;citrons verts|limes;Limett|Limetten|Limoun|Limounen
+Grapefruit;pamplemousse;Grapefruit|Grapefruiten|Pamplemousse|Pamplemoussen
 Trauben|Weintrauben;raisins;Drauwen
 Erdbeeren;fraises;Äerdbieren|Äerdbier
 Himbeeren;framboises;Himbieren?
 Heidelbeeren|Blaubeeren;myrtilles;
 Johannisbeeren;groseilles;
-Kirschen;cerises;Kiischten
-Pflaumen|Zwetschgen;prunes|quetsches;Quetschen
-Mirabellen;mirabelles;Mirabellen
-Aprikosen;abricots;Aprikosen
-Pfirsiche|Pfirsich;pêches;Piischen?
-Nektarinen;nectarines;
+Kirschen;cerises;Kiischten|Kiischt
+Pflaumen|Zwetschgen;prunes|quetsches;Quetschen|Promm|Prommen|Quetsch
+Mirabellen;mirabelles;Mirabellen|Mirabell
+Aprikosen;abricots;Aprikosen|Aprikos
+Pfirsiche|Pfirsich;pêches;Piisch|Pijen
+Nektarinen;nectarines;Nektarinn|Nektarinnen
 Melone|Honigmelone;melon;Melun?
-Wassermelone;pastèque;
-Ananas;ananas;Ananas
-Mango;mangue;Mango
+Wassermelone;pastèque;Waassermeloun|Waassermelounen
+Ananas;ananas;Ananas|Ananassen
+Mango;mangue;Mango|Mangoen
 Kiwi;kiwis|kiwi;Kiwi
-Avocado|Avocados;avocat|avocats;Avocat?
-Granatapfel;grenade;
+Avocado|Avocados;avocat|avocats;Avocado|Avocadoen
+Granatapfel;grenade;Granatapel|Granatäppel
 Feigen;figues;
-Datteln;dattes;
-Rhabarber;rhubarbe;Rhabarber
+Datteln;dattes;Dattel|Dattelen
+Rhabarber;rhubarbe;Rubbarb
 Obst;fruits;Uebst
 Gemüse;légumes;Geméis
-Kartoffeln|Erdäpfel;pommes de terre|patates;Gromperen
+Kartoffeln|Erdäpfel;pommes de terre|patates;Gromperen|Bupp|Buppen|Gromper
 Süßkartoffeln;patates douces;
 Zwiebeln|Zwiebel;oignons|oignon;Ënnen|Ënn
-Rote Zwiebeln;oignons rouges;rout Ënnen
+Rote Zwiebeln;oignons rouges;rout Ënnen?
 Frühlingszwiebeln;oignons nouveaux|cébettes;
-Schalotten;échalotes;Schalotten
+Schalotten;échalotes;Schallott|Schallotten
 Knoblauch;ail;Knuewelek
-Ingwer;gingembre;Ingwer
-Karotten|Möhren|Möhre;carottes|carotte;Muerten|Muert
+Ingwer;gingembre;Ingwer|Geimer|Gingembre
+Karotten|Möhren|Möhre;carottes|carotte;Muerten|Muert|Wuerzel|Wuerzelen
 Tomaten|Tomate;tomates|tomate;Tomaten
-Cherrytomaten|Kirschtomaten;tomates cerises;
-Gurke|Salatgurke|Gurken;concombre;Kugomer|Gurk
+Cherrytomaten|Kirschtomaten;tomates cerises;Kiischtentomat|Kiischtentomaten|Tomate cerise|Tomate-cerisen
+Gurke|Salatgurke|Gurken;concombre;Concomber|Concomberen
 Paprika;poivron|poivrons;Paprika
-Zucchini;courgette|courgettes;Zucchini
-Aubergine|Auberginen;aubergine|aubergines;Aubergine
+Zucchini;courgette|courgettes;Zucchini|Courgette|Courgetten|Zucchinien
+Aubergine|Auberginen;aubergine|aubergines;Aubergine|Auberginnen
 Brokkoli;brocoli;Brokkoli
-Blumenkohl;chou-fleur;Bloumekabes?
-Weißkohl|Kohl;chou blanc|chou;Kabes|wäisse Kabes
-Rotkohl;chou rouge;roude Kabes
-Wirsing;chou frisé|chou de Milan;
-Rosenkohl;choux de Bruxelles;Bréisseler Kabes?
+Blumenkohl;chou-fleur;Choufleur|Choufleuren
+Weißkohl|Kohl;chou blanc|chou;Kabes
+Rotkohl;chou rouge;roude Kabes?|Roude Kabes?
+Wirsing;chou frisé|chou de Milan;Werjem
+Rosenkohl;choux de Bruxelles;Brockelchen|Brockelcher
 Grünkohl;chou kale|kale;
-Spinat|Blattspinat;épinards;Spinat
+Spinat|Blattspinat;épinards;Spinat|Päinetsch
 Salat|Kopfsalat;salade|laitue;Zalot
-Feldsalat;mâche;Fiddelszalot?
+Feldsalat;mâche;Mauséiercherszalot
 Rucola;roquette;Rucola
-Eisbergsalat;iceberg|salade iceberg;
-Chicorée;chicons|endives;Chicon?
-Lauch|Porree;poireaux|poireau;Poireau|Bréifer?
-Sellerie|Knollensellerie;céleri|céleri-rave;Zelleri
+Eisbergsalat;iceberg|salade iceberg;Äisbierg|Äisbierger
+Chicorée;chicons|endives;Chicon|Chiconen
+Lauch|Porree;poireaux|poireau;Poireau?|Bréifer?
+Sellerie|Knollensellerie;céleri|céleri-rave;Zelleri|Kappzelleri|Kappzellerien
 Staudensellerie;céleri branche;
 Fenchel;fenouil;Fenchel
-Rote Bete|Rote Beete;betterave rouge|betteraves;rout Rommelen?
-Radieschen;radis;Radiessercher?
+Rote Bete|Rote Beete;betterave rouge|betteraves;Rommel|Rommelen
+Radieschen;radis;Réidchen|Réidercher
 Rettich;radis noir|radis blanc;
-Kürbis;potiron|courge|butternut;Kürbis|Potiron
+Kürbis;potiron|courge|butternut;Kürbis|Kalbass|Kalbassen|Kürbissen
 Mais|Maiskolben;maïs|épis de maïs;Mais
 Champignons|Pilze;champignons;Champignonen
-Grüne Bohnen|Bohnen;haricots verts|haricots;Bounen|gréng Bounen
-Erbsen;petits pois;Ierbessen|Bëschbounen?
+Grüne Bohnen|Bohnen;haricots verts|haricots;Bounen|gréng Bounen?
+Erbsen;petits pois;Ierbessen|Ierbes
 Spargel;asperges;Spargel
-Petersilie;persil;Péiterséilech
-Schnittlauch;ciboulette;Schnëttlek
+Petersilie;persil;Péiterséileg
+Schnittlauch;ciboulette;Bratzel|Bratzelen
 Basilikum;basilic;Basilikum
-Koriander;coriandre;
-Minze;menthe;Mënz?
-Dill;aneth;Dill
-Thymian;thym;Thymian
+Koriander;coriandre;Koriander
+Minze;menthe;Mënz|Peffermënz
+Dill;aneth;Dill|Dëll|Kornischongskraut
+Thymian;thym;Thymian|Teimerjännchen
 Rosmarin;romarin;Rosmarin
 Kräuter;herbes|fines herbes;Kraider
-Pastinaken;panais;
-Kohlrabi;chou-rave;Kolrabi?
+Pastinaken;panais;Pastinak|Pastinaken|Péitener
+Kohlrabi;chou-rave;Kolrabi|Knuppekoul|Knuppekéil|Kolraf|Kolrawen
 Edamame;edamame;
 Sprossen;pousses|germes de soja;
-Oliven;olives;Oliven
+Oliven;olives;Oliven|Oliv
 `,
 brot: `
 Ciabatta;ciabatta;
@@ -122,30 +123,30 @@ Dinkelbrot;pain d'épeautre;
 Laugenbrötchen;petits pains bretzel;
 Rosinenbrötchen;pains aux raisins;
 Krapfen|Berliner;beignets;Kraapen?
-Donuts;donuts;
-Lebkuchen;pain d'épices;
-Stollen;stollen;
+Donuts;donuts;Donut|Donutten|Donuts
+Lebkuchen;pain d'épices;Liefkuch|Liefkuchen
+Stollen;stollen;Stollen
 Brot;pain;Brout
-Baguette;baguette;Baguette
+Baguette;baguette;Baguette|Baguetten
 Vollkornbrot;pain complet;Vollkuerbrout?
 Toast|Toastbrot;pain de mie|toast;Toast
-Brötchen;petits pains|pistolets;Bréitchen|Bréidercher?
+Brötchen;petits pains|pistolets;Bréitchen|Bréidercher|Mëtsch|Mëtschen
 Croissants|Croissant;croissants|croissant;Croissanten
 Pain au chocolat|Schokobrötchen;pains au chocolat;
-Brezeln|Brezel;bretzels;Bretzel
-Knäckebrot;pain suédois;
-Zwieback;biscottes;
+Brezeln|Brezel;bretzels;Bretzel|Bretzelen
+Knäckebrot;pain suédois;Knäckebrout
+Zwieback;biscottes;Zwiback|Zwibacken
 Wraps|Tortillas;wraps|tortillas;
 Pitabrot|Fladenbrot;pain pita;
 Burgerbrötchen;pains burger|buns;
 Hotdog-Brötchen;pains hot-dog;
-Kuchen;gâteau;Kuch
-Torte;tarte;Taart
-Muffins;muffins;
-Kekse|Plätzchen;biscuits;Kichelcher|Kichercher?
-Waffeln;gaufres;Wafelen?
-Brioche;brioche;Brioche
-Paniermehl|Semmelbrösel;chapelure;Panéiermiel?
+Kuchen;gâteau;Kuch|Kuchen
+Torte;tarte;Taart|Taarten
+Muffins;muffins;Muffin|Muffinnen|Muffins
+Kekse|Plätzchen;biscuits;Kichelcher|Biscuit|Kichelchen
+Waffeln;gaufres;Eisekuch|Eisekuchen
+Brioche;brioche;Brioche|Briosch|Brioschen
+Paniermehl|Semmelbrösel;chapelure;Panéiermiel
 `,
 milch: `
 Kondensmilch;lait concentré;
@@ -157,45 +158,45 @@ Kräuterbutter;beurre aux herbes;
 Gesalzene Butter;beurre salé;
 Hüttenkäse;cottage cheese;
 Bergkäse;fromage de montagne;
-Roquefort|Blauschimmelkäse;roquefort|bleu;
+Roquefort|Blauschimmelkäse;roquefort|bleu;Roquefort|Roqueforten
 Scheibenkäse;fromage en tranches;
-Milch|Vollmilch;lait|lait entier;Mëllech
+Milch|Vollmilch;lait|lait entier;Mëllech|Vollmëllech
 Fettarme Milch;lait demi-écrémé;
 H-Milch;lait UHT;
 Hafermilch;lait d'avoine|boisson avoine;
-Sojamilch;lait de soja|boisson soja;
+Sojamilch;lait de soja|boisson soja;Sojamëllech
 Mandelmilch;lait d'amande;
 Laktosefreie Milch;lait sans lactose;
 Butter;beurre;Botter
-Margarine;margarine;Margarine
-Sahne|Schlagsahne;crème|crème liquide|crème fraîche liquide;Ram|Schlagram?
-Saure Sahne|Schmand;crème aigre;
-Crème fraîche;crème fraîche;Crème fraîche
-Joghurt|Jogurt;yaourt|yaourts|yogourt;Yoghurt|Joghurt
+Margarine;margarine;Margarine|Margarinn
+Sahne|Schlagsahne;crème|crème liquide|crème fraîche liquide;Ram|Schmant|Klappschmant|Schlagsan
+Saure Sahne|Schmand;crème aigre;Sauerram
+Crème fraîche;crème fraîche;Crème fraîche?
+Joghurt|Jogurt;yaourt|yaourts|yogourt;Jugurt|Jugurten
 Naturjoghurt;yaourt nature;
 Griechischer Joghurt;yaourt grec;
-Quark;fromage blanc;Quark
+Quark;fromage blanc;Stoffi
 Skyr;skyr;
-Pudding;pudding|crème dessert;
+Pudding;pudding|crème dessert;Pudding|Puddingen
 Käse;fromage;Kéis
 Kochkäse;cancoillotte;Kachkéis
 Gouda;gouda;
 Emmentaler;emmental;
 Reibekäse|Geriebener Käse;fromage râpé|gruyère râpé;geriwwe Kéis?
-Parmesan;parmesan;
-Mozzarella;mozzarella;
-Feta|Schafskäse;feta;
-Camembert;camembert;
+Parmesan;parmesan;Parmesan
+Mozzarella;mozzarella;Mozzarella
+Feta|Schafskäse;feta;Schofskéis|Schofskéisen|Schofskéiser
+Camembert;camembert;Camembert|Camemberten
 Brie;brie;
 Frischkäse;fromage frais|fromage à tartiner;
 Raclettekäse;fromage à raclette;Racletteskéis?
-Ziegenkäse;fromage de chèvre;
-Comté;comté;
+Ziegenkäse;fromage de chèvre;Geessekéis|Geessekéisen|Geessekéiser
+Comté;comté;Grofschaft|Grofschaften|Grof|Grofen
 Mascarpone;mascarpone;
-Ricotta;ricotta;
+Ricotta;ricotta;Ricotta
 Halloumi;halloumi;
-Eier|Ei;œufs|oeufs|œuf;Eeër|Ee|Äer
-Buttermilch;babeurre|lait ribot;
+Eier|Ei;œufs|oeufs|œuf;Eeër|Ee
+Buttermilch;babeurre|lait ribot;Bottermëllech
 Kefir;kéfir;
 Milchreis;riz au lait;
 `,
@@ -203,46 +204,46 @@ fleisch: `
 Schweinefilet;filet mignon de porc;
 Rinderfilet;filet de bœuf;
 Rouladen;paupiettes;
-Braten|Schweinebraten;rôti|rôti de porc;
+Braten|Schweinebraten;rôti|rôti de porc;Schwéngsbrot|Schwéngsbroten
 Spareribs|Rippchen;travers de porc;
 Hähnchenflügel|Chicken Wings;ailes de poulet;
-Cordon bleu;cordon bleu;
+Cordon bleu;cordon bleu;Cordon-bleu|Cordon-bleuen
 Geflügelwurst;charcuterie de volaille;
 Kochwurst;saucisse à cuire;
 Fleischkäse|Leberkäse;pâté de viande|fromage de tête;
 Fleisch;viande;Fleesch
-Hackfleisch|Gehacktes;viande hachée|haché;Gehacks
+Hackfleisch|Gehacktes;viande hachée|haché;Gehacktes
 Rinderhack;haché de bœuf;
 Rindfleisch;bœuf|viande de bœuf;Rëndfleesch
-Steak|Steaks;steak|steaks|entrecôte;Steak
+Steak|Steaks;steak|steaks|entrecôte;Bifdeck|Bifdecker
 Schweinefleisch;porc|viande de porc;Schwéngefleesch
 Schnitzel;escalopes|escalope;Schnëtzel?
-Kotelett|Koteletts;côtelettes;Kotlett?
-Kalbfleisch;veau;Kallefleesch
+Kotelett|Koteletts;côtelettes;Kotlett
+Kalbfleisch;veau;Kalleffleesch
 Lammfleisch|Lamm;agneau;Lammfleesch?
 Hähnchen|Huhn|Hühnchen;poulet;Poulet|Hong
 Hähnchenbrust|Hühnerbrust;blanc de poulet|filet de poulet;
 Hähnchenschenkel;cuisses de poulet;
 Pute|Putenbrust;dinde|blanc de dinde;Dënn?
-Gulasch;goulasch|ragoût;Gulasch
-Würstchen|Wiener;saucisses|knacks;Wierschtercher|Wüürschtercher?
+Gulasch;goulasch|ragoût;Gulasch|Gulaschen
+Würstchen|Wiener;saucisses|knacks;Wierschtercher?|Wüürschtercher?
 Grillwurst|Bratwurst;saucisses à griller;Grillwürscht?
 Mettwurst;saucisse fumée;Mettwurscht
-Wurst|Aufschnitt;charcuterie;Wuerscht
-Schinken|Kochschinken;jambon|jambon blanc;Ham|gekachten Ham
+Wurst|Aufschnitt;charcuterie;Wurscht
+Schinken|Kochschinken;jambon|jambon blanc;Ham|Hamen
 Rohschinken;jambon cru|jambon sec;gereechten Ham?
-Salami;salami;Salami
+Salami;salami;Salami|Salamien
 Speck;lardons|lard|bacon;Speck
-Leberwurst;pâté de foie;
-Pastete;pâté|terrine;Paschtéit
+Leberwurst;pâté de foie;Liewerwurscht|Liewerwurschten|Groen Drot
+Pastete;pâté|terrine;Paschtéit|Terrinn|Terrinnen
 Merguez;merguez;
 Chorizo;chorizo;
-Hackbällchen|Frikadellen;boulettes;
-Burger|Hamburger;burgers|steaks hachés;
-Ente;canard;Int?
-Kaninchen;lapin;Kanéngchen?
-Leberknödel;quenelles de foie;Kniddelen|Lewwerkniddelen
-Blutwurst;boudin noir;Träipen
+Hackbällchen|Frikadellen;boulettes;Bullett|Bulletten
+Burger|Hamburger;burgers|steaks hachés;Bierger
+Ente;canard;Int|Inten
+Kaninchen;lapin;Kanéngchen|Kanéngercher
+Leberknödel;quenelles de foie;Kniddelen|Liewerkniddel|Liewerkniddelen
+Blutwurst;boudin noir;Träipen|Träip
 Weißwurst;boudin blanc;
 `,
 fisch: `
@@ -253,44 +254,44 @@ Jakobsmuscheln;noix de Saint-Jacques;
 Krabben;crabes;
 Fisch;poisson;Fësch
 Lachs;saumon;Laachs?
-Räucherlachs;saumon fumé;
+Räucherlachs;saumon fumé;Saumonen
 Thunfisch;thon;Thon
 Kabeljau;cabillaud;
 Seelachs;colin|lieu noir;
 Forelle;truite;Forell
-Garnelen|Shrimps;crevettes;Crevetten
-Muscheln|Miesmuscheln;moules;Muschelen|Moulen
-Fischstäbchen;bâtonnets de poisson|fish sticks;
+Garnelen|Shrimps;crevettes;Crevetten|Crevette
+Muscheln|Miesmuscheln;moules;Muschelen|Moulen|Mull|Mullen
+Fischstäbchen;bâtonnets de poisson|fish sticks;Fischstäbchen|Fischstäbercher|Fishstick|Fishsticken
 Sardinen;sardines;Sardinnen
-Hering;hareng;Hiereng?
+Hering;hareng;Hierk|Hierken
 Makrele;maquereau;
 Surimi;surimi;
-Tintenfisch;calamars|seiche;
+Tintenfisch;calamars|seiche;Tëntefësch
 `,
 kuehl: `
 Rohkost|Gemüsesticks;crudités;
 Feinkostsalat;salade traiteur;
 Frühlingsrollen;nems|rouleaux de printemps;
-Wraps (fertig)|Sandwich;sandwich;
-Smoothie;smoothie;
+Wraps (fertig)|Sandwich;sandwich;Sandwich|Sandwichen
+Smoothie;smoothie;Smoothie|Smoothien
 Veggie-Burger;burger végétarien;
 Seitan;seitan;
 Tempeh;tempeh;
 Tofu;tofu;Tofu
-Hummus;houmous;
-Pesto;pesto;Pesto
+Hummus;houmous;Humus
+Pesto;pesto;Pesto|Pestoen
 Frische Nudeln|Frischnudeln;pâtes fraîches;
-Pizzateig;pâte à pizza;
-Blätterteig;pâte feuilletée;
-Mürbeteig;pâte brisée|pâte sablée;
+Pizzateig;pâte à pizza;Pizzasdeeg
+Blätterteig;pâte feuilletée;Bliederdeeg
+Mürbeteig;pâte brisée|pâte sablée;Mierfdeeg
 Flammkuchenteig;pâte à tarte flambée;
-Gnocchi;gnocchis|gnocchi;
+Gnocchi;gnocchis|gnocchi;Gnocchi|Gnocchien
 Salat (fertig)|Fertigsalat;salade préparée;
-Sushi;sushis;
+Sushi;sushis;Sushi
 Hefe|Frischhefe;levure fraîche;Hief
 Fertiggericht;plat préparé;
-Suppe;soupe|potage;Zopp
-Kartoffelsalat;salade de pommes de terre;Gromperenzalot
+Suppe;soupe|potage;Zopp|Zoppen
+Kartoffelsalat;salade de pommes de terre;Gromperenzalot|Gromperenzaloten
 Krautsalat;salade de chou|coleslaw;
 Tzatziki;tzatziki;
 Aufstrich;tartinade;
@@ -304,101 +305,101 @@ Eiscreme-Packung|Eis im Becher;pot de glace;
 Tiefkühlbrötchen;petits pains à cuire;
 Croissants (TK);croissants surgelés;
 Pfannengericht;poêlée surgelée;
-Tiefkühlpizza|Pizza;pizza surgelée|pizza;Pizza
+Tiefkühlpizza|Pizza;pizza surgelée|pizza;Pizza|Pizzaen
 Pommes frites;frites|frites surgelées;Fritten
 Eis|Speiseeis;glace|glaces;Glace|Äis
 Tiefkühlgemüse;légumes surgelés;
 Tiefkühlspinat;épinards surgelés;
 Tiefkühlerbsen;petits pois surgelés;
 Tiefkühlbeeren;fruits rouges surgelés;
-Kroketten;croquettes;Kroketten
-Rösti;rösti;Gromperekichelcher?
+Kroketten;croquettes;Krockett|Krocketten
+Rösti;rösti;Gromperekichelcher
 Fischfilet (TK);filets de poisson surgelés;
-Eiswürfel;glaçons;Äiswierfel?
+Eiswürfel;glaçons;Äiswierfel|Äiswierfelen
 Blätterteig (TK);pâte feuilletée surgelée;
 Kräuter (TK);herbes surgelées;
 `,
 vorrat: `
-Tagliatelle;tagliatelles;
+Tagliatelle;tagliatelles;Tagliatelle|Tagliatellen
 Fusilli;fusilli;
 Spätzle;spätzle;
 Reisnudeln;nouilles de riz;
-Polenta;polenta;
-Grieß;semoule;
+Polenta;polenta;Polenta
+Grieß;semoule;Schmull
 Tomaten getrocknet;tomates séchées;
 Antipasti;antipasti;
 Rote Linsen;lentilles corail;
 Erdnussöl;huile d'arachide;
 Sesamöl;huile de sésame;
-Worcestersauce;sauce Worcestershire;
+Worcestersauce;sauce Worcestershire;Worcestershirezooss
 Tabasco;tabasco;
 Sambal Oelek|Sriracha;sambal|sriracha;
 Remoulade;rémoulade;
 Grillsoße|Barbecuesauce;sauce barbecue;
-Salatdressing|Dressing;vinaigrette;
+Salatdressing|Dressing;vinaigrette;Dressing|Dressingen
 Bratensoße;sauce pour rôti|fond de sauce;
-Ravioli (Dose);raviolis en boîte;
-Sauerkraut;choucroute;Sauerkraut|Schmuddi?
+Ravioli (Dose);raviolis en boîte;Ravioli|Raviolien
+Sauerkraut;choucroute;Sauerkraut|Mous|Sauermous
 Rotkohl (Glas);chou rouge en bocal;
 Erbsen und Möhren;petits pois carottes;
 Pfifferlinge (Glas);girolles en bocal;
 Ananas (Dose);ananas en boîte;
 Pfirsiche (Dose);pêches au sirop;
 Trockenobst;fruits séchés;
-Nudeln|Pasta;pâtes;Nuddelen|Zoossen?
+Nudeln|Pasta;pâtes;Nuddelen|Zoossen|Deegwueren|Pasta|Nuddel
 Spaghetti;spaghetti|spaghettis;Spaghetti
 Penne;penne;
-Lasagneplatten|Lasagne;lasagnes|feuilles de lasagne;Lasagne
+Lasagneplatten|Lasagne;lasagnes|feuilles de lasagne;Lasagne|Lasagnen
 Reis;riz;Räis
 Basmatireis;riz basmati;
 Risottoreis;riz à risotto|riz arborio;
 Couscous;couscous;Couscous
 Bulgur;boulgour;
 Quinoa;quinoa;
-Linsen;lentilles;Lënsen?
-Kichererbsen;pois chiches;
+Linsen;lentilles;Lënsen
+Kichererbsen;pois chiches;Käicher|Kicherierbes|Kicherierbessen|Pois chiche|Pois-chichen
 Kidneybohnen;haricots rouges;
 Weiße Bohnen;haricots blancs;
 Dosentomaten|Tomaten in Dosen|Gehackte Tomaten;tomates en conserve|tomates concassées;
 Passierte Tomaten|Passata;coulis de tomates|passata;
-Tomatenmark;concentré de tomates;
-Tomatensauce|Nudelsauce;sauce tomate;
+Tomatenmark;concentré de tomates;Tomatekonzentrat|Tomatekonzentrater|Tomatepüree|Tomatepüreeën
+Tomatensauce|Nudelsauce;sauce tomate;Tomatenzooss|Tomatenzoossen|Tomatenzosen
 Mais (Dose);maïs en boîte;
 Thunfisch (Dose);thon en boîte;
-Konserven|Dosen;conserves;Konserven
+Konserven|Dosen;conserves;Konserven|Konserv
 Suppe (Tüte)|Tütensuppe;soupe en sachet;
-Brühe|Gemüsebrühe;bouillon|bouillon de légumes;Bouillon
+Brühe|Gemüsebrühe;bouillon|bouillon de légumes;Bouillon|Bouillonen|Britt|Britten
 Brühwürfel;cubes de bouillon|bouillon cube;
-Olivenöl;huile d'olive;Olivenueleg
+Olivenöl;huile d'olive;Olivenueleg|Olivenueleger
 Öl|Sonnenblumenöl|Speiseöl;huile|huile de tournesol;Ueleg
-Rapsöl;huile de colza;
-Essig;vinaigre;Esseg
-Balsamico;vinaigre balsamique;
+Rapsöl;huile de colza;Rapsueleg|Rapsueleger
+Essig;vinaigre;Esseg|Esseger
+Balsamico;vinaigre balsamique;Balsamicoesseg|Balsamicoesseger
 Senf;moutarde;Moschter
 Ketchup;ketchup;Ketchup
 Mayonnaise|Mayo;mayonnaise|mayo;Mayonnaise
 Sojasoße|Sojasauce;sauce soja;
 Currypaste;pâte de curry;
 Kokosmilch;lait de coco;
-Gurken (Glas)|Gewürzgurken;cornichons;Gurkelcher|Cornichonen?
+Gurken (Glas)|Gewürzgurken;cornichons;Gurkelcher?|Cornichonen?
 Oliven (Glas);olives en bocal;
 Kapern;câpres;
 Pilze (Dose);champignons en boîte;
-Apfelmus;compote|compote de pommes;Äppelmous?
+Apfelmus;compote|compote de pommes;Äppelmous|Äppelkompott|Äppelkompotten|Äppelkompotter
 Instantnudeln;nouilles instantanées;
-Kartoffelpüree (Pulver);purée en flocons;
+Kartoffelpüree (Pulver);purée en flocons;Gromperepüree|Gromperepüreeën
 Haferflocken;flocons d'avoine;Huewerflakelen?
 `,
 backen: `
-Hefeteig;pâte levée;
+Hefeteig;pâte levée;Hiefdeeg
 Kokosraspel;noix de coco râpée;
-Marzipan;pâte d'amande;
+Marzipan;pâte d'amande;Marzipan
 Pinienkerne;pignons de pin;
 Sonnenblumenkerne;graines de tournesol;
 Sesam;sésame;
 Leinsamen;graines de lin;
 Chiasamen;graines de chia;
-Vanille|Vanilleschote;vanille|gousse de vanille;
+Vanille|Vanilleschote;vanille|gousse de vanille;Vanillsstaang|Vanillsstaangen
 Vanillepudding (Pulver)|Puddingpulver;flan en poudre;
 Tortenguss;nappage;
 Natron;bicarbonate;
@@ -407,17 +408,17 @@ Muffinförmchen;caissettes à muffins;
 Gemüsebrühe (Pulver);bouillon en poudre;
 Knoblauchpulver;ail en poudre;
 Ingwerpulver;gingembre en poudre;
-Kurkuma;curcuma;
+Kurkuma;curcuma;Gielwuerzel|Kurkuma
 Kräuter der Provence;herbes de Provence;
-Pfefferkörner;poivre en grains;
+Pfefferkörner;poivre en grains;Pefferkär|Pefferkären
 Mehl;farine;Miel
 Weizenmehl;farine de blé;
-Vollkornmehl;farine complète;
-Zucker;sucre;Zocker
-Puderzucker;sucre glace;Pudderzocker?
+Vollkornmehl;farine complète;Vollkarmiel
+Zucker;sucre;Zocker|Sucre
+Puderzucker;sucre glace;Pudderzocker|Mielzocker
 Brauner Zucker;sucre roux|cassonade;
-Vanillezucker;sucre vanillé;Vanillenzocker?
-Backpulver;levure chimique;Backpolver?
+Vanillezucker;sucre vanillé;Vanillzocker
+Backpulver;levure chimique;Backpulver
 Trockenhefe;levure sèche|levure boulangère;
 Speisestärke;fécule|maïzena;
 Kakao|Backkakao;cacao|cacao en poudre;Kakao
@@ -425,61 +426,61 @@ Schokotropfen;pépites de chocolat;
 Kuvertüre|Backschokolade;chocolat pâtissier;
 Mandeln;amandes;Mandelen
 Gemahlene Mandeln;poudre d'amandes|amandes en poudre;
-Haselnüsse;noisettes;Hieselnëss?
-Walnüsse;noix;Okernëss?
+Haselnüsse;noisettes;Hieselnëss|Hieselnoss
+Walnüsse;noix;Hackernoss|Hackernëss
 Nüsse;fruits secs|fruits à coque;Nëss
-Rosinen;raisins secs;Rousinnen?
+Rosinen;raisins secs;Roséng|Roséngen
 Salz;sel;Salz
 Pfeffer;poivre;Peffer
 Paprikapulver;paprika;Paprika
 Curry|Currypulver;curry;Curry
 Zimt;cannelle;Kanéil
-Muskat|Muskatnuss;muscade|noix de muscade;
+Muskat|Muskatnuss;muscade|noix de muscade;Muskot|Muskotnoss|Muskotnëss
 Oregano;origan;
-Kreuzkümmel;cumin;
-Chili|Chiliflocken;piment|chili;
+Kreuzkümmel;cumin;Kräizkümmel
+Chili|Chiliflocken;piment|chili;Chile
 Lorbeer|Lorbeerblätter;laurier;
-Gewürze;épices;Gewierzer?
+Gewürze;épices;Gewierzer|Gewierz
 Kräutersalz;sel aux herbes;
-Gelatine;gélatine;
+Gelatine;gélatine;Gelatinn
 Sahnesteif;fixe-chantilly;
 Streusel|Zuckerstreusel;vermicelles|décorations;
 Lebensmittelfarbe;colorant alimentaire;
-Backpapier;papier cuisson;Bakpabeier?
+Backpapier;papier cuisson;Bakpabeier
 `,
 fruehstueck: `
 Porridge;porridge;
 Granola|Knuspermüsli;granola|muesli croustillant;
 Reiswaffeln;galettes de riz;
-Espresso;espresso;
+Espresso;espresso;Espresso
 Kaffeefilter;filtres à café;
-Milchschokolade;chocolat au lait;
+Milchschokolade;chocolat au lait;Mëllechschockela
 Zartbitterschokolade;chocolat noir;
 Lakritz;réglisse;
 Kekse (Schoko);biscuits au chocolat;
 Kaffeesahne|Kondensmilch (Kaffee);crème à café;
 Grüner Tee;thé vert;
 Schwarztee;thé noir;
-Müsli;muesli;Müsli
+Müsli;muesli;Müsli|Müüsli|Müüslien
 Cornflakes|Frühstücksflocken;céréales|corn flakes;Cornflakes
-Marmelade|Konfitüre;confiture;Confiture|Gebeess
-Honig;miel;Hunneg
-Nutella|Schokocreme|Nussnougatcreme;pâte à tartiner|nutella;Nutella
+Marmelade|Konfitüre;confiture;Gebeess|Gebeesser
+Honig;miel;Hunneg|Hunneger
+Nutella|Schokocreme|Nussnougatcreme;pâte à tartiner|nutella;Schockelasbotter
 Erdnussbutter;beurre de cacahuète;
 Kaffee;café;Kaffi
-Kaffeebohnen;café en grains;
-Kaffeepads|Kaffeekapseln|Kapseln;capsules de café|dosettes;Kapselen?
+Kaffeebohnen;café en grains;Kaffisboun|Kaffisbounen
+Kaffeepads|Kaffeekapseln|Kapseln;capsules de café|dosettes;Kapselen
 Löslicher Kaffee;café soluble;
 Tee;thé;Téi
-Kräutertee;tisane|infusion;
+Kräutertee;tisane|infusion;Infusioun|Infusiounen|Kraidertéi
 Kakaopulver|Kakao (Getränk);chocolat en poudre;
-Schokolade;chocolat;Schockela
-Pralinen;pralines|chocolats;Pralinen
+Schokolade;chocolat;Schockela|Schocki
+Pralinen;pralines|chocolats;Knippchen|Knippercher
 Gummibärchen;oursons|bonbons gélifiés;Gummibierercher?
-Bonbons|Süßigkeiten;bonbons|friandises;Bonbonen|Schleckereien?
-Kaugummi;chewing-gum;Kauchgummi?
-Müsliriegel;barres de céréales;
-Zuckersirup|Sirup;sirop;Sirop
+Bonbons|Süßigkeiten;bonbons|friandises;Bonbonen|Bonbon|Kamell|Kamellen|Zockerboun|Zockerbounen|Séissegkeet|Séissegkeeten
+Kaugummi;chewing-gum;Knätsch|Knätschen|Knätschgummi|Knätschgummien
+Müsliriegel;barres de céréales;Müüslirigel|Müüslirigelen
+Zuckersirup|Sirup;sirop;Sirop|Siropen
 Ahornsirup;sirop d'érable;
 `,
 snacks: `
@@ -487,11 +488,11 @@ Erdnussflips|Flips;soufflés aux cacahuètes;
 Brezeln (Snack);mini bretzels;
 Oliven (Snack);olives apéritif;
 Nüsse gesalzen;noix salées;
-Pistazien;pistaches;
-Cashews;noix de cajou;
-Chips;chips;Chips
-Salzstangen;sticks salés;
-Erdnüsse;cacahuètes;
+Pistazien;pistaches;Pistasch|Pistaschen
+Cashews;noix de cajou;Cashewnoss|Cashewnëss
+Chips;chips;Chips|Chipsen
+Salzstangen;sticks salés;Salzstaang|Salzstaangen
+Erdnüsse;cacahuètes;Afennoss|Afennëss|Kakuett|Kakuetten
 Cracker;crackers;
 Popcorn;pop-corn;Popcorn
 Nachos|Tortilla-Chips;tortillas chips|nachos;
@@ -503,143 +504,143 @@ Tomatensaft;jus de tomate;
 Traubensaft;jus de raisin;
 Kokoswasser;eau de coco;
 Malzbier;bière de malt;
-Radler;panaché;
-Cidre;cidre;Cidre
+Radler;panaché;Panaché
+Cidre;cidre;Viz
 Portwein;porto;
 Sherry;xérès;
-Pastis;pastis;
-Mirabellenschnaps|Schnaps;eau-de-vie|mirabelle;Drëpp
+Pastis;pastis;Pastis
+Mirabellenschnaps|Schnaps;eau-de-vie|mirabelle;Drëpp|Mirabellendrëpp|Mirabellendrëppen
 Sprudelwasser (Kasten);caisse d'eau;
-Leergut;vidanges|bouteilles consignées;Leergut
-Wasser|Mineralwasser;eau|eau minérale;Waasser
-Sprudelwasser;eau gazeuse|eau pétillante;Sprëtzwaasser?
+Leergut;vidanges|bouteilles consignées;Vidange
+Wasser|Mineralwasser;eau|eau minérale;Waasser|Mineralwaasser
+Sprudelwasser;eau gazeuse|eau pétillante;Spruddelwaasser
 Stilles Wasser;eau plate;
-Saft;jus;Jus
-Orangensaft;jus d'orange;Orangëjus?
+Saft;jus;Jus|Saaft
+Orangensaft;jus d'orange;Orangëjus
 Apfelsaft;jus de pomme;Äppeljus
 Apfelschorle;jus de pomme pétillant;
 Multivitaminsaft;jus multivitaminé;
-Cola;coca|coca-cola|cola;Coca
+Cola;coca|coca-cola|cola;Cola
 Limonade|Limo;limonade|soda;Limonad
-Eistee;thé glacé|ice tea;Ice Tea
+Eistee;thé glacé|ice tea;Icetea
 Energy Drink;boisson énergisante;
 Sirup (Getränk);sirop;
 Bier;bière;Béier
 Alkoholfreies Bier;bière sans alcool;
 Wein;vin;Wäin
-Rotwein;vin rouge;roude Wäin
-Weißwein;vin blanc;wäisse Wäin
+Rotwein;vin rouge;Roude Wäin
+Weißwein;vin blanc;Wäisse Wäin
 Rosé;rosé|vin rosé;Rosé
-Crémant|Sekt;crémant|mousseux;Crémant
+Crémant|Sekt;crémant|mousseux;Cremant
 Champagner;champagne;Schampes
-Prosecco;prosecco;Prosecco
+Prosecco;prosecco;Prosecco?
 Aperol;apérol;
-Gin;gin;
-Whisky;whisky;
-Rum;rhum;
-Wodka;vodka;
-Likör;liqueur;
+Gin;gin;Gin
+Whisky;whisky;Whisky
+Rum;rhum;Rumm
+Wodka;vodka;Vodka
+Likör;liqueur;Likör
 Tonic;tonic;
 `,
 drogerie: `
 Lippenpflege|Labello;baume à lèvres|stick lèvres;
 Gesichtscreme;crème visage;
 Haargel;gel cheveux;
-Haarspray;laque;
-Haarfarbe;coloration;
+Haarspray;laque;Lack|Lacker|Lacken|Hoerlack|Hoerlacker|Hoerlacken
+Haarfarbe;coloration;Hoerfaarf|Hoerfaarwen
 Nagelfeile;lime à ongles;
-Wärmflasche;bouillotte;
-Vitamine;vitamines;
+Wärmflasche;bouillotte;Bettfläsch|Bettfläschen|Bull|Bullen
+Vitamine;vitamines;Vitaminn|Vitaminnen
 Nasenspray;spray nasal;
 Hustenbonbons;pastilles pour la gorge;
-Desinfektionsmittel;désinfectant;
-Fieberthermometer;thermomètre;
-Toilettenpapier|Klopapier;papier toilette|papier WC;Toilettëpabeier|Kabinettspabeier?
-Taschentücher;mouchoirs;Nuesschnappecher?
-Küchenrolle|Küchenpapier;essuie-tout|papier absorbant;Kichepabeier?
-Zahnpasta;dentifrice;Zännpasta?
-Zahnbürste|Zahnbürsten;brosse à dents;Zännbiischt
+Desinfektionsmittel;désinfectant;Desinfectant|Desinfectanten|Desinfektiounsmëttel|Desinfektiounsmëttelen
+Fieberthermometer;thermomètre;Thermometer|Thermometeren
+Toilettenpapier|Klopapier;papier toilette|papier WC;Toilettëpabeier|Cabinetspabeier|Schäisspabeier
+Taschentücher;mouchoirs;Nuesschnappecher|Nuesschnappech|Schnappech|Schnappecher
+Küchenrolle|Küchenpapier;essuie-tout|papier absorbant;Kichepabeier
+Zahnpasta;dentifrice;Zännseef|Zännseefen|Zanpasta|Zanpastaen
+Zahnbürste|Zahnbürsten;brosse à dents;Zännbiischt|Zännbiischten
 Zahnseide;fil dentaire;
 Mundspülung;bain de bouche;
-Duschgel;gel douche;Duschgel
-Shampoo;shampooing|shampoing;Shampoing
+Duschgel;gel douche;Duschgel|Duschgellen
+Shampoo;shampooing|shampoing;Shampoing|Shampoingen
 Spülung|Haarspülung;après-shampooing;
 Seife|Handseife;savon;Seef
 Deo|Deodorant;déodorant|déo;Deo
-Rasierer|Rasierklingen;rasoirs|lames de rasoir;
+Rasierer|Rasierklingen;rasoirs|lames de rasoir;Gillette|Gilletten
 Rasierschaum;mousse à raser;
 Handcreme|Bodylotion|Körpercreme;crème pour les mains|lait corporel;
-Sonnencreme;crème solaire;
-Wattestäbchen;cotons-tiges;
+Sonnencreme;crème solaire;Sonnecrème|Sonnecrèmen
+Wattestäbchen;cotons-tiges;Ouerestäbchen|Ouerestäbercher
 Wattepads;cotons démaquillants;
 Binden;serviettes hygiéniques;
 Tampons;tampons;
-Pflaster;pansements;Plooschter?
+Pflaster;pansements;Plooschter
 Haargummis;élastiques à cheveux;
 Kontaktlinsenmittel;produit lentilles;
 Schmerztabletten|Paracetamol;paracétamol|antidouleur;
-Nagellackentferner;dissolvant;
+Nagellackentferner;dissolvant;Dissolvant|Dissolvanten|Nagellackentferner
 Abschminktücher;lingettes démaquillantes;
 Make-up;maquillage;
 `,
 haushalt: `
-Spülbürste;brosse vaisselle;
-Besen;balai;
+Spülbürste;brosse vaisselle;Spullbiischt|Spullbiischten
+Besen;balai;Biesem|Biesemen
 Wischmopp|Mopp;serpillère|balai serpillère;
 Staubsaugerbeutel;sacs aspirateur;
 Kalkreiniger;anti-calcaire;
 Backofenreiner|Backofenspray;nettoyant four;
 Ofenanzünder|Grillanzünder;allume-feu;
-Wäscheklammern;pinces à linge;
+Wäscheklammern;pinces à linge;Klam|Klamen|Klamer|Klameren
 Kleiderbügel;cintres;
 Pfandflaschen;bouteilles consignées (vides);
-Schuhcreme;cirage;
-Geschenkpapier;papier cadeau;
-Briefmarken;timbres;
-Spülmittel;liquide vaisselle;Spullmëttel?
+Schuhcreme;cirage;Schongwichs|Schongwichsen
+Geschenkpapier;papier cadeau;Kaddospabeier|Kaddospabeieren
+Briefmarken;timbres;Käppchen|Käppercher|Timber|Timberen
+Spülmittel;liquide vaisselle;Spullmëttel|Spullmëttelen
 Spülmaschinentabs|Tabs;pastilles lave-vaisselle|tablettes lave-vaisselle;
 Klarspüler;liquide de rinçage;
 Spülmaschinensalz;sel lave-vaisselle;
-Waschmittel;lessive;Wäschmëttel|Wäschpolver?
+Waschmittel;lessive;Wäschmëttel|Wäschpolver|Wäschmëttelen
 Weichspüler;adoucissant;
-Fleckentferner;détachant;
+Fleckentferner;détachant;Fleckewaasser
 Allzweckreiniger;nettoyant multi-usage;
 Glasreiniger;nettoyant vitres;
 Badreiniger;nettoyant salle de bain;
 WC-Reiniger;nettoyant WC|gel WC;
 Entkalker;détartrant;
-Bleiche;eau de javel;Javel
+Bleiche;eau de javel;Javel?
 Schwämme|Schwamm;éponges|éponge;Schwämm
 Putzlappen|Lappen;chiffons|lavettes;
 Mikrofasertücher;chiffons microfibre;
-Müllbeutel|Mülltüten;sacs poubelle;Dreckstuten?
-Gelbe Säcke|Blaue Säcke|Valorlux;sacs Valorlux|sacs bleus;Valorlux-Säck
-Alufolie;papier aluminium|papier alu;Alufolie
+Müllbeutel|Mülltüten;sacs poubelle;Dreckstuten|Dreckstut
+Gelbe Säcke|Blaue Säcke|Valorlux;sacs Valorlux|sacs bleus;Valorlux-Säck?
+Alufolie;papier aluminium|papier alu;Alufolie?
 Frischhaltefolie;film alimentaire;
 Gefrierbeutel;sacs congélation;
 Butterbrotpapier;papier sulfurisé;
 Batterien;piles;Batterien
-Glühbirne|Leuchtmittel;ampoule;Bir?
+Glühbirne|Leuchtmittel;ampoule;
 Kerzen;bougies;Käerzen
-Streichhölzer;allumettes;Fixfeier?
-Servietten;serviettes|serviettes en papier;Servietten
+Streichhölzer;allumettes;Fixfeier
+Servietten;serviettes|serviettes en papier;Zerwéit|Zerwéiten
 Pappteller;assiettes en carton;
 Grillkohle;charbon de bois;
 Gefrierdosen|Dosen;boîtes de conservation;
-Handschuhe (Putz);gants de ménage;
+Handschuhe (Putz);gants de ménage;Händsch|Händschen
 Duftkerze|Raumduft;désodorisant;
-Insektenspray;insecticide;
-Klebeband;ruban adhésif|scotch;Tesa
+Insektenspray;insecticide;Insektegëft|Insektegëfter|Insektizid|Insektiziden
+Klebeband;ruban adhésif|scotch;Pech|Pechpabeier
 `,
 baby: `
 Babyshampoo;shampooing bébé;
-Fläschchen;biberon;
+Fläschchen;biberon;Biberon|Biberonen|Fläsch|Fläschen
 Badewasser-Zusatz;bain bébé;
-Windeln;couches;Wëndelen?
+Windeln;couches;Wëndelen
 Feuchttücher;lingettes;Lingetten?
-Babybrei|Gläschen;petits pots;
+Babybrei|Gläschen;petits pots;Kippchen|Kippercher
 Babymilch|Pre-Milch;lait infantile|lait bébé;
-Schnuller;tétine;Nuddel?
+Schnuller;tétine;Suckel|Suckelen
 Babycreme|Wundschutzcreme;crème change;
 `,
 tier: `

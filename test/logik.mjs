@@ -144,7 +144,7 @@ gleich([e.doppelt.length, e.neu[0]?.felder.laden], [1, undefined], "Packliste: n
 // Vorschläge
 const vs = L.vorschlaege(D, K, "pom", new Set(["haupt", "west"]));
 ok(vs.some(x => x.key === "obst:apfel") && vs.some(x => x.key === "obst:kartoffeln" && x.steht), "Vorschläge in allen Sprachen, „steht schon drauf“");
-ok(L.vorschlaege(D, K, "Grom", new Set(["west"]))[0].name === "Gromperen", "Luxemburgisch vorgeschlagen");
+ok(L.vorschlaege(D, K, "Grom", new Set(["west"]))[0].name.startsWith("Gromper"), "Luxemburgisch vorgeschlagen");
 
 // --- Abgleich auf dem Handy ---
 D = L.leererStand(); D.ich = { id: "u1" };
