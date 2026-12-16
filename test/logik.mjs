@@ -188,8 +188,10 @@ gleich([loesch.ids, loesch.aend.filter(x => x[0] === "produkt").length], [["a2"]
 D = stand();
 L.lokalAendern(D, "artikel", "g", { liste: "west", name: "Gromperen", p: L.produktSchluessel(K, "Gromperen"), erledigt: null }, JETZT);
 L.lokalAendern(D, "produkt", "drogerie:zahnpasta", { name: "Zahnpasta", laden: "DM" }, JETZT);
-let e = L.eintragPlan(D, K, "2 kg Kartoffeln, Eier, eier", "haupt", JETZT);
+let e = L.eintragPlan(D, K, "2 kg Kartoffeln, Eier, eier", "haupt", JETZT, false, true);
 gleich(e.doppelt.map(d => d.name + "→" + d.vorhanden.name), ["Kartoffeln→Gromperen", "Eier→Eier"], "Doppelte (auch aus anderer Liste und in der Eingabe)");
+gleich(L.eintragPlan(D, K, "Kartoffeln", "haupt", JETZT).doppelt.length, 0, "in der Liste selbst: andere Liste zählt nicht");
+gleich(L.eintragPlan(D, K, "Kartoffeln", "west", JETZT).doppelt.length, 1, "in der Liste selbst: dort doppelt");
 gleich(e.neu.map(x => [x.felder.name, x.felder.menge]), [["Eier", ""]], "neu");
 e = L.eintragPlan(D, K, "Kartoffeln", "haupt", JETZT, true);
 gleich(e.neu.length, 1, "Trotzdem");

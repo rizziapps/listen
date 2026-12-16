@@ -238,7 +238,7 @@ select.textfeld{appearance:none;-webkit-appearance:none}
 <script>
 "use strict";
 /* ===================== Logik ===================== (kein DOM bis „Oberfläche“; Test: node test/logik.mjs) */
-const FASSUNG = "16.12.2026 zc";
+const FASSUNG = "16.12.2026 zd";
 // Adresse des Cloudflare-Workers (worker/ANLEITUNG.md). Leer = alles nur auf diesem Handy.
 const WORKER_URL = "https://listen.rjtp6r9s9h.workers.dev";
 
@@ -574,10 +574,12 @@ function merkEintrag(text) {
   if (out.name) out.name = out.name.charAt(0).toUpperCase() + out.name.slice(1);
   return out;
 }
-function eintragPlan(D, K, text, listeId, jetzt, trotzdem) {
+// quer = aus der Einkaufen-Ansicht, die alle Einkaufslisten zusammen zeigt: dann zählt „steht schon drauf“ über alle.
+// In einer Liste selbst nur diese Liste (vom Nutzer, 16.12.2026: Seife auf „Einkauf“ sperrte Seife auf „Westende“).
+function eintragPlan(D, K, text, listeId, jetzt, trotzdem, quer) {
   const liste = D.ents.liste[listeId];
   const art = (liste && liste.art) || "einkauf";
-  const pruefen = art === "einkauf" ? new Set(einkaufsListen(D).map(l => l.id).concat(listeId)) : new Set([listeId]);
+  const pruefen = art === "einkauf" && quer ? new Set(einkaufsListen(D).map(l => l.id).concat(listeId)) : new Set([listeId]);
   const offen = offeneSchluessel(D, pruefen);
   const neu = [], doppelt = [];
   if (art === "merken") {
@@ -1030,7 +1032,7 @@ function renderVorschlag() {
   if (!EINGABE_OFFEN) { box.innerHTML = ""; return; }
   const listeId = zielListe();
   const l = D.ents.liste[listeId];
-  const ids = new Set(l && (l.art || "einkauf") === "einkauf" ? einkaufsListen(D).map(x => x.id).concat(listeId) : [listeId]);
+  const ids = new Set(l && (l.art || "einkauf") === "einkauf" && E.tab === "einkaufen" ? einkaufsListen(D).map(x => x.id).concat(listeId) : [listeId]);
   const text = $("#neu").value;
   let h = "";
   if (E.tab === "einkaufen") {
@@ -1087,7 +1089,7 @@ function eintragen(text, trotzdem) {
   if (!text || !text.trim()) return;
   grundausstattung();
   const listeId = zielListe();
-  const plan = eintragPlan(D, K, text, listeId, Date.now(), trotzdem);
+  const plan = eintragPlan(D, K, text, listeId, Date.now(), trotzdem, E.tab === "einkaufen");
   for (const n of plan.neu) lokalAendern(D, "artikel", n.id, n.felder, Date.now());
   if (plan.neu.length) ZULETZT = plan.neu[plan.neu.length - 1].id;
   speichern(); baldAbgleichen();
@@ -1702,7 +1704,7 @@ const AKTION = {
     const jetzt = Date.now();
     let n = 0, schon = 0;
     for (const a of [...VORLAGE_WAHL].map(id => D.ents.artikel[id]).filter(lebt)) {
-      const plan = eintragPlan(D, K, (a.menge ? a.menge + " " : "") + a.name.replace(/[,;]/g, " "), "haupt", jetzt);
+      const plan = eintragPlan(D, K, (a.menge ? a.menge + " " : "") + a.name.replace(/[,;]/g, " "), "haupt", jetzt, false, true);
       schon += plan.doppelt.length;
       for (const x of plan.neu) { lokalAendern(D, "artikel", x.id, { ...x.felder, name: a.name, ...(a.notiz ? { notiz: a.notiz } : {}) }, jetzt); n++; }
     }

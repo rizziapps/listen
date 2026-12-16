@@ -62,7 +62,7 @@ Host in der Umgebung freigegeben. Der Browsertest setzt `WORKER_URL` immer selbs
   Eintrag je Eingabe (Komma bleibt, keine Menge), `merkEintrag` zieht Telefon (≥ 6 Ziffern) und Link heraus → „Anrufen“/„Link“;
   Adresse nur über „mehr …“. Packliste: Komma trennt weiter, Menge ja, Schnellleiste ohne Einheiten.
 - **Produkt** = Katalog-id (`obst:kartoffeln`) oder `x:<wort>`; trägt Laden, Abteilung (für den Haushalt), Strichcodes, Zähler.
-  Doppelte werden über das Produkt erkannt, also auch über Sprachen („Steht schon drauf: Gromperen“).
+  Doppelte werden über das Produkt erkannt, also auch über Sprachen („Steht schon drauf: Gromperen“). **Wo es zählt** (vom Nutzer, 16.12.2026, Fassung zd): in der Einkaufen-Ansicht über alle Einkaufslisten (die zeigt sie zusammen), in einer Liste selbst nur diese Liste — Seife auf „Einkauf“ sperrt Seife auf „Westende“ nicht mehr (`eintragPlan(…, quer)`).
 - Abteilung: eigene Zuordnung → Katalog (mit Plural-Varianten) → Wortteil am Ende („…joghurt“) → Sonstiges.
 - Kundenkarten: EAN-13/EAN-8/Code 128 selbst gezeichnet (SVG), **QR nicht** (dann nur Nummer). Der Logik-Test liest die
   gezeichneten Codes mit ZXing zurück.
