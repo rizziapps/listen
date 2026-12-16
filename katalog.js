@@ -14,19 +14,19 @@ Papaya;papaye;Papaya|Papayaen
 Kokosnuss;noix de coco;Kokosnoss|Kokosnëss;🥥
 Stachelbeeren;groseilles à maquereau;Kréischel|Kréischelen
 Brombeeren;mûres;Päerdsbier|Schwaarzbier
-Cranberries;cranberries|canneberges;
+Cranberries;cranberries|canneberges;Cranberryen?
 Topinambur;topinambour;Topinambur|Topinamburen
 Artischocken;artichauts;Artichaut|Artichauten
 Okra;gombo;
 Paksoi|Pak Choi;pak choï;;🥬
 Romanasalat;romaine|laitue romaine;Réimerin|Réimerinnen;🥬
 Lollo Rosso;lollo rosso;;🥬
-Babyspinat;pousses d'épinards;;🥬
+Babyspinat;pousses d'épinards;Jonke Spinat?;🥬
 Salbei;sauge;Salbei|Sauge;🌿
 Zitronengras;citronnelle;Zitrounegras;🌿
-Chilischoten;piments|piment frais;;🌶️
+Chilischoten;piments|piment frais;Chilli?;🌶️
 Pilzmischung;mélange de champignons;;🍄
-Austernpilze;pleurotes;;🍄
+Austernpilze;pleurotes;Austereschwämm?;🍄
 Shiitake;shiitaké;;🍄
 Steinpilze;cèpes;;🍄
 Äpfel|Apfel;pommes|pomme;Äppel|Apel;🍎
@@ -41,7 +41,7 @@ Trauben|Weintrauben;raisins;Drauwen|Drauf|Gron|Gronen|Kludder|Kludderen;🍇
 Erdbeeren;fraises;Äerdbieren|Äerdbier;🍓
 Himbeeren;framboises;Hammbier|Hammbieren
 Heidelbeeren|Blaubeeren;myrtilles;Molbier;🫐
-Johannisbeeren;groseilles;
+Johannisbeeren;groseilles;Krënschelen?
 Kirschen;cerises;Kiischten|Kirsch|Kiischt;🍒
 Pflaumen|Zwetschgen;prunes|quetsches;Quetschen|Promm|Prommen|Quetsch
 Mirabellen;mirabelles;Mirabellen|Mirabell
@@ -61,7 +61,7 @@ Rhabarber;rhubarbe;Rubbarb
 Obst;fruits;Uebst|Fruucht;🍎
 Gemüse;légumes;Geméis;🥕
 Kartoffeln|Erdäpfel;pommes de terre|patates;Gromperen|Bupp|Buppen|Gromper;🥔
-Süßkartoffeln;patates douces;;🍠
+Süßkartoffeln;patates douces;Séiss Gromperen?;🍠
 Zwiebeln|Zwiebel;oignons|oignon;Ënnen|Ënn|Zwiwwel|Zwiwwelen;🧅
 Rote Zwiebeln;oignons rouges;rout Ënnen?;🧅
 Frühlingszwiebeln;oignons nouveaux|cébettes;Fréijoersënn|Fréijoersënnen|Fréijoerszwiwwel|Fréijoerszwiwwelen
@@ -81,7 +81,7 @@ Weißkohl|Kohl;chou blanc|chou;Kabes;🥬
 Rotkohl;chou rouge;roude Kabes?|Rouden Kabes?
 Wirsing;chou frisé|chou de Milan;Werjem;🥬
 Rosenkohl;choux de Bruxelles;Brockelchen|Brockelcher
-Grünkohl;chou kale|kale;;🥬
+Grünkohl;chou kale|kale;Grénge Kabes;🥬
 Spinat|Blattspinat;épinards;Spinat|Päinetsch;🥬
 Salat|Kopfsalat;salade|laitue;Zalot|Zaloten|Heederzalot|Laitue;🥬
 Feldsalat;mâche;Mauséiercherszalot;🥬
@@ -164,8 +164,8 @@ brot: `
 Ciabatta;ciabatta;;🍞
 Mischbrot;pain mélangé;;🍞
 Roggenbrot;pain de seigle;Karbrout;🍞
-Dinkelbrot;pain d'épeautre;;🍞
-Laugenbrötchen;petits pains bretzel;;🥨
+Dinkelbrot;pain d'épeautre;Dinkelbrout?;🍞
+Laugenbrötchen;petits pains bretzel;Bretzelbréidercher?;🥨
 Rosinenbrötchen;pains aux raisins;
 Krapfen|Berliner;beignets;Berliner;🍩
 Donuts;donuts;Donut|Donutten|Donuts;🍩
@@ -177,13 +177,13 @@ Vollkornbrot;pain complet;Vollkarbrout;🍞
 Toast|Toastbrot;pain de mie|toast;Toast|Toasten|Toastbrout;🍞
 Brötchen;petits pains|pistolets;Bréitchen|Bréidercher|Mëtsch|Mëtschen
 Croissants|Croissant;croissants|croissant;Croissanten|Croissant;🥐
-Pain au chocolat|Schokobrötchen;pains au chocolat;;🥐
+Pain au chocolat|Schokobrötchen;pains au chocolat;Schockelaskichelcher?;🥐
 Brezeln|Brezel;bretzels;Bretzel|Bretzelen;🥨
 Knäckebrot;pain suédois;Knäckebrout
 Zwieback;biscottes;Zwiback|Zwibacken
-Wraps|Tortillas;wraps|tortillas;;🌯
-Pitabrot|Fladenbrot;pain pita;;🫓
-Burgerbrötchen;pains burger|buns;;🍔
+Wraps|Tortillas;wraps|tortillas;Tortillaen?;🌯
+Pitabrot|Fladenbrot;pain pita;Pitabrout?;🫓
+Burgerbrötchen;pains burger|buns;Burgerbréidercher?;🍔
 Hotdog-Brötchen|Hot-Dog-Brötchen;pains hot-dog|pains à hot-dog;Hot-Dog-Bréidercher?;🌭
 Kuchen;gâteau;Kuch|Kuchen;🍰
 Torte;tarte;Taart;🎂
@@ -211,32 +211,32 @@ Apfeltaschen;chaussons aux pommes;Äppelchausson?;🥧
 Quiche;;;🥧
 `,
 milch: `
-Kondensmilch;lait concentré;
+Kondensmilch;lait concentré;Kondensmëllech?
 Sahnejoghurt;yaourt à la crème;
-Fruchtjoghurt;yaourt aux fruits;
-Trinkjoghurt;yaourt à boire;
-Schlagsahne (Spray)|Sprühsahne;chantilly en bombe;
-Kräuterbutter;beurre aux herbes;;🧈
-Gesalzene Butter;beurre salé;;🧈
+Fruchtjoghurt;yaourt aux fruits;Fruuchtjughurt?
+Trinkjoghurt;yaourt à boire;Drénkyoghurt?
+Schlagsahne (Spray)|Sprühsahne;chantilly en bombe;Schlagrumm an der Spray?
+Kräuterbutter;beurre aux herbes;Kräiderbotter?;🧈
+Gesalzene Butter;beurre salé;Gesalzene Botter?;🧈
 Hüttenkäse;cottage cheese;Cottagecheese;🧀
 Bergkäse;fromage de montagne;;🧀
 Roquefort|Blauschimmelkäse;roquefort|bleu;Roquefort|Roqueforten;🧀
 Scheibenkäse;fromage en tranches;;🧀
 Milch|Vollmilch;lait|lait entier;Mëllech|Vollmëllech
-Fettarme Milch;lait demi-écrémé;
+Fettarme Milch;lait demi-écrémé;Hallef-entrahméiert Mëllech?
 H-Milch;lait UHT;
-Hafermilch;lait d'avoine|boisson avoine;
+Hafermilch;lait d'avoine|boisson avoine;Hawermëllech?
 Sojamilch;lait de soja|boisson soja;Sojamëllech
-Mandelmilch;lait d'amande;
-Laktosefreie Milch;lait sans lactose;
+Mandelmilch;lait d'amande;Mandelmëllech?
+Laktosefreie Milch;lait sans lactose;Laktosefräi Mëllech?
 Butter;beurre;Botter;🧈
 Margarine;margarine;Margarine|Margarinn;🧈
 Sahne|Schlagsahne;crème|crème liquide|crème fraîche liquide;Ram|Schmant|Klappschmant|Schlagsan
 Saure Sahne|Schmand;crème aigre;Sauerram
 Crème fraîche;crème fraîche;Crème fraîche?
 Joghurt|Jogurt;yaourt|yaourts|yogourt;Jugurt|Jugurten
-Naturjoghurt;yaourt nature;
-Griechischer Joghurt;yaourt grec;
+Naturjoghurt;yaourt nature;Natur-Yoghurt?
+Griechischer Joghurt;yaourt grec;Griicheschen Jughurt?
 Quark;fromage blanc;Stoffi
 Skyr;skyr;
 Pudding;pudding|crème dessert;Pudding|Puddingen;🍮
@@ -250,7 +250,7 @@ Mozzarella;mozzarella;Mozzarella;🧀
 Feta|Schafskäse;feta;Schofskéis|Schofskéisen|Schofskéiser;🧀
 Camembert;camembert;Camembert|Camemberten;🧀
 Brie;brie;;🧀
-Frischkäse;fromage frais|fromage à tartiner;;🧀
+Frischkäse;fromage frais|fromage à tartiner;Frëschkéis?;🧀
 Raclettekäse;fromage à raclette;Racletteskéis?|Raclettekéis?;🧀
 Ziegenkäse;fromage de chèvre;Geessekéis|Geessekéisen|Geessekéiser;🧀
 Comté;comté;Grofschaft|Grofschaften|Grof|Grofen;🧀
@@ -260,7 +260,7 @@ Halloumi;halloumi;;🧀
 Eier|Ei;œufs|oeufs|œuf;Eeër|Ee|Wak|Jick|Jicken|Klut|Kluten;🥚
 Buttermilch;babeurre|lait ribot;Bottermëllech
 Kefir;kéfir;
-Milchreis;riz au lait;;🍚
+Milchreis;riz au lait;Räispudding?;🍚
 Magermilch;lait écrémé;Mager Mëllech?;🥛
 Kochsahne;crème à cuisiner;Kachrahm?;🥛
 Schokomousse;mousse au chocolat;;🍫
@@ -324,12 +324,12 @@ Käseplatte;plateau de fromages;Kéisplateau?;🧀
 Babybel;;;🧀
 `,
 fleisch: `
-Schweinefilet;filet mignon de porc;
+Schweinefilet;filet mignon de porc;Schwéngsfilet
 Rinderfilet;filet de bœuf;Rëndsfilet
 Rouladen;paupiettes;Rullad|Rulladen
 Braten|Schweinebraten;rôti|rôti de porc;Schwéngsbrot|Schwéngsbroten
-Spareribs|Rippchen;travers de porc;;🍖
-Hähnchenflügel|Chicken Wings;ailes de poulet;;🍗
+Spareribs|Rippchen;travers de porc;Rippercher?;🍖
+Hähnchenflügel|Chicken Wings;ailes de poulet;Poulesflügelen?;🍗
 Cordon bleu;cordon bleu;Cordon-bleu|Cordon-bleuen
 Geflügelwurst;charcuterie de volaille;
 Kochwurst;saucisse à cuire;
@@ -346,7 +346,7 @@ Kalbfleisch;veau;Kalleffleesch
 Lammfleisch|Lamm;agneau;Lämmchen|Lämmercher|Hämmelfleesch
 Hähnchen|Huhn|Hühnchen;poulet;Poulet|Hong|Dickelchen|Dickelcher|Hénger;🍗
 Hähnchenbrust|Hühnerbrust;blanc de poulet|filet de poulet;Héngerbroscht|Héngerbrëscht;🍗
-Hähnchenschenkel;cuisses de poulet;;🍗
+Hähnchenschenkel;cuisses de poulet;Pouleskeilen?;🍗
 Pute|Putenbrust;dinde|blanc de dinde;Dinde|Mierhong|Mierhénger|Schnuddelhong;🍗
 Gulasch;goulasch|ragoût;Gulasch|Gulaschen
 Würstchen|Wiener;saucisses|knacks;Wierschtercher?|Wüürschtercher?|Wirschtercher?;🌭
@@ -367,7 +367,7 @@ Ente;canard;Int|Inten|Waasserfläsch|Waasserfläschen;🍗
 Kaninchen;lapin;Kanéngchen|Kanéngercher
 Leberknödel;quenelles de foie;Kniddelen|Liewerkniddel|Liewerkniddelen
 Blutwurst;boudin noir;Träipen|Träip
-Weißwurst;boudin blanc;;🌭
+Weißwurst;boudin blanc;Wäisswurscht?;🌭
 Grillfleisch;grillades;Gräibrot?;🥩
 Kassler;collet fumé;Judd;🥩
 Roastbeef;rosbif;;🥩
@@ -413,12 +413,12 @@ Perlhuhn;pintade;Perlhong?;🐦
 fisch: `
 Dorade;dorade;Dorad|Doraden
 Wolfsbarsch;bar|loup de mer;Loup de mer|Loup-de-meren
-Scholle;plie;
-Jakobsmuscheln;noix de Saint-Jacques;;🦪
+Scholle;plie;Scholl
+Jakobsmuscheln;noix de Saint-Jacques;Jakobsmullen?;🦪
 Krabben;crabes;Krabb|Krabben;🦀
 Fisch;poisson;Fësch
 Lachs;saumon;Saumon|Saumonen
-Räucherlachs;saumon fumé;
+Räucherlachs;saumon fumé;Gefëmmte Saumon?
 Thunfisch;thon;Thon|Thonen
 Kabeljau;cabillaud;Cabillaud
 Seelachs;colin|lieu noir;Seelachs
@@ -463,7 +463,7 @@ Meeresfrüchte-Mix;cocktail de fruits de mer;Mieresfrüchtemëschung?;🦐
 kuehl: `
 Rohkost|Gemüsesticks;crudités;;🥗
 Feinkostsalat;salade traiteur;;🥗
-Frühlingsrollen;nems|rouleaux de printemps;;🥟
+Frühlingsrollen;nems|rouleaux de printemps;Fréijoersrollen?;🥟
 Wraps (fertig)|Sandwich;sandwich;Sandwich|Sandwichen;🌯
 Smoothie;smoothie;Smoothie|Smoothien;🥤
 Veggie-Burger;burger végétarien;;🍔
@@ -478,10 +478,10 @@ Blätterteig;pâte feuilletée;Bliederdeeg
 Mürbeteig;pâte brisée|pâte sablée;Mierfdeeg
 Flammkuchenteig;pâte à tarte flambée;
 Gnocchi;gnocchis|gnocchi;Gnocchi|Gnocchien
-Salat (fertig)|Fertigsalat;salade préparée;;🥗
+Salat (fertig)|Fertigsalat;salade préparée;Fäerdegen Zalot?;🥗
 Sushi;sushis;Sushi;🍣
 Hefe|Frischhefe;levure fraîche;Hief
-Fertiggericht;plat préparé;;🍱
+Fertiggericht;plat préparé;Fäerdegt Iessen?;🍱
 Suppe;soupe|potage;Zopp|Zoppen;🍲
 Kartoffelsalat;salade de pommes de terre;Gromperenzalot|Gromperenzaloten;🥗
 Krautsalat;salade de chou|coleslaw;;🥗
@@ -534,25 +534,25 @@ vorrat: `
 Tagliatelle;tagliatelles;Tagliatelle|Tagliatellen;🍝
 Fusilli;fusilli;;🍝
 Spätzle;spätzle;
-Reisnudeln;nouilles de riz;;🍜
+Reisnudeln;nouilles de riz;Räisnuddelen?;🍜
 Polenta;polenta;Polenta
 Grieß;semoule;Schmull
 Tomaten getrocknet;tomates séchées;;🍅
 Antipasti;antipasti;;🫒
-Rote Linsen;lentilles corail;;🫘
+Rote Linsen;lentilles corail;Rout Lënsen?;🫘
 Erdnussöl;huile d'arachide;
-Sesamöl;huile de sésame;
+Sesamöl;huile de sésame;Sesamueleg?
 Worcestersauce;sauce Worcestershire;Worcestershirezooss
 Tabasco;tabasco;
 Sambal Oelek|Sriracha;sambal|sriracha;
 Remoulade;rémoulade;
-Grillsoße|Barbecuesauce;sauce barbecue;
+Grillsoße|Barbecuesauce;sauce barbecue;Barbecue-Zooss?
 Salatdressing|Dressing;vinaigrette;Dressing|Dressingen
-Bratensoße;sauce pour rôti|fond de sauce;
+Bratensoße;sauce pour rôti|fond de sauce;Brodenzooss?
 Ravioli (Dose);raviolis en boîte;Ravioli|Raviolien;🍝
 Sauerkraut;choucroute;Sauerkraut|Mous|Sauermous
 Rotkohl (Glas);chou rouge en bocal;
-Erbsen und Möhren;petits pois carottes;
+Erbsen und Möhren;petits pois carottes;Ierbessen a Muerten?
 Pfifferlinge (Glas);girolles en bocal;;🍄
 Ananas (Dose);ananas en boîte;;🍍
 Pfirsiche (Dose);pêches au sirop;;🍑
@@ -562,23 +562,23 @@ Spaghetti;spaghetti|spaghettis;Spaghetti;🍝
 Penne;penne;;🍝
 Lasagneplatten|Lasagne;lasagnes|feuilles de lasagne;Lasagne|Lasagnen;🍝
 Reis;riz;Räis;🍚
-Basmatireis;riz basmati;;🍚
-Risottoreis;riz à risotto|riz arborio;;🍚
+Basmatireis;riz basmati;Basmatiräis?;🍚
+Risottoreis;riz à risotto|riz arborio;Risottoräis?;🍚
 Couscous;couscous;Couscous|Couscoussen
 Bulgur;boulgour;
 Quinoa;quinoa;
 Linsen;lentilles;Lënsen|Lëns;🫘
 Kichererbsen;pois chiches;Käicher|Kicherierbes|Kicherierbessen|Pois chiche|Pois-chichen;🫘
-Kidneybohnen;haricots rouges;;🫘
-Weiße Bohnen;haricots blancs;;🫘
-Dosentomaten|Tomaten in Dosen|Gehackte Tomaten;tomates en conserve|tomates concassées;;🍅
+Kidneybohnen;haricots rouges;Kidneybounen?;🫘
+Weiße Bohnen;haricots blancs;Wäiss Bounen?;🫘
+Dosentomaten|Tomaten in Dosen|Gehackte Tomaten;tomates en conserve|tomates concassées;Tomaten a Stécker?;🍅
 Passierte Tomaten|Passata;coulis de tomates|passata;;🍅
 Tomatenmark;concentré de tomates;Tomatekonzentrat|Tomatekonzentrater|Tomatepüree|Tomatepüreeën;🍅
 Tomatensauce|Nudelsauce;sauce tomate;Tomatenzooss|Tomatenzoossen|Tomatenzosen;🍅
 Mais (Dose);maïs en boîte;;🌽
 Thunfisch (Dose);thon en boîte;;🐟
 Konserven|Dosen;conserves;Konserven
-Suppe (Tüte)|Tütensuppe;soupe en sachet;;🍲
+Suppe (Tüte)|Tütensuppe;soupe en sachet;Instantzopp?;🍲
 Brühe|Gemüsebrühe;bouillon|bouillon de légumes;Bouillon|Britt|Britten|Bouillonen|Schmorri;🍲
 Brühwürfel;cubes de bouillon|bouillon cube;Fëschküb|Fëschküben;🍲
 Olivenöl;huile d'olive;Olivenueleg|Olivenueleger;🫒
@@ -589,15 +589,15 @@ Balsamico;vinaigre balsamique;Balsamicoesseg|Balsamicoesseger
 Senf;moutarde;Moschter
 Ketchup;ketchup;Ketchup;🍅
 Mayonnaise|Mayo;mayonnaise|mayo;Mayonnaise
-Sojasoße|Sojasauce;sauce soja;
+Sojasoße|Sojasauce;sauce soja;Sojazooss?
 Currypaste;pâte de curry;
-Kokosmilch;lait de coco;;🥥
-Gurken (Glas)|Gewürzgurken;cornichons;;🥒
+Kokosmilch;lait de coco;Kokosmëllech?;🥥
+Gurken (Glas)|Gewürzgurken;cornichons;Cornichonen?;🥒
 Oliven (Glas);olives en bocal;;🫒
-Kapern;câpres;
+Kapern;câpres;Kapperen?
 Pilze (Dose);champignons en boîte;;🍄
 Apfelmus;compote|compote de pommes;Äppelmous|Äppelkompott|Äppelkompotten|Äppelkompotter;🍎
-Instantnudeln;nouilles instantanées;;🍜
+Instantnudeln;nouilles instantanées;Instantnuddelen?;🍜
 Kartoffelpüree (Pulver);purée en flocons;Gromperepüree|Gromperepüreeën;🥔
 Haferflocken;flocons d'avoine;Huewerflakelen?|Haferflacken?;🥣
 Farfalle;;;🍝
@@ -695,38 +695,38 @@ backen: `
 Hefeteig;pâte levée;Hiefdeeg
 Kokosraspel;noix de coco râpée;;🥥
 Marzipan;pâte d'amande;Marzipan
-Pinienkerne;pignons de pin;
-Sonnenblumenkerne;graines de tournesol;;🌻
+Pinienkerne;pignons de pin;Pinienkären?
+Sonnenblumenkerne;graines de tournesol;Sonneblummekären;🌻
 Sesam;sésame;Seesam
 Leinsamen;graines de lin;Fluesssom
-Chiasamen;graines de chia;
+Chiasamen;graines de chia;Chiasomen?
 Vanille|Vanilleschote;vanille|gousse de vanille;Vanill|Vanillsstaang|Vanillsstaangen
 Vanillepudding (Pulver)|Puddingpulver;flan en poudre;
 Tortenguss;nappage;Glasur|Glasuren
 Natron;bicarbonate;
 Agavendicksaft;sirop d'agave;
-Muffinförmchen;caissettes à muffins;;🧁
+Muffinförmchen;caissettes à muffins;Muffinsförmercher?;🧁
 Gemüsebrühe (Pulver);bouillon en poudre;
-Knoblauchpulver;ail en poudre;;🧄
+Knoblauchpulver;ail en poudre;Knuewelekspulver?;🧄
 Ingwerpulver;gingembre en poudre;
 Kurkuma;curcuma;Gielwuerzel|Kurkuma
-Kräuter der Provence;herbes de Provence;;🌿
+Kräuter der Provence;herbes de Provence;Provencekraider?;🌿
 Pfefferkörner;poivre en grains;Pefferkär|Pefferkären
 Mehl;farine;Miel;🌾
 Weizenmehl;farine de blé;;🌾
 Vollkornmehl;farine complète;Vollkarmiel;🌾
 Zucker;sucre;Zocker
 Puderzucker;sucre glace;Pudderzocker|Mielzocker
-Brauner Zucker;sucre roux|cassonade;
+Brauner Zucker;sucre roux|cassonade;Brongen Zocker?
 Vanillezucker;sucre vanillé;Vanillzocker
 Backpulver;levure chimique;Backpulver
-Trockenhefe;levure sèche|levure boulangère;
-Speisestärke;fécule|maïzena;
+Trockenhefe;levure sèche|levure boulangère;Dréchen Hief?
+Speisestärke;fécule|maïzena;Maisstäerkt
 Kakao|Backkakao;cacao|cacao en poudre;Kakao
-Schokotropfen;pépites de chocolat;;🍫
-Kuvertüre|Backschokolade;chocolat pâtissier;;🍫
+Schokotropfen;pépites de chocolat;Schockelasstéckercher?;🍫
+Kuvertüre|Backschokolade;chocolat pâtissier;Bakschockela?;🍫
 Mandeln;amandes;Mandelen|Mandel;🌰
-Gemahlene Mandeln;poudre d'amandes|amandes en poudre;;🌰
+Gemahlene Mandeln;poudre d'amandes|amandes en poudre;Gemuel Mandelen?;🌰
 Haselnüsse;noisettes;Hieselnëss|Hieselnoss;🌰
 Walnüsse;noix;Hackernoss|Hackernëss|Schnatz|Schnätz;🌰
 Nüsse;fruits secs|fruits à coque;Nëss|Noss;🌰
@@ -744,9 +744,9 @@ Lorbeer|Lorbeerblätter;laurier;Lorber|Lorberen;🌿
 Gewürze;épices;Gewierzer|Gewierz
 Kräutersalz;sel aux herbes;;🧂
 Gelatine;gélatine;Gelatinn
-Sahnesteif;fixe-chantilly;
-Streusel|Zuckerstreusel;vermicelles|décorations;
-Lebensmittelfarbe;colorant alimentaire;
+Sahnesteif;fixe-chantilly;Rummstabilisator?
+Streusel|Zuckerstreusel;vermicelles|décorations;Streesel?
+Lebensmittelfarbe;colorant alimentaire;Liewensmëttelfaarf?
 Backpapier;papier cuisson;Bakpabeier
 Weizenmehl Type 405;farine de blé T45;Miel Typ 405?;🌾
 Dinkelmehl;farine d'épeautre;Dinkelmiel?;🌾
@@ -770,22 +770,22 @@ Geburtstagskerzen;bougies d'anniversaire;Gebuertsdagsklengen?;🕯️
 fruehstueck: `
 Porridge;porridge;;🥣
 Granola|Knuspermüsli;granola|muesli croustillant;;🥣
-Reiswaffeln;galettes de riz;
+Reiswaffeln;galettes de riz;Räiswaffelen?
 Espresso;espresso;Espresso
 Kaffeefilter;filtres à café;
 Milchschokolade;chocolat au lait;Mëllechschockela;🍫
-Zartbitterschokolade;chocolat noir;;🍫
+Zartbitterschokolade;chocolat noir;Donkel Schockela?;🍫
 Lakritz;réglisse;Mokuch;🍬
 Kekse (Schoko);biscuits au chocolat;;🍪
-Kaffeesahne|Kondensmilch (Kaffee);crème à café;;🥛
-Grüner Tee;thé vert;;🍵
+Kaffeesahne|Kondensmilch (Kaffee);crème à café;Kaffisrumm?;🥛
+Grüner Tee;thé vert;Gréngen Téi?;🍵
 Schwarztee;thé noir;;🍵
 Müsli;muesli;Müsli|Müüsli|Müüslien;🥣
 Cornflakes|Frühstücksflocken;céréales|corn flakes;Cornflakes;🥣
 Marmelade|Konfitüre;confiture;Gebeess|Gebeesser;🫙
 Honig;;Hunneg|Hunneger;🍯
 Nutella|Schokocreme|Nussnougatcreme;pâte à tartiner|nutella;Schockelasbotter;🍫
-Erdnussbutter;beurre de cacahuète;;🥜
+Erdnussbutter;beurre de cacahuète;Erdnossbotter?;🥜
 Kaffee;café;Kaffi
 Kaffeebohnen;café en grains;Kaffisboun|Kaffisbounen
 Kaffeepads|Kaffeekapseln|Kapseln;capsules de café|dosettes;Kapselen|Kapsel
@@ -800,7 +800,7 @@ Bonbons|Süßigkeiten;bonbons|friandises;Bonbonen|Genaschels|Geschneeks;🍬
 Kaugummi;chewing-gum;Knätsch|Knätschen|Knätschgummi|Knätschgummien
 Müsliriegel;barres de céréales;Müüslirigel|Müüslirigelen
 Zuckersirup|Sirup;sirop;Sirop|Siropen
-Ahornsirup;sirop d'érable;;🍁
+Ahornsirup;sirop d'érable;Siirop?;🍁
 Gemahlener Kaffee;café moulu;Gemuelene Kaffi?;☕
 Entkoffeinierter Kaffee;café décaféiné;Kaffi ouni Koffein?;☕
 Pfefferminztee;infusion menthe;Péckelmënztéi?;🌿
@@ -841,7 +841,7 @@ Erdnüsse;cacahuètes;Afennoss|Afennëss|Kakuett|Kakuetten;🥜
 Cracker;crackers;
 Popcorn;pop-corn;Popcorn;🍿
 Nachos|Tortilla-Chips;tortillas chips|nachos;
-Studentenfutter;mélange de fruits secs;;🥜
+Studentenfutter;mélange de fruits secs;Studentefudder?;🥜
 Kekse (Snack);biscuits apéritif;;🍪
 Paprikachips;chips paprika;;🥔
 Chips gesalzen;chips nature;Chips mat Salz?;🥔
@@ -858,13 +858,13 @@ Beef Jerky;viande séchée;;🥩
 Proteinriegel;barres protéinées;Proteinriggelen?;💪
 `,
 getraenke: `
-Tomatensaft;jus de tomate;;🧃
-Traubensaft;jus de raisin;;🧃
+Tomatensaft;jus de tomate;Tomatejus?;🧃
+Traubensaft;jus de raisin;Drauwejus?;🧃
 Kokoswasser;eau de coco;;🥥
-Malzbier;bière de malt;;🍺
+Malzbier;bière de malt;Malzbéier?;🍺
 Radler;panaché;Panaché;🍺
 Cidre;cidre;Viz|Äppelviz
-Portwein;porto;;🍷
+Portwein;porto;Portwäin?;🍷
 Sherry;xérès;;🍷
 Pastis;pastis;Pastis;🥃
 Mirabellenschnaps|Schnaps;eau-de-vie|mirabelle;Drëpp|Mirabellendrëpp|Mirabellendrëppen|Drëppen;🥃
@@ -872,19 +872,19 @@ Sprudelwasser (Kasten);caisse d'eau;;💧
 Leergut;vidanges|bouteilles consignées;Vidange;♻️
 Wasser|Mineralwasser;eau|eau minérale;Waasser|Mineralwaasser;💧
 Sprudelwasser;eau gazeuse|eau pétillante;Spruddelwaasser;💧
-Stilles Wasser;eau plate;;💧
+Stilles Wasser;eau plate;Waasser ouni Kuelesaier?;💧
 Saft;jus;Jus|Saaft;🧃
 Orangensaft;jus d'orange;Orangëjus;🧃
 Apfelsaft;jus de pomme;Äppeljus;🧃
-Apfelschorle;jus de pomme pétillant;;🧃
-Multivitaminsaft;jus multivitaminé;;🧃
+Apfelschorle;jus de pomme pétillant;Äppelschorle?;🧃
+Multivitaminsaft;jus multivitaminé;Multivitaminjus?;🧃
 Cola;coca|coca-cola|cola;Cola
 Limonade|Limo;limonade|soda;Limonad
 Eistee;thé glacé|ice tea;Icetea
 Energy Drink;boisson énergisante;
 Sirup (Getränk);sirop;
 Bier;bière;Béier;🍺
-Alkoholfreies Bier;bière sans alcool;;🍺
+Alkoholfreies Bier;bière sans alcool;Béier ouni Alkohol?;🍺
 Wein;vin;Wäin|Wäiner;🍷
 Rotwein;vin rouge;Roude Wäin;🍷
 Weißwein;vin blanc;Wäisse Wäin;🍷
@@ -930,9 +930,9 @@ Sangria;;;🍷
 Glühwein;vin chaud;Glüwäin;🍷
 `,
 drogerie: `
-Lippenpflege|Labello;baume à lèvres|stick lèvres;;💄
-Gesichtscreme;crème visage;
-Haargel;gel cheveux;
+Lippenpflege|Labello;baume à lèvres|stick lèvres;Lëppebalsam?;💄
+Gesichtscreme;crème visage;Gesiichtscrème?
+Haargel;gel cheveux;Hoergel?
 Haarspray;laque;Hoerlack|Hoerlacker|Hoerlacken|Lack|Lacker|Lacken
 Haarfarbe;coloration;Hoerfaarf|Hoerfaarwen
 Nagelfeile;lime à ongles;;💅
@@ -948,15 +948,15 @@ Küchenrolle|Küchenpapier;essuie-tout|papier absorbant;Kichepabeier;🧻
 Zahnpasta;dentifrice;Zännseef|Zännseefen|Zanpasta|Zanpastaen;🪥
 Kinderzahnpasta;dentifrice pour enfants|dentifrice enfant;Kannerzännseef?|Kannerzanpasta?|Kannerzännpasta?;🪥
 Zahnbürste|Zahnbürsten;brosse à dents;Zännbiischt|Zännbiischten;🪥
-Zahnseide;fil dentaire;
-Mundspülung;bain de bouche;
+Zahnseide;fil dentaire;Zännseid?
+Mundspülung;bain de bouche;Mondwaasser?
 Duschgel;gel douche;Duschgel|Duschgellen
 Shampoo;shampooing|shampoing;Shampoing|Shampoingen
 Spülung|Haarspülung;après-shampooing;Chasse|Chassen
 Seife|Handseife;savon;Seef;🧼
 Deo|Deodorant;déodorant|déo;Deo
 Rasierer|Rasierklingen;rasoirs|lames de rasoir;Gillette|Gilletten;🪒
-Rasierschaum;mousse à raser;;🪒
+Rasierschaum;mousse à raser;Raséierschaum?;🪒
 Handcreme|Bodylotion|Körpercreme;crème pour les mains|lait corporel;
 Sonnencreme;crème solaire;Sonnecrème|Sonnecrèmen
 Wattestäbchen;cotons-tiges;Ouerestäbchen|Ouerestäbercher
@@ -964,7 +964,7 @@ Wattepads;cotons démaquillants;
 Binden;serviettes hygiéniques;
 Tampons;tampons;Tampon|Tamponen
 Pflaster;pansements;Plooschter|Plooschteren;🩹
-Haargummis;élastiques à cheveux;
+Haargummis;élastiques à cheveux;Hoergummien?
 Kontaktlinsenmittel;produit lentilles;
 Schmerztabletten|Paracetamol;paracétamol|antidouleur;Aspegic|Aspegicken|Aspirin|Aspirinnen|Aspro|Asproen;💊
 Nagellackentferner;dissolvant;Dissolvant|Dissolvanten|Nagellackentferner;💅
@@ -988,27 +988,27 @@ haushalt: `
 Spülbürste;brosse vaisselle;Spullbiischt|Spullbiischten
 Besen;balai;Biesem|Biesemen|Biischt|Biischten|Kierbiischt|Kierbiischten;🧹
 Wischmopp|Mopp;serpillère|balai serpillère;Mopp|Moppen
-Staubsaugerbeutel;sacs aspirateur;
+Staubsaugerbeutel;sacs aspirateur;Staubsaugerbeidelen?
 Kalkreiniger;anti-calcaire;
 Backofenreiner|Backofenspray;nettoyant four;
-Ofenanzünder|Grillanzünder;allume-feu;;🔥
+Ofenanzünder|Grillanzünder;allume-feu;Grillanzënner?;🔥
 Wäscheklammern;pinces à linge;Klam|Klamen|Klamer|Klameren
 Kleiderbügel;cintres;
-Pfandflaschen;bouteilles consignées (vides);;♻️
+Pfandflaschen;bouteilles consignées (vides);Eidel Fläschen zréck?;♻️
 Schuhcreme;cirage;Schongwichs|Schongwichsen|Wichs|Wichsen;👞
 Geschenkpapier;papier cadeau;Kaddospabeier|Kaddospabeieren;🎁
 Briefmarken;timbres;Käppchen|Käppercher|Timber|Timberen;✉️
 Spülmittel;liquide vaisselle;Spullmëttel|Spullmëttelen
-Spülmaschinentabs|Tabs;pastilles lave-vaisselle|tablettes lave-vaisselle;
-Klarspüler;liquide de rinçage;
-Spülmaschinensalz;sel lave-vaisselle;
+Spülmaschinentabs|Tabs;pastilles lave-vaisselle|tablettes lave-vaisselle;Spullmaschinnstabletten?
+Klarspüler;liquide de rinçage;Klorspullmëttel?
+Spülmaschinensalz;sel lave-vaisselle;Spullmaschinnssalz?
 Waschmittel;lessive;Wäschmëttel|Wäschpolver|Wäschmëttelen;🧺
 Weichspüler;adoucissant;;🧺
 Fleckentferner;détachant;Fleckewaasser;🧺
-Allzweckreiniger;nettoyant multi-usage;
-Glasreiniger;nettoyant vitres;
-Badreiniger;nettoyant salle de bain;
-WC-Reiniger;nettoyant WC|gel WC;
+Allzweckreiniger;nettoyant multi-usage;Allzweckbotzmëttel?
+Glasreiniger;nettoyant vitres;Fënsterbotzmëttel?
+Badreiniger;nettoyant salle de bain;Buedzëmmerbotzmëttel?
+WC-Reiniger;nettoyant WC|gel WC;Toilettebotzmëttel?
 Entkalker;détartrant;
 Bleiche;eau de javel;Javel?
 Schwämme|Schwamm;éponges|éponge;Schwämm|Schwamp;🧽
@@ -1017,19 +1017,19 @@ Mikrofasertücher;chiffons microfibre;;🧽
 Müllbeutel|Mülltüten;sacs poubelle;Dreckstuten|Dreckstut;🗑️
 Gelbe Säcke|Blaue Säcke|Valorlux;sacs Valorlux|sacs bleus;Valorlux-Säck?;🗑️
 Alufolie;papier aluminium|papier alu;Sëlwerpabeier
-Frischhaltefolie;film alimentaire;
-Gefrierbeutel;sacs congélation;
+Frischhaltefolie;film alimentaire;Frëschhaltfolie?
+Gefrierbeutel;sacs congélation;Gefréierbeidelen?
 Butterbrotpapier;papier sulfurisé;
 Batterien;piles;Batterien|Batterie;🔋
 Glühbirne|Leuchtmittel;ampoule;;💡
 Kerzen;bougies;Käerzen|Käerz;🕯️
 Streichhölzer;allumettes;Fixfeier;🔥
 Servietten;serviettes|serviettes en papier;Zerwéit|Zerwéiten
-Pappteller;assiettes en carton;
-Grillkohle;charbon de bois;;🔥
+Pappteller;assiettes en carton;Pabeierstellere?
+Grillkohle;charbon de bois;Holzkuel?;🔥
 Gefrierdosen|Dosen;boîtes de conservation;
 Handschuhe (Putz);gants de ménage;Händsch|Händschen;🧤
-Duftkerze|Raumduft;désodorisant;;🕯️
+Duftkerze|Raumduft;désodorisant;Raumspray?;🕯️
 Insektenspray;insecticide;Insektegëft|Insektegëfter|Insektizid|Insektiziden;🦟
 Klebeband;ruban adhésif|scotch;Pech|Pechpabeier|Scotch|Tape
 Waschmittel-Caps;capsules de lessive;Wäschpods?;👕
@@ -1058,7 +1058,7 @@ Streusalz;sel de déneigement;Streesalz;❄️
 Scheibenwischwasser;lave-glace;Scheiweflëssegkeet?;🚗
 `,
 baby: `
-Babyshampoo;shampooing bébé;
+Babyshampoo;shampooing bébé;Puppelchesshampoing?
 Fläschchen;biberon;Biberon|Biberonen|Fläsch|Fläschen
 Badewasser-Zusatz;bain bébé;
 Windeln;couches;Wëndelen
@@ -1066,7 +1066,7 @@ Feuchttücher;lingettes;Lingetten?|Fiicht Dicher?
 Babybrei|Gläschen;petits pots;Kippchen|Kippercher
 Babymilch|Pre-Milch;lait infantile|lait bébé;
 Schnuller;tétine;Suckel|Suckelen
-Babycreme|Wundschutzcreme;crème change;
+Babycreme|Wundschutzcreme;crème change;Wonnecrème?
 Baby-Feuchttücher;lingettes bébé;Puppelchesdicher?;🧻
 Babysnacks;biscuits bébé;Puppelchessnacks?;🍪
 Quetschies;gourdes de compote;Uebstpüree-Täschelcher?;🍏
@@ -1082,12 +1082,12 @@ tier: `
 Katzenleckerli;friandises chat;;🐱
 Hundeleckerli;friandises chien;;🐶
 Kauknochen;os à mâcher;;🦴
-Fischfutter;nourriture poissons;;🐠
+Fischfutter;nourriture poissons;Fëschfudder?;🐠
 Katzenfutter;nourriture pour chats|croquettes chat;Kazefudder?;🐱
 Hundefutter;nourriture pour chiens|croquettes chien;Hondsfudder?;🐶
-Katzenstreu;litière;;🐱
+Katzenstreu;litière;Kazestreisel?;🐱
 Leckerli|Tiersnacks;friandises pour animaux;Leckerli|Leckerlien
-Vogelfutter;graines pour oiseaux;;🐦
+Vogelfutter;graines pour oiseaux;Vulleffudder?;🐦
 Katzentrockenfutter;croquettes pour chat;Dréchent Kazefudder?;🐱
 Katzennassfutter;pâtée pour chat;Kazefudder an Dosen?;🐱
 Katzensnacks;friandises pour chat;Kazesnacks?;🐱
