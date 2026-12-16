@@ -139,15 +139,20 @@ await api("abgleich", { token: tom.token, aenderungen: [
   { cid: "t1", art: "liste", id: "tomliste", felder: { name: "Toms geteilte" }, at: T },
   { cid: "t2", art: "liste", id: "tomprivat", felder: { name: "Toms private", privat: true }, at: T },
   { cid: "t3", art: "artikel", id: "t3", felder: { liste: "tomprivat", name: "Schraube" }, at: T },
+  { cid: "t4", art: "liste", id: "haupt", felder: { name: "Einkauf", art: "einkauf" }, at: T },
+  { cid: "t5", art: "artikel", id: "t5", felder: { liste: "haupt", name: "Bier" }, at: T },
 ] });
 const e2 = await api("einladen", { token: L });
 const tomNeu = await api("beitreten", { token: tom.token, code: e2.code });
 gleich(tomNeu.haushalt.id, laurent.haushalt.id, "Tom beigetreten");
 r = await api("abgleich", { token: tom.token, seit: 0 });
 ok(r.eintraege.some(e => e.id === "tomprivat" && !e.weg) && r.eintraege.some(e => e.id === "t3"), "Privates zieht mit");
-ok(!r.eintraege.some(e => e.id === "tomliste"), "Geteiltes bleibt im alten (leeren) Haushalt — und ist gelöscht");
+ok(r.eintraege.some(e => e.id === "tomliste" && !e.weg), "war allein: Geteiltes zieht auch mit");
 ok(!env.DB._db.prepare("SELECT 1 FROM haushalte WHERE id = ?").get(tom.haushalt.id), "leerer Haushalt gelöscht");
 ok(r.eintraege.some(e => e.id === "haupt"), "Tom sieht gemeinsame Liste");
+gleich(r.eintraege.find(e => e.id === "t5")?.daten.liste, "haupt", "Toms Hauptliste geht in der gemeinsamen auf");
+gleich(r.eintraege.filter(e => e.id === "haupt").length, 1, "nur eine Hauptliste");
+gleich(r.eintraege.find(e => e.id === "haupt").daten._von, laurent.ich.id, "gemeinsame Hauptliste bleibt");
 // Anna sieht Toms private Liste nicht
 ra = await api("abgleich", { token: A, seit: 0 });
 ok(ra.eintraege.find(e => e.id === "tomprivat").weg, "Toms Privates bleibt privat");
@@ -254,6 +259,12 @@ gleich(gesendet.length, 1, "an Anna (Laurents Abo ist weg)");
 gleich(await W.erinnern(env.DB, T + 3600e3), 0, "nur einmal");
 r = await api("abgleich", { token: L, seit: 0 });
 gleich(r.eintraege.find(e => e.id === "ferien").daten.erinnert, "2026-12-20", "erinnert vermerkt");
+
+// „bis“ morgen → Mitteilung am Vortag, einmal
+gesendet.length = 0;
+await api("abgleich", { token: L, aenderungen: [{ cid: "b1", art: "artikel", id: "torte", felder: { liste: "haupt", name: "Torte", bis: "2026-12-21" }, at: T }] });
+gleich(await W.erinnern(env.DB, T + 2 * 3600e3), 1, "bis-Artikel am Vortag");
+gleich(await W.erinnern(env.DB, T + 3 * 3600e3), 0, "bis-Artikel nur einmal");
 
 // --- fetch-Rahmen ---
 const res = await W.default.fetch(new Request("https://x/api/abgleich", { method: "POST", body: "{kaputt" }), env);

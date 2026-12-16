@@ -90,11 +90,15 @@ async function codeEinloesen(db, code, art, jetzt) {
 }
 
 // Wechsel in einen anderen Haushalt: was nur dem Nutzer gehört (vis = seine id), zieht mit.
-async function umziehen(db, nutzer, neuHh) {
+// War er allein, zieht alles mit; was es im Ziel schon gibt (Hauptliste „haupt“, gleiches Produkt),
+// bleibt dort — Artikel der alten Hauptliste landen so in der gemeinsamen.
+async function umziehen(db, nutzer, neuHh, alles = false) {
   const alt = nutzer.hh;
   if (alt === neuHh) return;
   const seq = await naechsteSeq(db);
-  const eigene = await db.prepare("SELECT art, id FROM ents WHERE hh = ?1 AND vis = ?2").bind(alt, nutzer.id).all();
+  const eigene = alles
+    ? await db.prepare("SELECT art, id FROM ents WHERE hh = ?1").bind(alt).all()
+    : await db.prepare("SELECT art, id FROM ents WHERE hh = ?1 AND vis = ?2").bind(alt, nutzer.id).all();
   for (const e of eigene.results) {
     // gleiche id im Ziel gibt es praktisch nicht (Zufalls-ids); sicherheitshalber überspringen
     await db.prepare("UPDATE OR IGNORE ents SET hh = ?1, seq = ?2 WHERE hh = ?3 AND art = ?4 AND id = ?5").bind(neuHh, seq, alt, e.art, e.id).run();
@@ -302,6 +306,16 @@ export async function erinnern(db, jetzt) {
     await db.prepare("UPDATE ents SET daten = ?1, seq = ?2 WHERE hh = ?3 AND art = 'liste' AND id = ?4").bind(JSON.stringify(daten), await naechsteSeq(db), z.hh, z.id).run();
     n++;
   }
+  // Artikel mit „bis“-Datum: am Vortag eine Mitteilung (einmal je Artikel und Datum)
+  const morgen = tagLux(jetzt + 86400e3);
+  const bis = await db.prepare("SELECT hh, id, vis, daten FROM ents WHERE art = 'artikel' AND json_extract(daten, '$.bis') = ?1 AND COALESCE(json_extract(daten, '$.geloescht'), 0) = 0 AND json_extract(daten, '$.erledigt') IS NULL").bind(morgen).all();
+  for (const z of bis.results) {
+    if (!(await einmal(db, `bis:${z.hh}:${z.id}:${morgen}`, 1e15, jetzt))) continue;
+    const d = JSON.parse(z.daten);
+    const wer = z.vis ? [z.vis] : (await db.prepare("SELECT id FROM nutzer WHERE hh = ?1").bind(z.hh).all()).results.map(r => r.id);
+    await senden(db, wer, { titel: "Morgen gebraucht: " + d.name, text: "Steht jetzt oben bei Dringend." });
+    n++;
+  }
   return n;
 }
 
@@ -362,7 +376,7 @@ export async function bearbeiten(was, body, env, jetzt = Date.now()) {
       if (hh === ich.hh) return rahmen(db, ich);
       const andere = await db.prepare("SELECT COUNT(*) AS n FROM nutzer WHERE hh = ?1 AND id != ?2").bind(ich.hh, ich.id).first();
       if (andere.n > 0 && !body.trotzdem) throw new Fehler("schon_im_haushalt");
-      await umziehen(db, ich, hh);
+      await umziehen(db, ich, hh, andere.n === 0);
       return rahmen(db, { ...ich, hh });
     }
     case "verlassen": { // eigener neuer Haushalt, private Listen ziehen mit
