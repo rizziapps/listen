@@ -230,8 +230,8 @@ Würstchen|Wiener;saucisses|knacks;Wierschtercher?|Wüürschtercher?;🌭
 Grillwurst|Bratwurst;saucisses à griller;Grillwurscht|Grillwurschten;🌭
 Mettwurst;saucisse fumée;Mettwurscht|Mettwurschten
 Wurst|Aufschnitt;charcuterie;Wurscht|Charcuterie
-Schinken|Kochschinken;jambon|jambon blanc;Ham|Hamen;🍖
-Rohschinken;jambon cru|jambon sec;gereechten Ham?
+Schinken|Kochschinken;jambon|jambon blanc;Ham|Hamen|gekachten Ham;🍖
+Rohschinken;jambon cru|jambon sec;réi Ham
 Salami;salami;Salami|Salamien
 Speck;lardons|lard|bacon;Speck;🥓
 Leberwurst;pâté de foie;Liewerwurscht|Liewerwurschten|Groen Drot

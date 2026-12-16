@@ -12,9 +12,11 @@ nur, wenn jemand genau dieses Wort für etwas anderes benutzt.
 2. die Liste **„Gestrichen“**: dort stand ein Wort von Claude, das LOD schreibt es anders. Benutzt ihr
    trotzdem Claudes Wort (z. B. „Kugomer“), sagt es — es kommt dann wieder dazu.
 
+**Réi Ham** (Rohschinken) und **gekachten Ham** (Kochschinken): vom Nutzer entschieden, 16.12.2026 (LOD-Beispiel bei „Ham“).
+
 **Miel = Mehl** (entschieden 16.12.2026). Das französische „miel“ (Honig) ist darum nicht im Katalog.
 
-## 1. Nicht im LOD — bitte prüfen (16)
+## 1. Nicht im LOD — bitte prüfen (15)
 
 | Deutsch | Französisch | Luxemburgisch (Claude) | stimmt? / richtig wäre |
 |---|---|---|---|
@@ -24,7 +26,6 @@ nur, wenn jemand genau dieses Wort für etwas anderes benutzt.
 | Reibekäse | fromage râpé | geriwwe Kéis | |
 | Raclettekäse | fromage à raclette | Racletteskéis | |
 | Würstchen | saucisses | Wierschtercher, Wüürschtercher | |
-| Rohschinken | jambon cru | gereechten Ham | |
 | Haferflocken | flocons d'avoine | Huewerflakelen | |
 | Gummibärchen | oursons | Gummibierercher | |
 | Prosecco | prosecco | Prosecco | |
