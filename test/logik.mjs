@@ -292,7 +292,7 @@ gleich(L.strichcodeSvg("ä"), "", "nicht zeichenbar → leer");
 // Fertige Listen luxemburgisch (vom Nutzer, 16.12.2026), alte deutsche einmal umgestellt — Geändertes bleibt
 { const fe = L.FERTIGE.find(f => f.id === "ferien");
   gleich(L.parseEingabe(fe.text).length, L.parseEingabe(fe.textDe).length, "Vakanz: gleich viele Einträge wie die deutsche Fassung");
-  gleich(L.parseEingabe(L.fertigeText(L.FERTIGE[0], K)).slice(0, 3).map(x => x.name), ["Mëllech", "Brout", "Eeër"], "Wocheakaf luxemburgisch");
+  gleich(L.parseEingabe(L.fertigeText(L.FERTIGE[0], K)).slice(0, 3).map(x => x.name), ["Mëllech", "Brout", "Eeër"], "Wochenakaf luxemburgisch");
   const Da = L.leererStand(), t0 = 1;
   L.lokalAendern(Da, "liste", "f-woche", { name: "Wocheneinkauf", art: "vorlage" }, t0);
   L.lokalAendern(Da, "artikel", "f-woche-0", { liste: "f-woche", name: "Milch" }, t0);
@@ -300,8 +300,12 @@ gleich(L.strichcodeSvg("ä"), "", "nicht zeichenbar → leer");
   L.lokalAendern(Da, "liste", "f-ferien", { name: "Unsere Ferien", art: "pack" }, t0);
   L.lokalAendern(Da, "artikel", "f-ferien-0", { liste: "f-ferien", name: "Ausweis oder Reisepass" }, t0);
   const u = L.fertigeUmstellen(Da, K).map(([art, id, f]) => id + "=" + (f.name));
-  gleich(u, ["f-woche=Wocheakaf", "f-woche-0=Mëllech", "f-ferien-0=Identitéitskaart oder Pass"], "Umstellen: nur Unverändertes");
-  gleich(L.fertigeAnlegen(Da, K, 2).filter(([art]) => art === "liste").map(([, id]) => id), ["f-grill"], "Anlegen: nur was fehlt"); }
+  gleich(u, ["f-woche=Wochenakaf", "f-woche-0=Mëllech", "f-ferien-0=Identitéitskaart oder Pass"], "Umstellen: nur Unverändertes");
+  gleich(L.fertigeAnlegen(Da, K, 2).filter(([art]) => art === "liste").map(([, id]) => id), ["f-grill"], "Anlegen: nur was fehlt");
+  const Db = L.leererStand();
+  L.lokalAendern(Db, "liste", "f-woche", { name: "Wocheakaf", art: "vorlage" }, t0);
+  L.lokalAendern(Db, "artikel", "f-woche-0", { liste: "f-woche", name: "Mëllech" }, t0);
+  gleich(L.fertigeUmstellen(Db, K).map(([art, id, f]) => id + "=" + f.name), ["f-woche=Wochenakaf"], "Wocheakaf (Fassung zb) → Wochenakaf"); }
 
 console.log(`${n - fehler}/${n} in Ordnung · Katalog ${K.eintraege.length} Artikel, ${K.eintraege.reduce((s, e) => s + e.unsicher.length, 0)} unsichere luxemburgische Wörter`);
 if (GEGEN) { console.log(fehler ? "Gegenprobe: schlägt an ✓" : "Gegenprobe: schlägt NICHT an ✗"); process.exit(fehler ? 0 : 1); }

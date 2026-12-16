@@ -139,8 +139,8 @@ mit `open` löst auch `toggle` aus; der Zeitpunkt wird dann nicht neu gesetzt. A
   Vorher je Sprache eine Zeile, mitten im Wort aber nur eine → „Drénkyoghurt“ fehlte bei „jogurt“. Der Scanner nimmt
   ebenfalls das luxemburgische Wort. Keine Spracheinstellung (Grundregel: nicht zu kompliziert); bei Bedarf je Handy nachrüsten.
   Selbst Getipptes und „Oft gekauft“ bleiben, wie sie eingetragen wurden; die fertigen Vorlagen sind deutsch angelegt.
-- **Fertige Listen luxemburgisch** (vom Nutzer, 16.12.2026, Fassung zb): Wocheakaf, Vakanz, Grillowend. Einkaufs-Vorlagen
+- **Fertige Listen luxemburgisch** (vom Nutzer, 16.12.2026, Fassung zb): Wochenakaf, Vakanz, Grillowend. Einkaufs-Vorlagen
   stehen deutsch im Code und gehen beim Anlegen über den Katalog (`fertigeText`); die Packliste Vakanz ist von Hand übersetzt,
-  jedes Wort im LOD (nur die Listennamen Wocheakaf/Grillowend nicht, zusammengesetzt). Schon angelegte deutsche Listen stellt
-  `fertigeUmstellen` einmal je Handy um (`D.fertigeLb`), nur Namen, die noch wie angelegt heißen (`nameDe`/`textDe`, gleiche
+  jedes Wort im LOD (nur die Listennamen Wochenakaf/Grillowend nicht, zusammengesetzt). Schon angelegte deutsche Listen stellt
+  `fertigeUmstellen` einmal je Handy um (`D.fertigeLb` = 2; Fassung zc benannte „Wocheakaf“ in „Wochenakaf“ um, vom Nutzer — `nameAlt`), nur Namen, die noch wie angelegt heißen (`nameDe`/`textDe`, gleiche
   Reihenfolge — Test). `OFT_START` (Startvorschläge „Oft gekauft“) ebenfalls luxemburgisch.

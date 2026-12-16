@@ -66,7 +66,7 @@ await A.click("#neu");
 for (const c of "2 l Milch, Gromp") { await A.keyboard.type(c); await sync(A); }
 ok(await A.inputValue("#neu") === "2 l Milch, Gromp", "Text bleibt beim Neuzeichnen");
 ok(await A.evaluate(() => document.activeElement.id) === "neu", "Fokus bleibt");
-ok((await texte(A, "#vorschlag .vzeile")).some(t => /^\P{L}*Gromperen\b/u.test(t)), "Vorschlag Luxemburgisch (wie in der Vorlage Wocheakaf)");
+ok((await texte(A, "#vorschlag .vzeile")).some(t => /^\P{L}*Gromperen\b/u.test(t)), "Vorschlag Luxemburgisch (wie in der Vorlage Wochenakaf)");
 await A.locator("#vorschlag .vzeile", { hasText: /^\P{L}*Gromperen/u }).first().click();
 ok(await A.evaluate(() => document.activeElement.id) === "neu", "nach Vorschlag weitertippen");
 let nm = await namen(A);
@@ -234,15 +234,15 @@ ok(!(await A.evaluate(() => document.body.classList.contains("offen"))), "✕ sc
 // Fertige Listen stehen von Anfang an da, je einmal, auch bei Anna (vom Nutzer, 16.12.2026)
 await sync(A); await sync(B); await sync(A);
 const lnamen = async p => (await texte(p, ".listzeile .name"));
-ok((await lnamen(A)).filter(n => ["Wocheakaf", "Vakanz", "Grillowend"].includes(n)).length === 3, "drei fertige Listen da: " + (await lnamen(A)));
+ok((await lnamen(A)).filter(n => ["Wochenakaf", "Vakanz", "Grillowend"].includes(n)).length === 3, "drei fertige Listen da: " + (await lnamen(A)));
 await B.click("nav [data-tab=listen]");
-ok((await lnamen(B)).filter(n => ["Wocheakaf", "Vakanz", "Grillowend"].includes(n)).length === 3, "bei Anna dieselben, nicht doppelt: " + (await lnamen(B)));
+ok((await lnamen(B)).filter(n => ["Wochenakaf", "Vakanz", "Grillowend"].includes(n)).length === 3, "bei Anna dieselben, nicht doppelt: " + (await lnamen(B)));
 await B.click("nav [data-tab=einkaufen]");
 await A.click(".listzeile:has-text('Grillowend')");
 ok((await namen(A)).includes("Holzkuel") && (await namen(A)).length >= 15, "Grillowend mit Einträgen (luxemburgisch)");
 await A.click("[data-act=listenZurueck]");
 // Vorlage: Notiz sichtbar und geht mit in den Einkauf (vom Nutzer, 16.12.2026: „Tranchen“ am Käse fehlte)
-await A.click(".listzeile:has-text('Wocheakaf')");
+await A.click(".listzeile:has-text('Wochenakaf')");
 await A.click("#koerper .zeile:has-text('Kéis') .name");
 await A.locator("#bNotiz").pressSequentially("Tranchen");
 await A.click("#blatt .blattkopf [data-act=blattZu]");
