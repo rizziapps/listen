@@ -232,7 +232,7 @@ select.textfeld{appearance:none;-webkit-appearance:none}
 <script>
 "use strict";
 /* ===================== Logik ===================== (kein DOM bis „Oberfläche“; Test: node test/logik.mjs) */
-const FASSUNG = "16.12.2026 k";
+const FASSUNG = "16.12.2026 l";
 // Adresse des Cloudflare-Workers (worker/ANLEITUNG.md). Leer = alles nur auf diesem Handy.
 const WORKER_URL = "https://listen.rjtp6r9s9h.workers.dev";
 
@@ -577,12 +577,14 @@ function vorschlaege(D, K, text, listeIds, max = 8) {
   const treffer = w => { const x = norm(w); return x.startsWith(n) || x.includes(" " + n); };
   const eigene = Object.entries(produkte(D)).filter(([, p]) => lebt(p) && p.name && treffer(p.name))
     .sort((a, b) => (b[1].n || 0) - (a[1].n || 0));
-  for (const [key, p] of eigene) if (!out.has(key)) out.set(key, { name: p.name, key, abt: abteilung(K, produkte(D), p.name, key), steht: offen.has(key), eigen: true });
+  // Je Produkt ein Vorschlag je Sprache (vom Nutzer, 16.12.2026: „toilett…“ zeigte nur das deutsche Wort, nicht Toilettëpabeier)
+  const sprache = (key, wort) => { const e = K && K.nachId.get(key); const w = norm(wort); return !e ? "x" : e.lb.some(x => norm(x) === w) ? "lb" : e.fr.some(x => norm(x) === w) ? "fr" : "de"; };
+  for (const [key, p] of eigene) { const k = key + "|" + sprache(key, p.name); if (!out.has(k)) out.set(k, { name: p.name, key, abt: abteilung(K, produkte(D), p.name, key), steht: offen.has(key), eigen: true }); }
   if (K) {
     const kat = [];
     for (const [term, { e, wort }] of K.index) if (term.startsWith(n) || term.includes(" " + n)) kat.push({ term, e, wort });
     kat.sort((a, b) => (a.term.startsWith(n) ? 0 : 1) - (b.term.startsWith(n) ? 0 : 1) || a.term.length - b.term.length);
-    for (const { e, wort } of kat) if (!out.has(e.id)) out.set(e.id, { name: wort, key: e.id, abt: e.abt, steht: offen.has(e.id) });
+    for (const { e, wort } of kat) { const k = e.id + "|" + sprache(e.id, wort); if (!out.has(k)) out.set(k, { name: wort, key: e.id, abt: e.abt, steht: offen.has(e.id) }); }
   }
   return [...out.values()].slice(0, max);
 }

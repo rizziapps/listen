@@ -202,6 +202,8 @@ gleich([e.doppelt.length, e.neu[0]?.felder.laden], [1, undefined], "Packliste: n
 const vs = L.vorschlaege(D, K, "pom", new Set(["haupt", "west"]));
 ok(vs.some(x => x.key === "obst:apfel") && vs.some(x => x.key === "obst:kartoffeln" && x.steht), "Vorschläge in allen Sprachen, „steht schon drauf“");
 ok(L.vorschlaege(D, K, "Grom", new Set(["west"]))[0].name.startsWith("Gromper"), "Luxemburgisch vorgeschlagen");
+{ const vt = L.vorschlaege(L.leererStand(), K, "toilett", new Set()).map(x => x.name); ok(vt.includes("Toilettenpapier") && vt.includes("Toilettëpabeier"), "„toilett“: Deutsch und Luxemburgisch: " + vt); }
+{ const vm = L.vorschlaege(L.leererStand(), K, "milch", new Set()).filter(x => x.key === "milch:milch").length; gleich(vm, 1, "„milch“: Milch nur einmal (gleiches Wort)"); }
 
 // --- Abgleich auf dem Handy ---
 D = L.leererStand(); D.ich = { id: "u1" };
