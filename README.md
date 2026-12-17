@@ -10,4 +10,4 @@ Kundenkarten, Mitteilungen im Haushalt. Eine HTML-Datei, Server als Cloudflare-W
 - Luxemburgisch prüfen: [docs/KATALOG-LB.md](docs/KATALOG-LB.md)
 - Katalog: 448 der 1066 Artikel stammen aus dem Katalog von [akaf.lu](https://akaf.lu), mit Erlaubnis des Betreibers.
 
-Fremder Code: `vendor/zxing-wasm-reader.js` und `vendor/zxing_reader.wasm` — [zxing-wasm](https://github.com/Sec-ant/zxing-wasm) 3.1.9 (MIT) mit [zxing-cpp](https://github.com/zxing-cpp/zxing-cpp) (Apache-2.0).
+Fremder Code: `vendor/zxing-wasm-reader.js` und `vendor/zxing_reader.wasm` — [zxing-wasm](https://github.com/Sec-ant/zxing-wasm) 3.1.9 (MIT) mit [zxing-cpp](https://github.com/zxing-cpp/zxing-cpp) (Apache-2.0). QR-Codes zeichnet `vendor/qrcode.js` — [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) 2.0.4 (MIT, Kazuhiko Arase).

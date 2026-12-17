@@ -377,6 +377,16 @@ ok(await A.locator("#gross.da").count() === 0, "beim Anordnen öffnet keine Kart
 await A.click("[data-act=kartenAnordnen]");
 await sync(A); await sync(B); await B.click("nav [data-tab=listen]"); await B.click("nav [data-tab=karten]");
 ok((await kreihe(B)).join() === "Cactus,Aldi", "Reihenfolge auf dem anderen Handy: " + await kreihe(B));
+// QR-Code (vom Nutzer, 17.12.2026: IKEA)
+await A.click("[data-act=karteNeu]");
+await A.locator("#kLaden").pressSequentially("IKEA");
+await A.locator("#kNummer").pressSequentially("6275980123456789");
+await A.click("#kFormat [data-w=qr]");
+await A.click("[data-act=karteSpeichern]");
+await A.click(".kkachel:has-text('IKEA')");
+ok(await A.locator("#gross.da svg[data-qr]").count() === 1, "IKEA-Karte als QR-Code");
+if (BILDER) await A.screenshot({ path: BILDER + "/6-qr.png" });
+await A.click("[data-act=grossZu]");
 
 // ---------- Packliste ----------
 await A.click("nav [data-tab=listen]");

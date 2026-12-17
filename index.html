@@ -239,11 +239,12 @@ select.textfeld{appearance:none;-webkit-appearance:none}
 <div id="gross"><button class="zu" data-act="grossZu" aria-label="Schließen">✕</button><div class="laden" id="grossLaden"></div><div class="bez" id="grossBez"></div><div id="grossCode"></div><div class="nummer" id="grossNummer"></div><div class="tipp">Kasse liest nicht? Helligkeit im Kontrollzentrum ganz hochziehen. Der Bildschirm bleibt an, solange die Karte offen ist.</div></div>
 <div id="scanner"><video id="scanVideo" playsinline muted autoplay></video><div class="rahmen"><div class="strich"></div></div><div class="scanunten"><div id="scanText">Strichcode in den Rahmen halten</div><div class="reihe"><button class="knopf zwei" data-act="scanTippen">Nummer tippen</button><button class="knopf" data-act="scanZu">Abbrechen</button></div></div></div>
 
+<script src="vendor/qrcode.js"></script>
 <script src="katalog.js"></script>
 <script>
 "use strict";
 /* ===================== Logik ===================== (kein DOM bis „Oberfläche“; Test: node test/logik.mjs) */
-const FASSUNG = "17.12.2026 c";
+const FASSUNG = "17.12.2026 d";
 // Adresse des Cloudflare-Workers (worker/ANLEITUNG.md). Leer = alles nur auf diesem Handy.
 const WORKER_URL = "https://listen.rjtp6r9s9h.workers.dev";
 
@@ -741,6 +742,7 @@ function kartenFormat(nummer, wunsch) {
   if (wunsch === "ean13" && ean13Muster(n)) return "ean13";
   if (wunsch === "code128" && code128Muster(n)) return "code128";
   if (wunsch === "text") return "text";
+  if (wunsch === "qr") return "qr";   // QR nur auf Wunsch (beim Scannen gesetzt), nie geraten
   if (ean13Muster(n)) return "ean13";
   if (ean8Muster(n)) return "ean8";
   if (code128Muster(n)) return "code128";
@@ -749,6 +751,7 @@ function kartenFormat(nummer, wunsch) {
 function strichcodeSvg(nummer, wunsch) {
   const n = String(nummer || "").replace(/\s+/g, "");
   const f = kartenFormat(n, wunsch);
+  if (f === "qr") return qrSvg(String(nummer || "").trim());
   const m = f === "ean13" ? ean13Muster(n) : f === "ean8" ? ean8Muster(n) : f === "code128" ? code128Muster(n) : null;
   if (!m) return "";
   const ruhe = 12, breite = m.length + 2 * ruhe, hoehe = Math.round(breite * 0.32);
@@ -757,6 +760,24 @@ function strichcodeSvg(nummer, wunsch) {
     if (m[i] === "1") { let j = i; while (m[j] === "1") j++; r += `<rect x="${i + ruhe}" y="0" width="${j - i}" height="${hoehe}"/>`; i = j; } else i++;
   }
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${breite} ${hoehe}" shape-rendering="crispEdges" preserveAspectRatio="none" style="aspect-ratio:${breite}/${hoehe}"><rect width="${breite}" height="${hoehe}" fill="#fff"/><g fill="#000">${r}</g></svg>`;
+}
+
+// QR-Code (vom Nutzer, 17.12.2026: IKEA-Family-Karte) über vendor/qrcode.js (qrcode-generator, MIT), Text als UTF-8,
+// Fehlerkorrektur M, 4 Module Ruhezone. Ohne Bibliothek leer → die App zeigt die Nummer.
+function qrSvg(text) {
+  if (!text || typeof qrcode !== "function") return "";
+  let q;
+  try {
+    q = qrcode(0, "M");
+    q.addData(unescape(encodeURIComponent(text)), "Byte");
+    q.make();
+  } catch (e) { return ""; }
+  const n = q.getModuleCount(), ruhe = 4, g = n + 2 * ruhe;
+  let r = "";
+  for (let y = 0; y < n; y++) for (let x = 0; x < n;) {
+    if (q.isDark(y, x)) { let e = x; while (e < n && q.isDark(y, e)) e++; r += `<rect x="${x + ruhe}" y="${y + ruhe}" width="${e - x}" height="1"/>`; x = e; } else x++;
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${g} ${g}" shape-rendering="crispEdges" style="aspect-ratio:1/1" data-qr="${n}"><rect width="${g}" height="${g}" fill="#fff"/><g fill="#000">${r}</g></svg>`;
 }
 
 // ---------- Open Food Facts: Kategorie → Abteilung ----------
@@ -1394,7 +1415,7 @@ function karteBlatt(id) {
   blattOeffnen(h, "karte", id, null);
   BLATT.st = st;
   BLATT.chips = () => {
-    $("#kFormat").innerHTML = chipsHtml([["", "Automatisch"], ["ean13", "EAN-13"], ["code128", "Code 128"], ["text", "nur Nummer"]], st.format, "kFormat");
+    $("#kFormat").innerHTML = chipsHtml([["", "Automatisch"], ["ean13", "EAN-13"], ["code128", "Code 128"], ["qr", "QR-Code"], ["text", "nur Nummer"]], st.format, "kFormat");
     $("#kFarbe").innerHTML = FARBEN.map(f => `<button class="chip ${f === st.farbe ? "an" : ""}" data-act="kFarbe" data-w="${f}" aria-label="Farbe"><span class="punkt" style="background:${f};width:16px;height:16px"></span></button>`).join("");
   };
   BLATT.chips();
@@ -1416,7 +1437,7 @@ async function karteZeigen(id) {
   $("#grossBez").textContent = k.bez || "";
   const svg = strichcodeSvg(k.nummer, k.format);
   $("#grossCode").innerHTML = svg || `<div class="hinweis" style="margin:20px 0">Diese Nummer kann die App nicht als Strichcode zeichnen — an der Kasse die Nummer zeigen.</div>`;
-  $("#grossCode").style.width = "100%";
+  $("#grossCode").style.width = kartenFormat(k.nummer, k.format) === "qr" ? "min(100%, 320px)" : "100%";
   $("#grossNummer").textContent = k.nummer;
   $("#gross").dataset.id = id;
   $("#gross").classList.add("da");
@@ -1760,7 +1781,7 @@ const AKTION = {
     $("#blatt").style.visibility = "hidden";
     const r = await scannen("karte");
     $("#blatt").style.visibility = "";
-    if (r) { $("#kNummer").value = r.text.trim(); if (/qr/i.test(r.format)) meldung("QR-Code: die App zeigt an der Kasse nur die Nummer. Klappt das nicht, bitte sagen."); }
+    if (r) { $("#kNummer").value = r.text.trim(); if (/qr/i.test(r.format)) { BLATT.st.format = "qr"; BLATT.chips(); meldung("QR-Code erkannt — die App zeigt ihn an der Kasse genauso."); } }
     void merk;
   },
   async geraetCode(el) {
