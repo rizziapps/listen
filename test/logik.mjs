@@ -13,7 +13,7 @@ if (GEGEN) {
 const ctx = { window: {}, crypto: globalThis.crypto, btoa, atob, Intl, console };
 vm.createContext(ctx);
 vm.runInContext(readFileSync(new URL("../katalog.js", import.meta.url), "utf8"), ctx);
-vm.runInContext(code + "\n;globalThis.__L = { norm, katalogBauen, katalogTreffer, produktSchluessel, abteilung, parseEingabe, parseMenge, mengePlus, mengeEinheit, leererStand, mischen, lokalAendern, antwortAnwenden, einkaufsAnsicht, fertigPlan, eintragPlan, vorschlaege, oftGekauft, sicherungBauen, sicherungEinspielen, ean13Muster, ean8Muster, code128Muster, eanGueltig, kartenFormat, strichcodeSvg, offAbteilung, istDringend, tagPlus, tagVon, codeArt, C128, ABTEILUNGEN, ABT_ICO, symbol, FERTIGE, LISTENARTEN, merkEintrag, fertigeAnlegen, fertigeUmstellen, fertigeText, scanGueltig, katalogAusProdukt, offName, SCAN_FORMATE };", ctx);
+vm.runInContext(code + "\n;globalThis.__L = { norm, katalogBauen, katalogTreffer, produktSchluessel, abteilung, parseEingabe, parseMenge, mengePlus, mengeEinheit, leererStand, mischen, lokalAendern, antwortAnwenden, einkaufsAnsicht, fertigPlan, eintragPlan, vorschlaege, oftGekauft, sicherungBauen, sicherungEinspielen, ean13Muster, ean8Muster, code128Muster, eanGueltig, kartenFormat, strichcodeSvg, offAbteilung, istDringend, tagPlus, tagVon, codeArt, C128, ABTEILUNGEN, ABT_ICO, symbol, FERTIGE, LISTENARTEN, merkEintrag, fertigeAnlegen, fertigeUmstellen, fertigeText, scanGueltig, katalogAusProdukt, offName, SCAN_FORMATE, kartenSortiert, karteVerschieben, FARBEN };", ctx);
 const L = ctx.__L;
 
 let fehler = 0, n = 0;
@@ -308,6 +308,21 @@ gleich(L.strichcodeSvg("ä"), "", "nicht zeichenbar → leer");
   L.lokalAendern(Db, "liste", "f-woche", { name: "Wocheakaf", art: "vorlage" }, t0);
   L.lokalAendern(Db, "artikel", "f-woche-0", { liste: "f-woche", name: "Mëllech" }, t0);
   gleich(L.fertigeUmstellen(Db, K).map(([art, id, f]) => id + "=" + f.name), ["f-woche=Wochenakaf"], "Wocheakaf (Fassung zb) → Wochenakaf"); }
+
+// Kundenkarten: Farbe und Reihenfolge (vom Nutzer, 17.12.2026)
+{ const Dk = L.leererStand();
+  for (const [id, laden] of [["k1", "Delhaize"], ["k2", "Cactus"], ["k3", "DM"]]) L.lokalAendern(Dk, "karte", id, { laden, nummer: "1" }, 1);
+  const reihe = () => L.kartenSortiert(Dk).map(k => k.laden).join(",");
+  gleich(reihe(), "Cactus,Delhaize,DM", "Karten ohne Anordnung: alphabetisch");
+  const farbeVorher = L.kartenSortiert(Dk).map(k => k.id + k.farbeZeigen).sort().join();
+  for (const [id, pos] of L.karteVerschieben(Dk, "k3", -1)) L.lokalAendern(Dk, "karte", id, { pos }, 2);
+  gleich(reihe(), "Cactus,DM,Delhaize", "DM eins nach vorn");
+  gleich(L.kartenSortiert(Dk).map(k => k.id + k.farbeZeigen).sort().join(), farbeVorher, "Verschieben ändert keine Farbe");
+  gleich(L.karteVerschieben(Dk, "k2", -1).length, 0, "erste Karte nicht weiter nach vorn");
+  L.lokalAendern(Dk, "karte", "k4", { laden: "Aldi", nummer: "1" }, 3);
+  gleich(reihe(), "Cactus,DM,Delhaize,Aldi", "neue Karte hinten");
+  L.lokalAendern(Dk, "karte", "k1", { farbe: "#16A34A" }, 4);
+  gleich(L.kartenSortiert(Dk).find(k => k.id === "k1").farbeZeigen, "#16A34A", "eigene Farbe"); }
 
 console.log(`${n - fehler}/${n} in Ordnung · Katalog ${K.eintraege.length} Artikel, ${K.eintraege.reduce((s, e) => s + e.unsicher.length, 0)} unsichere luxemburgische Wörter`);
 if (GEGEN) { console.log(fehler ? "Gegenprobe: schlägt an ✓" : "Gegenprobe: schlägt NICHT an ✗"); process.exit(fehler ? 0 : 1); }

@@ -106,7 +106,7 @@ h2{margin:22px 0 6px;font-size:13px;font-weight:600;color:var(--t2);text-transfo
 .knopf{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;border-radius:14px;border:0;background:var(--a);color:#fff;font-weight:600;font-size:16px;padding:0 16px}
 .knopf.zwei{background:var(--g);color:var(--t)}
 .knopf.rot{background:var(--rotH);color:#991B1B}
-.knopf.klein{min-height:40px;font-size:15px;width:auto}
+.knopf.klein{min-height:40px;font-size:15px;width:auto;white-space:nowrap;flex:none}
 .knopf:disabled{opacity:.5}
 .reihe{display:flex;gap:8px;margin-top:10px}
 .reihe>*{flex:1}
@@ -127,6 +127,10 @@ nav.tabs svg{width:24px;height:24px}
 .kartengitter{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .kkachel{border:0;border-radius:16px;min-height:96px;padding:14px;text-align:left;color:#fff;display:flex;flex-direction:column;justify-content:space-between;font-weight:700;font-size:18px}
 .kkachel small{font-weight:500;font-size:13px;opacity:.85}
+.kkachel{position:relative;cursor:pointer}
+.kpfeile{display:flex;gap:8px;margin-top:8px}
+.kpfeile button{flex:1;height:38px;border:0;border-radius:10px;background:rgba(255,255,255,.3);color:#fff;font-size:24px;font-weight:700;line-height:1;padding:0}
+.kpfeile button:disabled{opacity:.3}
 .zurueck{border:0;background:none;color:var(--a);font-weight:600;padding:8px 0;display:flex;align-items:center;gap:2px;font-size:16px}
 .einst{border:1px solid var(--l);border-radius:14px;padding:4px 14px;margin-top:8px}
 .ezeile{display:flex;align-items:center;gap:10px;min-height:52px;border-bottom:1px solid var(--l2)}
@@ -239,7 +243,7 @@ select.textfeld{appearance:none;-webkit-appearance:none}
 <script>
 "use strict";
 /* ===================== Logik ===================== (kein DOM bis „Oberfläche“; Test: node test/logik.mjs) */
-const FASSUNG = "17.12.2026 b";
+const FASSUNG = "17.12.2026 c";
 // Adresse des Cloudflare-Workers (worker/ANLEITUNG.md). Leer = alles nur auf diesem Handy.
 const WORKER_URL = "https://listen.rjtp6r9s9h.workers.dev";
 
@@ -825,6 +829,23 @@ function codeArt(code) {
   if (c.length === 8) return "einladung";
   return "falsch";
 }
+// Kundenkarten (vom Nutzer, 17.12.2026): eigene Farbe (`farbe`) und eigene Reihenfolge (`pos`). Ohne Farbe die bisherige
+// nach dem Alphabet verteilte, damit nichts umspringt; ohne pos alphabetisch hinter den angeordneten.
+function kartenSortiert(D) {
+  const ks = Object.entries(D.ents.karte).filter(([, k]) => lebt(k)).map(([id, k]) => ({ ...k, id }));
+  ks.sort((a, b) => vergleich.compare(a.laden || "", b.laden || "") || (a.id < b.id ? -1 : 1));
+  ks.forEach((k, i) => { k.farbeZeigen = k.farbe || FARBEN[(i * 3) % FARBEN.length]; });
+  const pos = k => typeof k.pos === "number" ? k.pos : Infinity;
+  return ks.map((k, i) => [k, i]).sort((x, y) => pos(x[0]) - pos(y[0]) || x[1] - y[1]).map(([k]) => k);
+}
+// Eine Karte um eins nach vorn (-1) oder hinten (+1): neue pos für alle, die sich ändern
+function karteVerschieben(D, id, richtung) {
+  const ks = kartenSortiert(D), i = ks.findIndex(k => k.id === id), j = i + richtung;
+  if (i < 0 || j < 0 || j >= ks.length) return [];
+  [ks[i], ks[j]] = [ks[j], ks[i]];
+  return ks.map((k, n) => [k.id, (n + 1) * 10]).filter(([kid, p]) => D.ents.karte[kid].pos !== p);
+}
+
 /* ===================== Oberfläche ===================== */
 const $ = s => document.querySelector(s);
 const SPEICHER = "listen_v1";
@@ -1166,11 +1187,15 @@ function renderListe() {
   $("#koerper").innerHTML = h;
 }
 function renderKarten() {
-  $("#kopf").innerHTML = `<div class="kopfzeile"><h1>Kundenkarten</h1><button class="knopf klein" data-act="karteNeu">＋ Karte</button></div>`;
-  const ks = Object.entries(D.ents.karte).filter(([, k]) => lebt(k)).map(([id, k]) => ({ ...k, id })).sort((a, b) => vergleich.compare(a.laden || "", b.laden || ""));
-  let h = ks.length ? `<div class="kartengitter">${ks.map((k, i) => `<button class="kkachel" style="background:${FARBEN[(i * 3) % FARBEN.length]}" data-act="karteZeigen" data-id="${esc(k.id)}"><span>${esc(k.laden)}</span><small>${esc(k.bez || "")}${k.privat ? " 🔒" : ""}</small></button>`).join("")}</div>`
+  const ks = kartenSortiert(D);
+  if (ks.length < 2) E.anordnen = false;
+  const an = !!E.anordnen;
+  $("#kopf").innerHTML = `<div class="kopfzeile"><h1>Karten</h1><span style="display:flex;align-items:center;gap:12px">${ks.length > 1 ? `<button class="lknopf" data-act="kartenAnordnen">${an ? "Fertig" : "Anordnen"}</button>` : ""}${an ? "" : `<button class="knopf klein" data-act="karteNeu">＋ Karte</button>`}</span></div>`;
+  const pfeile = (k, i) => `<span class="kpfeile"><button data-act="karteSchieben" data-id="${esc(k.id)}" data-w="-1" aria-label="nach vorn" ${i === 0 ? "disabled" : ""}>‹</button><button data-act="karteSchieben" data-id="${esc(k.id)}" data-w="1" aria-label="nach hinten" ${i === ks.length - 1 ? "disabled" : ""}>›</button></span>`;
+  let h = ks.length ? `<div class="kartengitter ${an ? "ordnen" : ""}">${ks.map((k, i) => `<div class="kkachel" role="button" style="background:${k.farbeZeigen}" ${an ? "" : `data-act="karteZeigen"`} data-id="${esc(k.id)}"><span>${esc(k.laden)}</span><small>${esc(k.bez || "")}${k.privat ? " 🔒" : ""}</small>${an ? pfeile(k, i) : ""}</div>`).join("")}</div>`
     : `<div class="leer">Noch keine Karte.<br><span style="font-size:14px">Nummer abtippen oder den Strichcode der Karte scannen.</span></div>`;
-  if (ks.length) h += `<div class="status" style="margin-top:14px">Lange auf einer Karte? Antippen zeigt sie groß, „Bearbeiten“ ist dort unten.</div>`;
+  if (an) h += `<div class="status" style="margin-top:14px">Mit ‹ und › eine Karte nach vorn oder hinten schieben. Die Reihenfolge gilt für alle Handys.</div>`;
+  else if (ks.length) h += `<div class="status" style="margin-top:14px">Antippen zeigt die Karte groß. Farbe, Name und Nummer ändern: dort unten „Bearbeiten“.</div>`;
   $("#koerper").innerHTML = h;
   $("#unten").classList.add("versteckt");
 }
@@ -1358,23 +1383,27 @@ function listeSpeichern() {
 }
 function karteBlatt(id) {
   const k = id ? D.ents.karte[id] : { laden: "", bez: "", nummer: "", format: "", privat: false };
-  const st = { format: k.format || "", privat: !!k.privat };
+  const st = { format: k.format || "", privat: !!k.privat, farbe: k.farbe || (id ? (kartenSortiert(D).find(x => x.id === id) || {}).farbeZeigen : "") || FARBEN[0] };
   const h = `<div class="blattkopf"><input id="kLaden" value="${esc(k.laden || "")}" placeholder="Laden, z. B. Cactus" autocomplete="off"><button class="knopf klein" data-act="karteSpeichern">${id ? "Fertig" : "Anlegen"}</button></div>
     <div class="etikett">Bezeichnung (optional)</div><input id="kBez" class="textfeld" value="${esc(k.bez || "")}" placeholder="z. B. Laurents Karte" autocomplete="off">
     <div class="etikett">Kartennummer</div><div class="leiste" style="margin-top:0"><input id="kNummer" class="textfeld" value="${esc(k.nummer || "")}" inputmode="text" autocomplete="off" autocapitalize="characters"><button class="qknopf" data-act="scanKarte" aria-label="Scannen">⌁</button></div>
+    <div class="etikett">Farbe</div><div class="wrapchips" id="kFarbe"></div>
     <div class="etikett">Strichcode</div><div class="wrapchips" id="kFormat"></div><div class="status" style="margin-top:4px">„Automatisch“ passt fast immer. Liest die Kasse nicht, die andere Art probieren.</div>
     ${!LOKAL ? `<div class="schalter"><div>Nur für mich<div class="status">Die anderen sehen die Karte nicht.</div></div><input type="checkbox" id="kPrivat" ${st.privat ? "checked" : ""}></div>` : ""}
     ${id ? `<div class="reihe"><button class="knopf rot" data-act="karteLoeschen">Karte löschen</button></div>` : ""}`;
   blattOeffnen(h, "karte", id, null);
   BLATT.st = st;
-  BLATT.chips = () => { $("#kFormat").innerHTML = chipsHtml([["", "Automatisch"], ["ean13", "EAN-13"], ["code128", "Code 128"], ["text", "nur Nummer"]], st.format, "kFormat"); };
+  BLATT.chips = () => {
+    $("#kFormat").innerHTML = chipsHtml([["", "Automatisch"], ["ean13", "EAN-13"], ["code128", "Code 128"], ["text", "nur Nummer"]], st.format, "kFormat");
+    $("#kFarbe").innerHTML = FARBEN.map(f => `<button class="chip ${f === st.farbe ? "an" : ""}" data-act="kFarbe" data-w="${f}" aria-label="Farbe"><span class="punkt" style="background:${f};width:16px;height:16px"></span></button>`).join("");
+  };
   BLATT.chips();
   const p = $("#kPrivat"); p && p.addEventListener("change", () => { st.privat = p.checked; });
 }
 function karteSpeichern() {
   const laden = $("#kLaden").value.trim(), nummer = $("#kNummer").value.trim();
   if (!laden || !nummer) { meldung("Laden und Nummer bitte."); return; }
-  const felder = { laden, bez: $("#kBez").value.trim(), nummer, format: BLATT.st.format };
+  const felder = { laden, bez: $("#kBez").value.trim(), nummer, format: BLATT.st.format, farbe: BLATT.st.farbe };
   if ($("#kPrivat")) felder.privat = BLATT.st.privat;
   aendern("karte", BLATT.id || neueId(), felder);
   blattZu();
@@ -1686,6 +1715,9 @@ const AKTION = {
   listeBearbeiten(el) { listeBlatt(el.dataset.id); },
   lArt(el) { BLATT.st.art = el.dataset.w; BLATT.chips(); },
   lFarbe(el) { BLATT.st.farbe = el.dataset.w; BLATT.chips(); },
+  kFarbe(el) { BLATT.st.farbe = el.dataset.w; BLATT.chips(); },
+  kartenAnordnen() { E.anordnen = !E.anordnen; render(); },
+  karteSchieben(el) { const jetzt = Date.now(); for (const [id, pos] of karteVerschieben(D, el.dataset.id, Number(el.dataset.w))) lokalAendern(D, "karte", id, { pos }, jetzt); speichern(); baldAbgleichen(); render(); },
   listeSpeichern() { listeSpeichern(); },
   fertigeNehmen(el) { fertigeNehmen(el.dataset.w); },
   listeLoeschen() {
@@ -1868,7 +1900,7 @@ let WISCH_KLICK = 0;
 document.addEventListener("click", e => {
   if (Date.now() - WISCH_KLICK < 400 && e.target.closest("#koerper")) { e.preventDefault(); return; }
   const tab = e.target.closest("nav.tabs button");
-  if (tab) { E.tab = tab.dataset.tab; if (E.tab !== "listen") E.liste = null; else if (E.liste && tab.classList.contains("an")) E.liste = null; EINGABE_OFFEN = false; ZULETZT = null; render(); window.scrollTo(0, 0); return; }
+  if (tab) { E.tab = tab.dataset.tab; E.anordnen = false; if (E.tab !== "listen") E.liste = null; else if (E.liste && tab.classList.contains("an")) E.liste = null; EINGABE_OFFEN = false; ZULETZT = null; render(); window.scrollTo(0, 0); return; }
   const el = e.target.closest("[data-act]");
   if (!el) return;
   if (el.dataset.act === "link") return;

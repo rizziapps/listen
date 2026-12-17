@@ -361,6 +361,22 @@ await A.click("[data-act=grossZu]");
 await sync(A); await sync(B);
 await B.click("nav [data-tab=karten]");
 ok((await B.textContent("#koerper")).includes("Cactus"), "Karte geteilt");
+// Farbe und Reihenfolge (vom Nutzer, 17.12.2026)
+await A.click("[data-act=karteNeu]");
+await A.locator("#kLaden").pressSequentially("Aldi");
+await A.locator("#kNummer").pressSequentially("12345678");
+await A.click("#kFarbe [data-w='#16A34A']");
+await A.click("[data-act=karteSpeichern]");
+const kreihe = p => p.locator(".kkachel > span:first-child").allInnerTexts();
+ok((await kreihe(A)).join() === "Aldi,Cactus", "Karten alphabetisch: " + await kreihe(A));
+ok((await A.getAttribute(".kkachel:has-text('Aldi')", "style")).includes("rgb(22, 163, 74)") || (await A.getAttribute(".kkachel:has-text('Aldi')", "style")).includes("#16A34A"), "gewählte Farbe");
+await A.click("[data-act=kartenAnordnen]");
+await A.click(".kkachel:has-text('Cactus') [data-w='-1']");
+ok((await kreihe(A)).join() === "Cactus,Aldi", "Cactus nach vorn: " + await kreihe(A));
+ok(await A.locator("#gross.da").count() === 0, "beim Anordnen öffnet keine Karte");
+await A.click("[data-act=kartenAnordnen]");
+await sync(A); await sync(B); await B.click("nav [data-tab=listen]"); await B.click("nav [data-tab=karten]");
+ok((await kreihe(B)).join() === "Cactus,Aldi", "Reihenfolge auf dem anderen Handy: " + await kreihe(B));
 
 // ---------- Packliste ----------
 await A.click("nav [data-tab=listen]");
