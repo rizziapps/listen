@@ -52,6 +52,7 @@ Host in der Umgebung freigegeben. Der Browsertest setzt `WORKER_URL` immer selbs
   nehmen `data-id` oder das Blatt (`artikelId`). Tippen in der Leiste lässt die Tastatur offen (mousedown). Der Nutzer hatte
   sich eher „＋ → Fenster von unten mit allen Optionen“ vorgestellt — falls ihm die Leiste nicht reicht, das ist die Alternative.
   Einkaufen: „Hallo Name 👋“, Abteilungen als farbige Köpfe (`ABT_FARBE`, `abtKopf`), Listen-Seite als Karten mit Farbstreifen.
+- **Farben „Papier“** (vom Nutzer, 17.12.2026, Fassung b: statt sterilem Weiss; Salbei, Lëtzebuerg, Dunkel gezeigt und nicht gewählt, kein Dunkelmodus): Grund `--bg` #FAF5EC (Cremeweiss), Karten/Chips `--karte` #FFFDF8, Akzent `--a` Terrakotta #B4532A, „Hallo“ braun. Auch `theme-color` und Manifest. **Strichcode-Anzeige (`#gross`) bleibt reinweiss** — die Kasse soll ihn lesen können.
 - **Wischen** (vom Nutzer, 16.12.2026, Fassung h): Zeile nach links = von der Liste nehmen (roter Grund „Löschen“, ab 35 % bzw.
   120 px), Meldung mit Rückgängig; senkrecht bleibt Scrollen; der Klick danach wird geschluckt (`WISCH_KLICK`). Rechts wischen gibt es nicht.
 - **Fertige Listen** (vom Nutzer, 16.12.2026, Fassung i): `FERTIGE` (Wocheneinkauf = Vorlage, Ferien = Packliste,
