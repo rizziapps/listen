@@ -750,7 +750,7 @@ Lebensmittelfarbe;colorant alimentaire;Liewensmëttelfaarf?
 Backpapier;papier cuisson;Bakpabeier
 Weizenmehl Type 405;farine de blé T45;Miel Typ 405?;🌾
 Dinkelmehl;farine d'épeautre;Dinkelmiel?;🌾
-Roggenmehl;farine de seigle;Kornmiel?;🌾
+Roggenmehl;farine de seigle;Kornmiel?|Roggenmiel?;🌾
 Mehl mit Backpulver;farine à gâteaux;Miel mat Bakpulver?;🌾
 Kartoffelstärke;fécule de pomme de terre;Gromperestäerkt?;🥔
 Feinzucker;sucre en poudre;Wäisse Zocker?;🍬
