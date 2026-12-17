@@ -1096,6 +1096,7 @@ Hundenassfutter;pâtée pour chien;Hondsfudder an Dosen?;🐶
 Hundekotbeutel;sacs à crottes;Hondsbeidelen?;💩
 Kaninchenfutter;nourriture pour lapins;Hasefudder?;🐰
 Heu;foin;Hee;🌾
+Stroh;paille;Stréi;🌾
 Tierspielzeug;jouet pour animaux;Déierespillsaach?;🧸
 Flohmittel;antipuces;Fléimëttel?;🐾
 `,
