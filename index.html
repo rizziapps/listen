@@ -244,7 +244,7 @@ select.textfeld{appearance:none;-webkit-appearance:none}
 <script>
 "use strict";
 /* ===================== Logik ===================== (kein DOM bis „Oberfläche“; Test: node test/logik.mjs) */
-const FASSUNG = "17.12.2026 d";
+const FASSUNG = "17.12.2026 e";
 // Adresse des Cloudflare-Workers (worker/ANLEITUNG.md). Leer = alles nur auf diesem Handy.
 const WORKER_URL = "https://listen.rjtp6r9s9h.workers.dev";
 
@@ -804,6 +804,18 @@ function scanGueltig(code, format, art) {
   if (/UPCE/i.test(format || "")) return /^\d{8}$/.test(code);          // UPC-E prüft der Leser selbst
   if (/^\d{12}$/.test(code)) code = "0" + code;                         // UPC-A = EAN-13 mit führender 0
   return eanGueltig(code);
+}
+// Kundenkarte gescannt: die App merkt sich die Art der echten Karte (vom Nutzer, 17.12.2026), damit sie an der Kasse
+// genau denselben Code zeichnet. EAN-8 erkennt „Automatisch“ sicher. Arten, die die App nicht zeichnen kann → „Automatisch“
+// (meist Code 128 mit derselben Nummer) und `fremd` = Name für den Hinweis.
+function karteFormatAusScan(format, nummer) {
+  const f = String(format || "").replace(/[^a-z0-9]/gi, "").toLowerCase();
+  const n = String(nummer || "").replace(/\s+/g, "");
+  if (f === "qrcode" || f === "microqrcode") return { format: "qr" };
+  if (f === "ean13" && ean13Muster(n)) return { format: "ean13" };
+  if (f === "ean8" && ean8Muster(n)) return { format: "" };
+  if (f === "code128" && code128Muster(n)) return { format: "code128" };
+  return { format: "", fremd: String(format || "unbekannt") };
 }
 // Open Food Facts & Co.: welche Datenbanken, in dieser Reihenfolge
 const OFF_QUELLEN = [["world.openfoodfacts.org", "Open Food Facts"], ["world.openbeautyfacts.org", "Open Beauty Facts"], ["world.openproductsfacts.org", "Open Products Facts"], ["world.openpetfoodfacts.org", "Open Pet Food Facts"]];
@@ -1781,7 +1793,13 @@ const AKTION = {
     $("#blatt").style.visibility = "hidden";
     const r = await scannen("karte");
     $("#blatt").style.visibility = "";
-    if (r) { $("#kNummer").value = r.text.trim(); if (/qr/i.test(r.format)) { BLATT.st.format = "qr"; BLATT.chips(); meldung("QR-Code erkannt — die App zeigt ihn an der Kasse genauso."); } }
+    if (r) {
+      const nummer = r.text.trim(), a = karteFormatAusScan(r.format, nummer);
+      $("#kNummer").value = nummer;
+      BLATT.st.format = a.format; BLATT.chips();
+      const NAME = { qr: "QR-Code", ean13: "EAN-13", code128: "Code 128", "": "EAN-8" };
+      meldung(a.fremd ? `Diese Strichcode-Art (${a.fremd}) kann die App nicht genauso zeichnen — sie zeigt dieselbe Nummer als Code 128. Liest die Kasse nicht: „nur Nummer“.` : `${NAME[a.format]} erkannt — die App zeigt ihn an der Kasse genauso.`);
+    }
     void merk;
   },
   async geraetCode(el) {

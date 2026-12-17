@@ -14,7 +14,7 @@ const ctx = { window: {}, crypto: globalThis.crypto, btoa, atob, Intl, console }
 vm.createContext(ctx);
 vm.runInContext(readFileSync(new URL("../vendor/qrcode.js", import.meta.url), "utf8"), ctx);
 vm.runInContext(readFileSync(new URL("../katalog.js", import.meta.url), "utf8"), ctx);
-vm.runInContext(code + "\n;globalThis.__L = { norm, katalogBauen, katalogTreffer, produktSchluessel, abteilung, parseEingabe, parseMenge, mengePlus, mengeEinheit, leererStand, mischen, lokalAendern, antwortAnwenden, einkaufsAnsicht, fertigPlan, eintragPlan, vorschlaege, oftGekauft, sicherungBauen, sicherungEinspielen, ean13Muster, ean8Muster, code128Muster, eanGueltig, kartenFormat, strichcodeSvg, offAbteilung, istDringend, tagPlus, tagVon, codeArt, C128, ABTEILUNGEN, ABT_ICO, symbol, FERTIGE, LISTENARTEN, merkEintrag, fertigeAnlegen, fertigeUmstellen, fertigeText, scanGueltig, katalogAusProdukt, offName, SCAN_FORMATE, kartenSortiert, karteVerschieben, FARBEN };", ctx);
+vm.runInContext(code + "\n;globalThis.__L = { norm, katalogBauen, katalogTreffer, produktSchluessel, abteilung, parseEingabe, parseMenge, mengePlus, mengeEinheit, leererStand, mischen, lokalAendern, antwortAnwenden, einkaufsAnsicht, fertigPlan, eintragPlan, vorschlaege, oftGekauft, sicherungBauen, sicherungEinspielen, ean13Muster, ean8Muster, code128Muster, eanGueltig, kartenFormat, strichcodeSvg, offAbteilung, istDringend, tagPlus, tagVon, codeArt, C128, ABTEILUNGEN, ABT_ICO, symbol, FERTIGE, LISTENARTEN, merkEintrag, fertigeAnlegen, fertigeUmstellen, fertigeText, scanGueltig, katalogAusProdukt, offName, SCAN_FORMATE, kartenSortiert, karteVerschieben, FARBEN, karteFormatAusScan };", ctx);
 const L = ctx.__L;
 
 let fehler = 0, n = 0;
@@ -290,6 +290,11 @@ async function qrLesen(svg) {
 for (const t of ["6275980123456789", "https://www.ikea.com/lu/fr/ikea-family/?id=12345", "Kéis & Mëllech 42"]) gleich(await qrLesen(L.strichcodeSvg(t, "qr")), t, "QR lesbar: " + t);
 ok(["6275980123456789", "https://x.lu", "ä"].every(t => L.kartenFormat(t) !== "qr"), "QR nie automatisch geraten");
 ok(!L.strichcodeSvg("6275980123456789").includes("data-qr"), "ohne Wunsch kein QR");
+
+// Kundenkarte gescannt: Art der echten Karte merken (vom Nutzer, 17.12.2026)
+gleich([["QRCode", "6275980164115015364"], ["EAN13", "4006381333931"], ["Code128", "4006381333931"], ["Code128", "Cactus-0042"], ["EAN8", "96385074"], ["ITF", "12345678"], ["EAN13", "4006381333932"]].map(([f, n]) => { const a = L.karteFormatAusScan(f, n); return a.format + (a.fremd ? "!" + a.fremd : ""); }),
+  ["qr", "ean13", "code128", "code128", "", "!ITF", "!EAN13"], "Scan-Art → Karten-Art");
+gleich(L.kartenFormat("4006381333931", L.karteFormatAusScan("Code128", "4006381333931").format), "code128", "13 Ziffern als Code 128 gescannt bleiben Code 128");
 
 // Scan: Prüfziffer, Kundenkarte, Katalog aus dem Produktnamen
 gleich([L.scanGueltig("4006381333931", "EAN13", "artikel"), L.scanGueltig("4006381333932", "EAN13", "artikel"), L.scanGueltig("036000291452", "UPCA", "artikel"), L.scanGueltig("12345", "EAN13", "artikel"), L.scanGueltig("Cactus-0042", "Code128", "karte"), L.scanGueltig(" ", "Code128", "karte")], [true, false, true, false, true, false], "Scan-Prüfung");

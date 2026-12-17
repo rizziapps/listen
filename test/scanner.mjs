@@ -93,6 +93,17 @@ await p.click("[data-act=scanTippen]").catch(() => {});
 await p.waitForTimeout(500);
 ok(!(await p.locator("#scanner").isVisible()), "Nummer tippen schließt den Scanner");
 
+// Kundenkarte scannen: Art der echten Karte wird gemerkt (vom Nutzer, 17.12.2026)
+if (await p.locator("#blatt.da, #blatt.offen").count()) await p.click("#blatt [data-act=blattZu]").catch(() => {});
+await p.evaluate(() => { E.tab = "karten"; render(); });
+await p.click("[data-act=karteNeu]");
+await p.click("#kFormat [data-w=code128]");
+await p.click("[data-act=scanKarte]");
+await p.waitForFunction(() => document.getElementById("kNummer").value.length > 0, null, { timeout: 15000 }).catch(() => {});
+ok(await p.inputValue("#kNummer") === CODE, "Kartennummer gescannt: " + await p.inputValue("#kNummer"));
+ok(await p.locator("#kFormat .chip.an[data-w=ean13]").count() === 1, "Art EAN-13 von der Karte übernommen (vorher Code 128 gewählt)");
+ok((await p.textContent("#toast")).includes("EAN-13 erkannt"), "Meldung nennt die Art");
+
 ok(!konsole.length, "keine Fehler in der Konsole: " + konsole.join(" | "));
 await browser.close();
 server.close();
