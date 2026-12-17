@@ -1097,6 +1097,7 @@ Hundekotbeutel;sacs à crottes;Hondsbeidelen?;💩
 Kaninchenfutter;nourriture pour lapins;Hasefudder?;🐰
 Heu;foin;Hee;🌾
 Stroh;paille;Stréi;🌾
+Kaninchenstreu;litière pour lapins;Kanéngchesstreisel?|Hasestreisel?;🐰
 Tierspielzeug;jouet pour animaux;Déierespillsaach?;🧸
 Flohmittel;antipuces;Fléimëttel?;🐾
 `,
