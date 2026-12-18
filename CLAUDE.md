@@ -26,7 +26,7 @@ Host in der Umgebung freigegeben. Der Browsertest setzt `WORKER_URL` immer selbs
 | `sw.js`, `manifest.webmanifest`, `bilder/` | offline (erst Netz, dann Speicher), Mitteilungen, Symbole. App-Icon „B“ (vom Nutzer gewählt): Quelle `bilder/icon.svg`, PNG 180 voll (iPhone), 192/512 auf 80 % mit Rand (Android-Maske) |
 | `vendor/zxing-wasm-reader.js` + `vendor/zxing_reader.wasm` | Strichcode-Leser zxing-wasm 3.1.9 (MIT, `vendor/zxing-wasm-LICENSE.txt`) = zxing-cpp als WebAssembly (Apache-2.0, `vendor/zxing-LICENSE.txt`), ~1 MB, erst beim ersten Scannen geladen, auf allen Geräten (kein `BarcodeDetector` mehr) |
 | `vendor/qrcode.js` | QR-Code-Zeichner qrcode-generator 2.0.4 (MIT, `vendor/qrcode-LICENSE.txt`), 57 KB, normal geladen und im Service Worker vorgehalten (Kasse oft ohne Netz). Für Kundenkarten mit Strichcode-Art „QR-Code“ (vom Nutzer, 17.12.2026: IKEA Family, Fassung d): `qrSvg`, Fehlerkorrektur M, Text als UTF-8; nie automatisch geraten, nur gewählt oder beim Scannen eines QR-Codes gesetzt. Test liest das SVG mit zxing zurück. |
-| `test/` | `worker.mjs` (nachgebautes D1 auf `node:sqlite`, `d1.mjs`), `logik.mjs`, `oberflaeche.mjs` (Playwright), `scanner.mjs` (Playwright mit Kamera-Attrappe) |
+| `test/` | `worker.mjs` (nachgebautes D1 auf `node:sqlite`, `d1.mjs`), `logik.mjs`, `oberflaeche.mjs` (Playwright), `scanner.mjs` (Playwright mit Kamera-Attrappe), `offline.mjs` (Service Worker: hängendes Netz und kein Netz) |
 
 ## Wie es gebaut ist (das Wichtigste)
 
@@ -56,6 +56,7 @@ Host in der Umgebung freigegeben. Der Browsertest setzt `WORKER_URL` immer selbs
 - **Farben „Papier“** (vom Nutzer, 17.12.2026, Fassung b: statt sterilem Weiss; Salbei, Lëtzebuerg, Dunkel gezeigt und nicht gewählt, kein Dunkelmodus): Grund `--bg` #FAF5EC (Cremeweiss), Karten/Chips `--karte` #FFFDF8, Akzent `--a` Terrakotta #B4532A, „Hallo“ braun. Auch `theme-color` und Manifest. **Strichcode-Anzeige (`#gross`) bleibt reinweiss** — die Kasse soll ihn lesen können.
 - **Kundenkarten: Farbe und Reihenfolge** (vom Nutzer, 17.12.2026, Fassung c): Farbe im Karten-Blatt (`farbe`, Chips aus `FARBEN`); ohne eigene Farbe die bisherige, nach dem Alphabet verteilte (`kartenSortiert` → `farbeZeigen`), damit nichts umspringt. „Anordnen“ im Kopf → je Karte ‹ ›, Tippen öffnet dann nichts; `karteVerschieben` schreibt `pos` (10, 20, …) nur wo es sich ändert, gilt für alle Handys. Neue Karten ohne `pos` hinten. Titel jetzt „Karten“ (mit zwei Knöpfen passte „Kundenkarten“ nicht).
 - **Karte scannen merkt die Art** (vom Nutzer, 17.12.2026, Fassung e): `karteFormatAusScan` setzt die Strichcode-Art der echten Karte (QR, EAN-13, Code 128; EAN-8 über „Automatisch“), sonst „Automatisch“ mit Hinweis auf die fremde Art (ITF, UPC-A …). Überschreibt eine vorher gewählte Art. Test: `scanner.mjs` (Code 128 gewählt, EAN-13 gescannt → EAN-13).
+- **Offline** (vom Nutzer, 18.12.2026, Fassung 18.12.2026 a: in Deutschland ohne Netz lud die App nicht, erst nach WLAN-Anmeldung): `sw.js` holt weiter zuerst aus dem Netz, wartet aber höchstens 3 s (`WARTEN_MS`), dann Zwischenspeicher; hing das Netz eben, kommen die übrigen Dateien 15 s lang sofort aus dem Speicher (`haengtSeit`). Die Anfrage läuft weiter und frischt den Speicher auf. Vorher wartete der Worker unbegrenzt — ein WLAN vor der Anmeldung oder schwaches Roaming scheitert nicht, es hängt. Alte Speicher räumt `activate` weg. Ohne Netz geht alles außer Abgleich und Produktsuche; Änderungen gehen beim nächsten Netz raus.
 - **Wischen** (vom Nutzer, 16.12.2026, Fassung h): Zeile nach links = von der Liste nehmen (roter Grund „Löschen“, ab 35 % bzw.
   120 px), Meldung mit Rückgängig; senkrecht bleibt Scrollen; der Klick danach wird geschluckt (`WISCH_KLICK`). Rechts wischen gibt es nicht.
 - **Fertige Listen** (vom Nutzer, 16.12.2026, Fassung i): `FERTIGE` (Wocheneinkauf = Vorlage, Ferien = Packliste,
@@ -73,7 +74,7 @@ Host in der Umgebung freigegeben. Der Browsertest setzt `WORKER_URL` immer selbs
 
 ## Tests (vor jedem Push alle drei, jeder einzeln)
 
-- `node test/worker.mjs` · `node test/logik.mjs` · `node test/oberflaeche.mjs` · `node test/scanner.mjs` — jeweils mit `--gegenprobe` (muss anschlagen).
+- `node test/worker.mjs` · `node test/logik.mjs` · `node test/oberflaeche.mjs` · `node test/scanner.mjs` · `node test/offline.mjs` (dauert ~25 s) — jeweils mit `--gegenprobe` (muss anschlagen).
   `oberflaeche.mjs --bilder <ordner>` macht Bildschirmfotos.
 - **LOD (lod.lu)** ist in der Umgebung freigegeben. Schnittstelle ohne Anmeldung: `GET https://lod.lu/api/de/search?lang=de&query=Kartoffel`
   (`results[].word_lb`, `meanings[].translation`; mit `lang=fr` französisch, `lang=lb` luxemburgisch) und
