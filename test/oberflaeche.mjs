@@ -293,11 +293,15 @@ await sync(A); await sync(B);
 ok((await namen(B)).includes("Kaffee"), "bei Anna weiter an (Schalter nur dieses Handy)");
 
 // ---------- Offline ----------
+ok(await B.locator("#kopf .syncpunkt.gruen").count() === 1, "Punkt grün, solange abgeglichen (vom Nutzer, 18.12.2026)");
 await B.ctx.setOffline(true);
 await tippen(B, "Butter");
 await B.click("[data-act=eingabeZu]");
 await sync(B);
 ok((await B.textContent("#kopf .status")).includes("Offline"), "Offline-Anzeige");
+ok(await B.locator("#kopf .syncpunkt.rot").count() === 1, "Punkt rot ohne Verbindung");
+await B.click("#kopf .syncpunkt");
+ok((await B.textContent("#toastText")).includes("1 Änderung wartet"), "Antippen erklärt: " + await B.textContent("#toastText"));
 ok((await namen(B)).includes("Butter"), "offline eingetragen");
 await B.reload().catch(() => {});
 await B.ctx.setOffline(false);

@@ -27,6 +27,12 @@ h2{margin:22px 0 6px;font-size:13px;font-weight:600;color:var(--t2);text-transfo
 .kopfzeile{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
 .status{font-size:13px;color:var(--t2);margin-top:2px}
 .status.off{color:#B45309}
+.syncpunkt{display:inline-block;width:12px;height:12px;border-radius:50%;border:0;padding:0;margin-left:8px;vertical-align:middle;position:relative;top:-2px;flex:none;cursor:pointer}
+.syncpunkt::after{content:"";position:absolute;inset:-14px}
+.syncpunkt.gruen{background:#16A34A;box-shadow:0 0 0 3px rgba(22,163,74,.18)}
+.syncpunkt.gelb{background:#F59E0B;box-shadow:0 0 0 3px rgba(245,158,11,.2)}
+.syncpunkt.rot{background:#DC2626;box-shadow:0 0 0 3px rgba(220,38,38,.18)}
+.syncpunkt.grau{background:#A8A29E}
 .koepfe{display:flex}
 .kopf{width:28px;height:28px;border-radius:50%;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg);margin-left:-8px}
 .kopf:first-child{margin-left:0}
@@ -244,7 +250,7 @@ select.textfeld{appearance:none;-webkit-appearance:none}
 <script>
 "use strict";
 /* ===================== Logik ===================== (kein DOM bis „Oberfläche“; Test: node test/logik.mjs) */
-const FASSUNG = "18.12.2026 a";
+const FASSUNG = "18.12.2026 b";
 // Adresse des Cloudflare-Workers (worker/ANLEITUNG.md). Leer = alles nur auf diesem Handy.
 const WORKER_URL = "https://listen.rjtp6r9s9h.workers.dev";
 
@@ -879,6 +885,19 @@ function karteVerschieben(D, id, richtung) {
   return ks.map((k, n) => [k.id, (n + 1) * 10]).filter(([kid, p]) => D.ents.karte[kid].pos !== p);
 }
 
+// Abgleich-Punkt oben (vom Nutzer, 18.12.2026, wie in der akaf.lu-App): grün = alles abgeglichen, gelb = es geht gerade
+// etwas raus oder der letzte Abgleich ist über 2 min her, rot = keine Verbindung/Fehler, grau = ohne Server.
+function syncZustand(lokal, sync, warten, jetzt) {
+  const n = warten === 1 ? "1 Änderung wartet" : warten + " Änderungen warten";
+  if (lokal) return { farbe: "grau", text: "Nur auf diesem Handy — kein Abgleich eingerichtet." };
+  if (sync.fehler === "offline") return { farbe: "rot", text: "Keine Verbindung." + (warten ? " " + n + " und gehen raus, sobald wieder Netz da ist." : " Du kannst trotzdem alles machen, es geht später raus.") };
+  if (sync.fehler) return { farbe: "rot", text: sync.fehler };
+  if (warten) return { farbe: "gelb", text: "Wird übertragen … " + n + "." };
+  if (!sync.zuletzt || jetzt - sync.zuletzt > 120000) return { farbe: "gelb", text: "Wird abgeglichen …" };
+  const z = new Date(sync.zuletzt);
+  return { farbe: "gruen", text: `Alles abgeglichen (${String(z.getHours()).padStart(2, "0")}:${String(z.getMinutes()).padStart(2, "0")}).` };
+}
+
 /* ===================== Oberfläche ===================== */
 const $ = s => document.querySelector(s);
 const SPEICHER = "listen_v1";
@@ -986,6 +1005,10 @@ function meldung(text, knopf, fn, ms = 4500) {
 function koepfeHtml() {
   return `<div class="koepfe">${(D.mitglieder || []).slice(0, 5).map((m, i) => { const [bg, fg] = KOPF_FARBEN[i % KOPF_FARBEN.length]; return `<span class="kopf" style="background:${bg};color:${fg}" title="${esc(m.name)}">${esc((m.name || "?").charAt(0).toUpperCase())}</span>`; }).join("")}</div>`;
 }
+function syncPunkt() {
+  const z = syncZustand(LOKAL, SYNC, D.queue.length, Date.now());
+  return `<button class="syncpunkt ${z.farbe}" data-act="syncInfo" aria-label="${esc(z.text)}"></button>`;
+}
 function statusText() {
   if (LOKAL) return "Nur auf diesem Handy (kein Server eingerichtet)";
   if (SYNC.fehler === "offline") return "Offline — Änderungen folgen";
@@ -1062,7 +1085,7 @@ function renderEinkaufen() {
   const v = einkaufsAnsicht(D, E.aus, K, Date.now());
   const chips = v.chips.length > 1 ? `<div class="chips">${v.chips.map(c => `<button class="chip ${c.an ? "" : "aus"}" data-act="schalter" data-id="${esc(c.id)}">${c.farbe ? `<span class="punkt" style="background:${c.an ? c.farbe : "#B8BEC6"}"></span>` : ""}${esc(c.name)}${c.an ? "" : " · aus"}${c.offen ? ` <span style="opacity:.6">${c.offen}</span>` : ""}</button>`).join("")}</div>` : "";
   const hallo = D.ich && D.ich.name ? `<div class="hallo">Hallo ${esc(D.ich.name)} 👋</div>` : "";
-  $("#kopf").innerHTML = `${hallo}<div class="kopfzeile"><h1>Einkaufen</h1>${koepfeHtml()}</div>
+  $("#kopf").innerHTML = `${hallo}<div class="kopfzeile"><h1>Einkaufen${syncPunkt()}</h1>${koepfeHtml()}</div>
     <div class="status ${SYNC.fehler ? "off" : ""}">${esc(statusText())}</div>${chips}`;
   $("#neu").placeholder = "Was fehlt?";
   let h = "";
@@ -1159,7 +1182,7 @@ function eintragen(text, trotzdem) {
 }
 
 function renderListen() {
-  $("#kopf").innerHTML = `<div class="kopfzeile"><h1>Listen</h1><button class="knopf klein" data-act="listeNeu">＋ Neue Liste</button></div>`;
+  $("#kopf").innerHTML = `<div class="kopfzeile"><h1>Listen${syncPunkt()}</h1><button class="knopf klein" data-act="listeNeu">＋ Neue Liste</button></div>`;
   let h = "";
   const alle = artikelAlle(D);
   const GRUPPE = { einkauf: ["🛒", "Einkaufslisten"], pack: ["🧳", "Packlisten"], vorlage: ["📋", "Vorlagen"], merken: ["📌", "Merklisten"] };
@@ -1187,7 +1210,7 @@ function renderListe() {
   const art = l.art || "einkauf";
   const items = artikelAlle(D).filter(a => a.liste === l.id);
   $("#kopf").innerHTML = `<button class="zurueck" data-act="listenZurueck">‹ Listen</button>
-    <div class="kopfzeile"><h1 style="display:flex;align-items:center;gap:10px">${listePunkt(l)}${esc(l.name)}</h1><button class="knopf klein zwei" data-act="listeBearbeiten" data-id="${esc(l.id)}">Bearbeiten</button></div>
+    <div class="kopfzeile"><h1 style="display:flex;align-items:center;gap:10px">${listePunkt(l)}${esc(l.name)}${syncPunkt()}</h1><button class="knopf klein zwei" data-act="listeBearbeiten" data-id="${esc(l.id)}">Bearbeiten</button></div>
     <div class="status">${esc(LISTENARTEN.find(x => x[0] === art)[1])}${l.privat ? " · 🔒 nur für mich" : ""}${l.erinnern ? " · 🔔 " + tagLesbar(l.erinnern) : ""}</div>`;
   $("#neu").placeholder = art === "merken" ? "Notiz, Telefon, Adresse …" : art === "pack" ? "Was mitnehmen?" : "Hinzufügen";
   let h = "";
@@ -1223,7 +1246,7 @@ function renderKarten() {
   const ks = kartenSortiert(D);
   if (ks.length < 2) E.anordnen = false;
   const an = !!E.anordnen;
-  $("#kopf").innerHTML = `<div class="kopfzeile"><h1>Karten</h1><span style="display:flex;align-items:center;gap:12px">${ks.length > 1 ? `<button class="lknopf" data-act="kartenAnordnen">${an ? "Fertig" : "Anordnen"}</button>` : ""}${an ? "" : `<button class="knopf klein" data-act="karteNeu">＋ Karte</button>`}</span></div>`;
+  $("#kopf").innerHTML = `<div class="kopfzeile"><h1>Karten${syncPunkt()}</h1><span style="display:flex;align-items:center;gap:12px">${ks.length > 1 ? `<button class="lknopf" data-act="kartenAnordnen">${an ? "Fertig" : "Anordnen"}</button>` : ""}${an ? "" : `<button class="knopf klein" data-act="karteNeu">＋ Karte</button>`}</span></div>`;
   const pfeile = (k, i) => `<span class="kpfeile"><button data-act="karteSchieben" data-id="${esc(k.id)}" data-w="-1" aria-label="nach vorn" ${i === 0 ? "disabled" : ""}>‹</button><button data-act="karteSchieben" data-id="${esc(k.id)}" data-w="1" aria-label="nach hinten" ${i === ks.length - 1 ? "disabled" : ""}>›</button></span>`;
   let h = ks.length ? `<div class="kartengitter ${an ? "ordnen" : ""}">${ks.map((k, i) => `<div class="kkachel" role="button" style="background:${k.farbeZeigen}" ${an ? "" : `data-act="karteZeigen"`} data-id="${esc(k.id)}"><span>${esc(k.laden)}</span><small>${esc(k.bez || "")}${k.privat ? " 🔒" : ""}</small>${an ? pfeile(k, i) : ""}</div>`).join("")}</div>`
     : `<div class="leer">Noch keine Karte.<br><span style="font-size:14px">Nummer abtippen oder den Strichcode der Karte scannen.</span></div>`;
@@ -1233,7 +1256,7 @@ function renderKarten() {
   $("#unten").classList.add("versteckt");
 }
 function renderMehr() {
-  $("#kopf").innerHTML = `<div class="kopfzeile"><h1>Haushalt</h1>${koepfeHtml()}</div><div class="status ${SYNC.fehler ? "off" : ""}">${esc(statusText())}</div>`;
+  $("#kopf").innerHTML = `<div class="kopfzeile"><h1>Haushalt${syncPunkt()}</h1>${koepfeHtml()}</div><div class="status ${SYNC.fehler ? "off" : ""}">${esc(statusText())}</div>`;
   const ich = D.ich || { name: "Ich" };
   let h = "";
   if (!LOKAL) {
@@ -1891,6 +1914,7 @@ const AKTION = {
   pushAus() { pushAus(); },
   async pushTest() { try { const r = await api("melden", { was: "test" }); meldung(r.gesendet ? "Test geschickt." : "Kein Abo gefunden — bitte aus und wieder an."); } catch (e) { meldung(fehlerText(e)); } },
   startLos() { startLos(); },
+  syncInfo() { meldung(syncZustand(LOKAL, SYNC, D.queue.length, Date.now()).text); abgleichen(); },
   link() { /* Links laufen selbst */ },
 };
 
