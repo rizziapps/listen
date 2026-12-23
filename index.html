@@ -250,7 +250,7 @@ select.textfeld{appearance:none;-webkit-appearance:none}
 <script>
 "use strict";
 /* ===================== Logik ===================== (kein DOM bis „Oberfläche“; Test: node test/logik.mjs) */
-const FASSUNG = "18.12.2026 b";
+const FASSUNG = "23.12.2026 a";
 // Adresse des Cloudflare-Workers (worker/ANLEITUNG.md). Leer = alles nur auf diesem Handy.
 const WORKER_URL = "https://listen.rjtp6r9s9h.workers.dev";
 
@@ -688,6 +688,7 @@ function sicherungEinspielen(D, obj, jetzt) {
       if (!d || typeof d !== "object") continue;
       const felder = {};
       for (const [k, v] of Object.entries(d)) if (!k.startsWith("_")) felder[k] = v;
+      felder.geloescht = false;   // sonst bliebe seither Gelöschtes gelöscht, obwohl die Meldung „wiederhergestellt“ sagt (23.12.2026)
       lokalAendern(D, art, id, felder, jetzt);
       n++;
     }

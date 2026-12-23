@@ -297,8 +297,16 @@ ok(!L.strichcodeSvg("6275980123456789").includes("data-qr"), "ohne Wunsch kein Q
     ["grau", "rot", "rot", "gelb", "gruen", "gelb", "gelb"], "Punkt: ohne Server, offline, Fehler, wartet, abgeglichen, lange her, noch nie");
   ok(L.syncZustand(false, { fehler: "offline" }, 2, J).text.includes("2 Änderungen warten"), "rot nennt, was wartet"); }
 
+// Sicherung holt auch zurück, was seither gelöscht wurde (23.12.2026: Meldung kam, Liste blieb weg)
+{ const D = L.leererStand(); D.ich = { id: "u", name: "U" };
+  L.lokalAendern(D, "liste", "s1", { name: "Wichtig", art: "merken" }, 1000); L.lokalAendern(D, "artikel", "s1a", { liste: "s1", name: "Notar" }, 1000);
+  const sich = JSON.parse(JSON.stringify(L.sicherungBauen(D, 2000)));
+  L.lokalAendern(D, "liste", "s1", { geloescht: true }, 3000); L.lokalAendern(D, "artikel", "s1a", { geloescht: true }, 3000);
+  L.sicherungEinspielen(D, sich, 4000);
+  ok(!D.ents.liste.s1.geloescht && !D.ents.artikel.s1a.geloescht, "Sicherung holt Gelöschtes zurück"); }
+
 // Kundenkarte gescannt: Art der echten Karte merken (vom Nutzer, 17.12.2026)
-gleich([["QRCode", "6275980164115015364"], ["EAN13", "4006381333931"], ["Code128", "4006381333931"], ["Code128", "Cactus-0042"], ["EAN8", "96385074"], ["ITF", "12345678"], ["EAN13", "4006381333932"]].map(([f, n]) => { const a = L.karteFormatAusScan(f, n); return a.format + (a.fremd ? "!" + a.fremd : ""); }),
+gleich([["QRCode", "6275980123456789012"], ["EAN13", "4006381333931"], ["Code128", "4006381333931"], ["Code128", "Cactus-0042"], ["EAN8", "96385074"], ["ITF", "12345678"], ["EAN13", "4006381333932"]].map(([f, n]) => { const a = L.karteFormatAusScan(f, n); return a.format + (a.fremd ? "!" + a.fremd : ""); }),
   ["qr", "ean13", "code128", "code128", "", "!ITF", "!EAN13"], "Scan-Art → Karten-Art");
 gleich(L.kartenFormat("4006381333931", L.karteFormatAusScan("Code128", "4006381333931").format), "code128", "13 Ziffern als Code 128 gescannt bleiben Code 128");
 
