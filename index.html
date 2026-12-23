@@ -112,8 +112,8 @@ h2{margin:22px 0 6px;font-size:13px;font-weight:600;color:var(--t2);text-transfo
 .knopf{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;border-radius:14px;border:0;background:var(--a);color:#fff;font-weight:600;font-size:16px;padding:0 16px}
 .knopf.zwei{background:var(--g);color:var(--t)}
 .knopf.rot{background:var(--rotH);color:#991B1B}
-.knopf.geher{min-height:42px;font-size:15px;margin:4px 0 8px}
-.knopf.geher span{font-weight:400;color:var(--t2)}
+.knopf.geher{min-height:46px;margin:8px 0 10px}
+.knopf.geher span{font-weight:400}
 .knopf.klein{min-height:40px;font-size:15px;width:auto;white-space:nowrap;flex:none}
 .knopf:disabled{opacity:.5}
 .reihe{display:flex;gap:8px;margin-top:10px}
@@ -252,7 +252,7 @@ select.textfeld{appearance:none;-webkit-appearance:none}
 <script>
 "use strict";
 /* ===================== Logik ===================== (kein DOM bis „Oberfläche“; Test: node test/logik.mjs) */
-const FASSUNG = "23.12.2026 b";
+const FASSUNG = "23.12.2026 c";
 // Adresse des Cloudflare-Workers (worker/ANLEITUNG.md). Leer = alles nur auf diesem Handy.
 const WORKER_URL = "https://listen.rjtp6r9s9h.workers.dev";
 
@@ -1116,7 +1116,7 @@ function renderEinkaufen() {
   $("#neu").placeholder = "Was fehlt?";
   let h = "";
   // Oben statt ganz unten (vom Nutzer, 23.12.2026: dort hatte er ihn nicht gesehen); allein im Haushalt nicht
-  if (!LOKAL && (D.mitglieder || []).length > 1) h += `<button class="knopf zwei geher" data-act="gehe">🛒 Ich gehe einkaufen <span>— Bescheid geben</span></button>`;
+  if (!LOKAL && (D.mitglieder || []).length > 1) h += `<button class="knopf geher" data-act="gehe">🛒 Ich gehe einkaufen <span>— Bescheid geben</span></button>`;
   if (v.dringend.length) h += `<div class="abtkopf abschnitt rot" style="background:var(--rotH);color:#991B1B"><span aria-hidden="true">❗</span>Dringend<span class="n">${v.dringend.filter(a => !a.erledigt).length}</span></div>` + v.dringend.map(a => zeileHtml(a, { laden: true, liste: true, ico: true })).join("");
   for (const g of v.abteilungen) h += abtKopf(g.abt, g.artikel.filter(a => !a.erledigt).length) + g.artikel.map(a => zeileHtml(a, { liste: true, ico: true })).join("");
   for (const b of v.laeden) {
