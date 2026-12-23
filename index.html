@@ -112,6 +112,8 @@ h2{margin:22px 0 6px;font-size:13px;font-weight:600;color:var(--t2);text-transfo
 .knopf{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;border-radius:14px;border:0;background:var(--a);color:#fff;font-weight:600;font-size:16px;padding:0 16px}
 .knopf.zwei{background:var(--g);color:var(--t)}
 .knopf.rot{background:var(--rotH);color:#991B1B}
+.knopf.geher{min-height:42px;font-size:15px;margin:4px 0 8px}
+.knopf.geher span{font-weight:400;color:var(--t2)}
 .knopf.klein{min-height:40px;font-size:15px;width:auto;white-space:nowrap;flex:none}
 .knopf:disabled{opacity:.5}
 .reihe{display:flex;gap:8px;margin-top:10px}
@@ -250,7 +252,7 @@ select.textfeld{appearance:none;-webkit-appearance:none}
 <script>
 "use strict";
 /* ===================== Logik ===================== (kein DOM bis „Oberfläche“; Test: node test/logik.mjs) */
-const FASSUNG = "23.12.2026 a";
+const FASSUNG = "23.12.2026 b";
 // Adresse des Cloudflare-Workers (worker/ANLEITUNG.md). Leer = alles nur auf diesem Handy.
 const WORKER_URL = "https://listen.rjtp6r9s9h.workers.dev";
 
@@ -374,6 +376,15 @@ function parseMenge(teil) {
   if ((m = t.match(new RegExp("^(.+?) ?[x×] ?" + ZAHL_RE + "$", "i"))) || (m = t.match(new RegExp("^(.+?) " + ZAHL_RE + " ?[x×]?$", "i")))) return { name: m[1].trim(), menge: m[2] };
   if ((m = t.match(new RegExp("^(.+?) " + ZAHL_RE + " ?" + EINHEIT_RE + "\\.?$", "i")))) return { name: m[1].trim(), menge: m[2] + " " + m[3] };
   return { name: t, menge: "" };
+}
+// Mehrere Zeilen eingefügt (WhatsApp, Notizen; vom Nutzer, 23.12.2026): das Eingabefeld ist einzeilig und machte aus
+// „Milch / Eier / Brot“ einen Artikel. Zeilen → Kommas; Aufzählungszeichen und „[23.12.26, 10:12] Name:“ fallen weg.
+function zeilenText(text) {
+  return String(text || "").split(/[\r\n\u2028\u2029]+/)
+    .map(z => z.replace(/[\u200e\u200f\u202a-\u202e]/g, "").trim()
+      .replace(/^\[[^\]]*\d{1,2}:\d{2}[^\]]*\]\s*[^:]{1,40}:\s*/, "")
+      .replace(/^(?:[-–—•·*‣◦▪☐☑✓✔]\s*|\[[ xX]?\]\s*|\d{1,2}[.)]\s+)+/, "").replace(/[,;\s]+$/, "").trim())
+    .filter(Boolean).join(", ");
 }
 function parseEingabe(text) {
   return String(text || "").split(TRENNER).map(parseMenge).filter(x => x && x.name)
@@ -602,12 +613,13 @@ function eintragPlan(D, K, text, listeId, jetzt, trotzdem, quer) {
   for (const { name, menge } of parseEingabe(text)) {
     const p = produktSchluessel(K, name);
     const da = offen.get(p);
-    if (da && !trotzdem) { doppelt.push({ name, vorhanden: da }); continue; }
+    if (da && !trotzdem) { doppelt.push({ name, menge, vorhanden: da }); continue; }
     const prod = produkte(D)[p];
     const felder = { liste: listeId, name, menge, p, erledigt: null };
     if (art === "einkauf") { felder.laden = (lebt(prod) && prod.laden) || ""; felder.eile = "normal"; }
-    neu.push({ id: neueId(), felder });
-    offen.set(p, { name });
+    const id = neueId();
+    neu.push({ id, felder });
+    offen.set(p, { id, name, menge, liste: listeId });
   }
   return { neu, doppelt };
 }
@@ -960,6 +972,7 @@ async function abgleichen() {
     SYNC.fehler = ""; SYNC.zuletzt = Date.now();
     if (!res.mehr) grundausstattung();
     speichern();
+    if (OEFFNEN) { const id = OEFFNEN; OEFFNEN = null; if (lebt(D.ents.liste[id])) mitteilungOeffnen(id); }
   } catch (e) {
     if (e.status === 401) { abgemeldet(); return; }
     SYNC.fehler = e.status ? fehlerText(e) : "offline";
@@ -970,6 +983,18 @@ function baldAbgleichen() {
   if (LOKAL) return;
   clearTimeout(SYNC.bald);
   SYNC.bald = setTimeout(abgleichen, 400);
+}
+// Mitteilung angetippt (vom Nutzer, 23.12.2026): Erinnerung an eine Liste → diese Liste, alles andere → Einkaufen.
+// Kennt das Handy die Liste noch nicht, wird sie nach dem nächsten Abgleich geöffnet.
+let OEFFNEN = null;
+function mitteilungOeffnen(liste) {
+  if (!LOKAL && !TOKEN) return;
+  if (BLATT) blattZu();
+  grossZu();
+  OEFFNEN = null; EINGABE_OFFEN = false; ZULETZT = null; E.anordnen = false; E.liste = null;
+  if (liste && lebt(D.ents.liste[liste])) { E.tab = "listen"; E.liste = liste; VORLAGE_WAHL = new Set(); }
+  else { E.tab = "einkaufen"; OEFFNEN = liste || null; }
+  render(); window.scrollTo(0, 0);
 }
 function abgemeldet() {
   TOKEN = ""; D = leererStand(); speichern();
@@ -1090,6 +1115,8 @@ function renderEinkaufen() {
     <div class="status ${SYNC.fehler ? "off" : ""}">${esc(statusText())}</div>${chips}`;
   $("#neu").placeholder = "Was fehlt?";
   let h = "";
+  // Oben statt ganz unten (vom Nutzer, 23.12.2026: dort hatte er ihn nicht gesehen); allein im Haushalt nicht
+  if (!LOKAL && (D.mitglieder || []).length > 1) h += `<button class="knopf zwei geher" data-act="gehe">🛒 Ich gehe einkaufen <span>— Bescheid geben</span></button>`;
   if (v.dringend.length) h += `<div class="abtkopf abschnitt rot" style="background:var(--rotH);color:#991B1B"><span aria-hidden="true">❗</span>Dringend<span class="n">${v.dringend.filter(a => !a.erledigt).length}</span></div>` + v.dringend.map(a => zeileHtml(a, { laden: true, liste: true, ico: true })).join("");
   for (const g of v.abteilungen) h += abtKopf(g.abt, g.artikel.filter(a => !a.erledigt).length) + g.artikel.map(a => zeileHtml(a, { liste: true, ico: true })).join("");
   for (const b of v.laeden) {
@@ -1097,7 +1124,6 @@ function renderEinkaufen() {
   }
   if (v.gelegenheit.length) h += `<details class="block" data-block="gelegenheit" ${blockOffen("gelegenheit", v.gelegenheit.filter(a => !a.erledigt).length) ? "open" : ""}><summary>Bei Gelegenheit <span class="zahl">${v.gelegenheit.filter(a => !a.erledigt).length}</span></summary><div class="innen">${nachAbteilung(v.gelegenheit, { liste: true, ico: true })}</div></details>`;
   if (v.leer) h += `<div class="leer"><div class="gross">🎉</div><b>Alles da!</b><span style="font-size:14px">Oben eintippen, was fehlt — auch mehrere mit Komma: „Milch, 6 Eier, Brot“.</span></div>`;
-  if (!LOKAL && (D.mitglieder || []).length > 1) h += `<div style="margin-top:22px"><button class="knopf zwei" data-act="gehe">🛒 Ich gehe einkaufen <span style="font-weight:400;color:var(--t2)">— Bescheid geben</span></button></div>`;
   $("#koerper").innerHTML = h;
   untenFertig(v.erledigt, "fertig");
 }
@@ -1177,7 +1203,14 @@ function eintragen(text, trotzdem) {
   speichern(); baldAbgleichen();
   if (plan.doppelt.length) {
     const d = plan.doppelt[0];
-    meldung(`Steht schon drauf: ${d.vorhanden.name}${plan.doppelt.length > 1 ? ` (+${plan.doppelt.length - 1})` : ""}`, "Trotzdem", () => { eintragen(plan.doppelt.map(x => x.name).join(","), true); });
+    // „3 Milch“, Milch steht schon da: Menge anbieten statt sie zu verlieren (vom Nutzer, 23.12.2026). Nur für
+    // dieselbe Liste — Milch für Westende ist ein anderer Bedarf, dort bleibt „Trotzdem“.
+    const mengen = plan.doppelt.filter(x => x.menge && x.vorhanden.liste === listeId && x.vorhanden.menge !== x.menge);
+    if (mengen.length) {
+      const m = mengen[0], eine = mengen.length === 1;
+      meldung(`Steht schon drauf: ${m.vorhanden.name}${m.vorhanden.menge ? ` (${m.vorhanden.menge})` : ""}${plan.doppelt.length > 1 ? ` (+${plan.doppelt.length - 1})` : ""}`, eine ? `Menge auf ${m.menge}` : "Mengen übernehmen",
+        () => { for (const x of mengen) if (lebt(D.ents.artikel[x.vorhanden.id])) aendern("artikel", x.vorhanden.id, { menge: x.menge }); render(); }, 7000);
+    } else meldung(`Steht schon drauf: ${d.vorhanden.name}${plan.doppelt.length > 1 ? ` (+${plan.doppelt.length - 1})` : ""}`, "Trotzdem", () => { eintragen(plan.doppelt.map(x => x.name).join(","), true); });
   } else if (plan.neu.length > 1) meldung(plan.neu.length + " Artikel eingetragen");
   render();
 }
@@ -1984,6 +2017,14 @@ neuFeld.addEventListener("focus", () => { EINGABE_OFFEN = true; renderVorschlag(
 // Tippen in der Schnellleiste lässt die Tastatur offen (der nächste Artikel kommt gleich hinterher)
 $("#vorschlag").addEventListener("mousedown", e => { if (e.target.closest(".schnell button") && document.activeElement === neuFeld) e.preventDefault(); });
 neuFeld.addEventListener("input", () => { EINGABE_OFFEN = true; renderVorschlag(); });
+neuFeld.addEventListener("paste", e => {
+  const roh = (e.clipboardData && e.clipboardData.getData("text/plain")) || "";
+  if (!/[\r\n]/.test(roh.trim())) return;
+  e.preventDefault();
+  // insertText fügt an der Schreibmarke ein, löst „input“ aus und lässt Tastatur und Rückgängig heil
+  const t = zeilenText(roh);
+  if (!document.execCommand("insertText", false, t)) { neuFeld.setRangeText(t, neuFeld.selectionStart, neuFeld.selectionEnd, "end"); renderVorschlag(); }
+});
 neuFeld.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); AKTION.eintragen(); } });
 $("#startCode").addEventListener("keydown", e => { if (e.key === "Enter") startLos(); });
 
@@ -2010,8 +2051,14 @@ function autoRaeumen() {
   speichern(); baldAbgleichen(); render();
 }
 autoRaeumen();
+const startListe = new URLSearchParams(location.search).get("liste");
+if (startListe) { history.replaceState(null, "", location.pathname); mitteilungOeffnen(startListe); }
 render();
 abgleichen();
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.addEventListener("message", e => { if (e.data && "oeffnen" in e.data) mitteilungOeffnen(e.data.oeffnen); });
+  navigator.serviceWorker.startMessages && navigator.serviceWorker.startMessages();
+}
 setInterval(() => { if (document.visibilityState === "visible") { autoRaeumen(); abgleichen(); } }, 15000);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { autoRaeumen(); abgleichen(); } });
 window.addEventListener("online", abgleichen);

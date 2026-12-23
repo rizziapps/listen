@@ -14,7 +14,7 @@ const ctx = { window: {}, crypto: globalThis.crypto, btoa, atob, Intl, console }
 vm.createContext(ctx);
 vm.runInContext(readFileSync(new URL("../vendor/qrcode.js", import.meta.url), "utf8"), ctx);
 vm.runInContext(readFileSync(new URL("../katalog.js", import.meta.url), "utf8"), ctx);
-vm.runInContext(code + "\n;globalThis.__L = { norm, katalogBauen, katalogTreffer, produktSchluessel, abteilung, parseEingabe, parseMenge, mengePlus, mengeEinheit, leererStand, mischen, lokalAendern, antwortAnwenden, einkaufsAnsicht, fertigPlan, eintragPlan, vorschlaege, oftGekauft, sicherungBauen, sicherungEinspielen, ean13Muster, ean8Muster, code128Muster, eanGueltig, kartenFormat, strichcodeSvg, offAbteilung, istDringend, tagPlus, tagVon, codeArt, C128, ABTEILUNGEN, ABT_ICO, symbol, FERTIGE, LISTENARTEN, merkEintrag, fertigeAnlegen, fertigeUmstellen, fertigeText, scanGueltig, katalogAusProdukt, offName, SCAN_FORMATE, kartenSortiert, karteVerschieben, FARBEN, karteFormatAusScan, syncZustand };", ctx);
+vm.runInContext(code + "\n;globalThis.__L = { norm, katalogBauen, katalogTreffer, produktSchluessel, abteilung, parseEingabe, parseMenge, mengePlus, mengeEinheit, leererStand, mischen, lokalAendern, antwortAnwenden, einkaufsAnsicht, fertigPlan, eintragPlan, vorschlaege, oftGekauft, sicherungBauen, sicherungEinspielen, ean13Muster, ean8Muster, code128Muster, eanGueltig, kartenFormat, strichcodeSvg, offAbteilung, istDringend, tagPlus, tagVon, codeArt, C128, ABTEILUNGEN, ABT_ICO, symbol, FERTIGE, LISTENARTEN, merkEintrag, fertigeAnlegen, fertigeUmstellen, fertigeText, scanGueltig, katalogAusProdukt, offName, SCAN_FORMATE, kartenSortiert, karteVerschieben, FARBEN, karteFormatAusScan, syncZustand, zeilenText };", ctx);
 const L = ctx.__L;
 
 let fehler = 0, n = 0;
@@ -304,6 +304,24 @@ ok(!L.strichcodeSvg("6275980123456789").includes("data-qr"), "ohne Wunsch kein Q
   L.lokalAendern(D, "liste", "s1", { geloescht: true }, 3000); L.lokalAendern(D, "artikel", "s1a", { geloescht: true }, 3000);
   L.sicherungEinspielen(D, sich, 4000);
   ok(!D.ents.liste.s1.geloescht && !D.ents.artikel.s1a.geloescht, "Sicherung holt Gelöschtes zurück"); }
+
+// Mehrere Zeilen einfügen (vom Nutzer, 23.12.2026)
+gleich([["Milch\nEier\r\n\nBrot,\n"], ["- Milch\n• 2 Eier\n☐ Brot\n- [ ] Seife"], ["1. Milch\n2) Eier\n3 Bananen\n1,5 l Cola"], ["[23.12.26, 10:12:33] Anna: Milch\n\u200e[23.12.26, 10:13] Leo: 7-Up"]].map(([t]) => L.zeilenText(t)),
+  ["Milch, Eier, Brot", "Milch, 2 Eier, Brot, Seife", "Milch, Eier, 3 Bananen, 1,5 l Cola", "Milch, 7-Up"], "Zeilen → Kommas");
+gleich(L.parseEingabe(L.zeilenText("Milch\nEier\nBrot")).length, 3, "drei Zeilen = drei Artikel");
+// Doppelt mit Menge: der Plan trägt die Menge und den vorhandenen Eintrag, auch innerhalb einer Eingabe
+{ const D = L.leererStand(); D.ich = { id: "u", name: "U" }; L.lokalAendern(D, "liste", "haupt", { name: "Einkauf", art: "einkauf" }, 1);
+  const x = L.eintragPlan(D, K, "Milch, 3 Milch", "haupt", 2);
+  ok(x.neu.length === 1 && x.doppelt[0].menge === "3" && x.doppelt[0].vorhanden.id === x.neu[0].id && x.doppelt[0].vorhanden.liste === "haupt", "doppelt mit Menge"); }
+
+// Service Worker: Mitteilung antippen → Ziel; fremde Fenster derselben Adresse bleiben in Ruhe
+{ const probe = async (fenster, daten) => {
+    const h = {}, log = [];
+    const self = { addEventListener: (n, f) => { h[n] = f; }, registration: { scope: "https://x.io/listen/" }, clients: { matchAll: async () => fenster.map(url => ({ url, postMessage: m => log.push(["post", url, m.oeffnen]), focus: () => log.push(["fokus"]) })), openWindow: u => log.push(["auf", u]) } };
+    vm.runInNewContext(readFileSync(new URL("../sw.js", import.meta.url), "utf8"), { self, caches: {}, location: { origin: "https://x.io" }, URL, Promise, setTimeout, clearTimeout, encodeURIComponent });
+    let warte; h.notificationclick({ notification: { close() {}, data: daten }, waitUntil: p => { warte = p; } }); await warte; return JSON.stringify(log); };
+  gleich([await probe([], { liste: "a b" }), await probe([], {}), await probe(["https://x.io/andere/", "https://x.io/listen/"], { liste: "w" }), await probe(["https://x.io/andere/"], { liste: "w" })],
+    ['[["auf","./?liste=a%20b"]]', '[["auf","./"]]', '[["post","https://x.io/listen/","w"],["fokus"]]', '[["auf","./?liste=w"]]'], "Mitteilung antippen"); }
 
 // Kundenkarte gescannt: Art der echten Karte merken (vom Nutzer, 17.12.2026)
 gleich([["QRCode", "6275980123456789012"], ["EAN13", "4006381333931"], ["Code128", "4006381333931"], ["Code128", "Cactus-0042"], ["EAN8", "96385074"], ["ITF", "12345678"], ["EAN13", "4006381333932"]].map(([f, n]) => { const a = L.karteFormatAusScan(f, n); return a.format + (a.fremd ? "!" + a.fremd : ""); }),

@@ -36,10 +36,16 @@ self.addEventListener("push", e => {
   try { d = e.data ? e.data.json() : {}; } catch (x) { d = { titel: "Listen", text: e.data ? e.data.text() : "" }; }
   e.waitUntil(self.registration.showNotification(d.titel || "Listen", { body: d.text || "", icon: "bilder/icon-192.png", badge: "bilder/icon-192.png", data: d }));
 });
+// Antippen: Erinnerung an eine Liste öffnet diese Liste (`liste` schickt der Server mit), alles andere „Einkaufen“.
+// Nur Fenster dieser App — auf rizziapps.github.io können später weitere Apps liegen.
 self.addEventListener("notificationclick", e => {
   e.notification.close();
-  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(cs => {
-    for (const c of cs) if ("focus" in c) return c.focus();
-    return self.clients.openWindow("./");
-  }));
+  const liste = String((e.notification.data && e.notification.data.liste) || "");
+  e.waitUntil((async () => {
+    const cs = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    const c = cs.find(x => x.url.startsWith(self.registration.scope) && "focus" in x);
+    if (!c) return self.clients.openWindow("./" + (liste ? "?liste=" + encodeURIComponent(liste) : ""));
+    c.postMessage({ oeffnen: liste });
+    return c.focus();
+  })());
 });

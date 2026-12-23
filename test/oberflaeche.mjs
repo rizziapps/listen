@@ -406,6 +406,37 @@ A.__antwort = "";
 await A.click("[data-act=packNeu]");
 ok(!(await A.textContent("#koerper")).includes("Eingepackt"), "Neu starten");
 
+// ---------- 23.12.2026: Zeilen einfügen, Menge bei Doppeltem, Mitteilung öffnet die Liste, Bescheid geben oben ----------
+await A.click("nav [data-tab=einkaufen]");
+{ const einf = t => A.evaluate(x => { const d = new DataTransfer(); d.setData("text/plain", x); document.querySelector("#neu").dispatchEvent(new ClipboardEvent("paste", { clipboardData: d, bubbles: true, cancelable: true })); }, t);
+  await A.click("#neu"); await einf("Hafermilch\nPaprika\n2 Zitronen");
+  ok(await A.inputValue("#neu") === "Hafermilch, Paprika, 2 Zitronen", "eingefügte Zeilen im Feld: " + await A.inputValue("#neu"));
+  ok(await A.evaluate(() => document.activeElement.id) === "neu", "Einfügen behält den Fokus");
+  await A.keyboard.press("Enter");
+  const eintr = n => A.evaluate(n => artikelAlle(D).filter(a => a.liste === "haupt" && a.name === n && !a.erledigt).map(a => a.menge), n);
+  ok((await eintr("Paprika")).length === 1 && (await eintr("Zitronen"))[0] === "2", "drei Zeilen, drei Artikel");
+  await tippen(A, "3 Paprika");
+  ok(await A.textContent("#toastKnopf") === "Menge auf 3", "Menge angeboten");
+  if (BILDER) await A.screenshot({ path: BILDER + "/20-menge.png" });
+  await A.click("#toastKnopf");
+  ok(JSON.stringify(await eintr("Paprika")) === '["3"]', "Menge gesetzt, kein zweiter Eintrag");
+  await tippen(A, "3 Paprika");
+  ok(await A.textContent("#toastKnopf") === "Trotzdem", "gleiche Menge: wie bisher");
+  await tippen(A, "Paprika");
+  ok(await A.textContent("#toastKnopf") === "Trotzdem" && JSON.stringify(await eintr("Paprika")) === '["3"]', "ohne Menge: wie bisher");
+  await A.click("[data-act=eingabeZu]");
+  ok(await A.evaluate(() => document.querySelector("#koerper").firstElementChild.dataset.act) === "gehe", "Bescheid geben ganz oben");
+  if (BILDER) { await A.evaluate(() => { document.querySelector("#toast").style.display = "none"; scrollTo(0, 0); }); await A.screenshot({ path: BILDER + "/21-oben.png" }); }
+  const lid = await A.evaluate(() => listen(D).find(l => l.art === "pack").id);
+  await A.goto(BASIS + "?liste=" + lid); await A.waitForSelector("#app h1");
+  ok(await A.evaluate(() => E.tab + E.liste) === "listen" + lid && !A.url().includes("liste="), "Mitteilung öffnet die Liste (App war zu)");
+  await A.evaluate(() => navigator.serviceWorker.dispatchEvent(new MessageEvent("message", { data: { oeffnen: "" } })));
+  ok(await A.evaluate(() => E.tab) === "einkaufen", "ohne Liste → Einkaufen (App war offen)");
+  await sync(B);
+  await B.evaluate(() => { aendern("liste", "neuvonB", { name: "Zahnarzt", art: "merken" }); }); await sync(B);
+  await A.evaluate(() => { mitteilungOeffnen("neuvonB"); }); await sync(A); await A.waitForTimeout(600); await sync(A);
+  ok(await A.evaluate(() => E.liste) === "neuvonB", "noch unbekannte Liste öffnet nach dem Abgleich"); }
+
 // ---------- Ohne Server ----------
 mitServer = false;
 const L = await handy("L");
@@ -413,6 +444,7 @@ await L.goto(BASIS);
 ok(!(await L.locator("#start").isVisible()), "ohne Server keine Anmeldung");
 await tippen(L, "Eier");
 ok((await namen(L)).includes("Eier"), "ohne Server eintragen");
+ok(await L.locator("[data-act=gehe]").count() === 0, "allein: kein Bescheid-Knopf");
 ok((await L.textContent("#kopf .status")).includes("Nur auf diesem Handy"), "Status ohne Server");
 await L.reload();
 ok((await namen(L)).includes("Eier"), "bleibt nach Neuladen");
