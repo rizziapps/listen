@@ -427,6 +427,21 @@ await A.click("nav [data-tab=einkaufen]");
   await A.click("[data-act=eingabeZu]");
   ok(await A.evaluate(() => document.querySelector("#koerper").firstElementChild.dataset.act) === "gehe", "Bescheid geben ganz oben");
   if (BILDER) { await A.evaluate(() => { document.querySelector("#toast").style.display = "none"; scrollTo(0, 0); }); await A.screenshot({ path: BILDER + "/21-oben.png" }); }
+  // Farbe und Emoji einer Liste (vom Nutzer, 24.12.2026)
+  await A.click("nav [data-tab=listen]"); await A.click(".lkarte:has-text('Westende')"); await A.click("[data-act=listeBearbeiten]");
+  await A.click("#lFarbe [data-w='#134E4A']"); await A.click("#lIco [data-w='🏖️']");
+  if (BILDER) await A.screenshot({ path: BILDER + "/22-wahl.png" });
+  A.__antwort = "abc"; await A.click("[data-act=lIcoEigen]");
+  ok((await A.textContent("#toastText")).includes("kein Emoji") && await A.locator("#lIco .an").textContent() === "🏖️", "Text ist kein Emoji, Wahl bleibt");
+  A.__antwort = ""; await A.click("[data-act=listeSpeichern]"); await sync(A); await sync(B);
+  ok(await B.evaluate(() => listen(D).some(l => l.name === "Westende" && l.ico === "🏖️" && l.farbe === "#134E4A")), "Farbe und Emoji auch auf dem anderen Handy");
+  await A.click("nav [data-tab=listen]");
+  if (await A.locator("[data-act=listenZurueck]").count()) await A.click("[data-act=listenZurueck]");
+  ok((await A.textContent(".lkarte:has-text('Westende') .lico")) === "🏖️", "Emoji auf der Listen-Seite");
+  if (BILDER) { await A.evaluate(() => { document.querySelector("#toast").style.display = "none"; }); await A.screenshot({ path: BILDER + "/23-listen.png", fullPage: true }); }
+  await A.click("nav [data-tab=einkaufen]");
+  ok((await A.textContent("#kopf .chip:has-text('Westende')")).includes("🏖️"), "Emoji im Einkaufen");
+  if (BILDER) await A.screenshot({ path: BILDER + "/24-einkaufen.png" });
   const lid = await A.evaluate(() => listen(D).find(l => l.art === "pack").id);
   await A.goto(BASIS + "?liste=" + lid); await A.waitForSelector("#app h1");
   ok(await A.evaluate(() => E.tab + E.liste) === "listen" + lid && !A.url().includes("liste="), "Mitteilung öffnet die Liste (App war zu)");

@@ -169,6 +169,16 @@ nav.tabs svg{width:24px;height:24px}
 .blattkopf input{flex:1;font-size:22px;font-weight:700;border:0;outline:none;padding:6px 0;min-width:0;background:transparent}
 .blattkopf .knopf{width:auto;min-height:40px}
 .etikett{font-size:13px;font-weight:600;color:var(--t2);margin:16px 0 6px}
+.gitter{display:grid;margin-bottom:12px;grid-template-columns:repeat(8,1fr);gap:6px}
+.wahl{height:40px;border-radius:12px;border:1px solid var(--l);background:var(--karte);display:flex;align-items:center;justify-content:center;padding:0;font-size:15px;color:var(--t2)}
+.wahl .punkt{width:22px;height:22px}
+.wahl.emo{font-size:20px}
+.wahl.an{border:2.5px solid var(--t);background:var(--g)}
+.wahl.breit{grid-column:span 3;font-size:14px}
+.lico{flex:none;display:inline-flex;align-items:center;justify-content:center;width:1.6em;height:1.6em;border-radius:50%;font-size:1em;line-height:1}
+.chip .lico{margin-left:-6px}
+.chip.aus .lico{filter:grayscale(1);opacity:.6}
+.lico.gross{font-size:21px}
 .wrapchips{display:flex;flex-wrap:wrap;gap:6px}
 .textfeld{width:100%;height:46px;border-radius:12px;border:0;background:var(--g);padding:0 12px;outline:none}
 textarea.textfeld{height:auto;min-height:70px;padding:10px 12px;resize:vertical}
@@ -256,7 +266,7 @@ select.textfeld{appearance:none;-webkit-appearance:none}
 <script>
 "use strict";
 /* ===================== Logik ===================== (kein DOM bis „Oberfläche“; Test: node test/logik.mjs) */
-const FASSUNG = "24.12.2026 a";
+const FASSUNG = "24.12.2026 b";
 // Adresse des Cloudflare-Workers (worker/ANLEITUNG.md). Leer = alles nur auf diesem Handy.
 const WORKER_URL = "https://listen.rjtp6r9s9h.workers.dev";
 
@@ -268,6 +278,13 @@ const ABT_FARBE = { obst: ["#E7F6EC", "#166534"], brot: ["#FBF1E2", "#92400E"], 
 const ABT_ICO = { obst: "🥕", brot: "🍞", milch: "🥛", fleisch: "🥩", fisch: "🐟", kuehl: "🥡", tk: "❄️", vorrat: "🥫", backen: "🧂", fruehstueck: "☕", snacks: "🍿", getraenke: "🥤", drogerie: "🧴", haushalt: "🧹", baby: "🍼", tier: "🐾", sonstiges: "🛒" };
 const LAEDEN_START = ["Cactus", "Delhaize", "Aldi", "Lidl", "Leclerc", "DM"];
 const FARBEN = ["#DC2626", "#EA580C", "#CA8A04", "#16A34A", "#0891B2", "#2563EB", "#9333EA", "#DB2777", "#6B7280"];
+// Zur Auswahl (vom Nutzer, 24.12.2026: mehr als die neun): 3 Reihen zu 8. FARBEN bleibt für die automatisch vergebene
+// Farbe — sonst sprängen Karten ohne eigene Farbe um. Alle dunkel genug für weiße Schrift (Kundenkarten, Zahlen).
+const FARBWAHL = ["#DC2626", "#991B1B", "#EA580C", "#B4532A", "#CA8A04", "#854D0E", "#5B8C0A", "#16A34A",
+  "#166534", "#0D9488", "#134E4A", "#0891B2", "#0369A1", "#2563EB", "#1E3A8A", "#4F46E5",
+  "#9333EA", "#581C87", "#C026D3", "#DB2777", "#9D174D", "#E8506F", "#6B7280", "#1F2937"];
+// Emoji je Liste (vom Nutzer, 24.12.2026), freiwillig; dazu „＋“ für ein eigenes. Nur bis Emoji-Version 14.
+const LISTEN_ICO = ["🏠", "🛒", "🧺", "🏖️", "🧳", "✈️", "⛺", "🎁", "🎄", "🎂", "🎉", "🔥", "🍷", "🍕", "🥖", "🧹", "🛠️", "🌱", "🚗", "🐱", "🐶", "🐰", "👶", "🎒", "⚽", "💊", "📚", "💼", "⭐", "❤️"];
 const LISTENARTEN = [["einkauf", "Einkauf", "Erscheint beim Einkaufen, nach Abteilungen"], ["pack", "Packliste", "Abhaken, später neu starten"], ["vorlage", "Vorlage", "Immer wieder dasselbe: auswählen → in den Einkauf"], ["merken", "Merkliste", "Restaurants, Telefonnummern, Ideen"]];
 const EINHEITEN = ["Stk", "g", "kg", "l", "ml", "Pkg", "Dose", "Flasche", "Bund"];
 const KOPF_FARBEN = [["#CCE7E4", "#0F4F4A"], ["#F2E3C6", "#6B4A0F"], ["#DCE3F9", "#1E3A8A"], ["#F9DDE6", "#831843"], ["#E5E7EB", "#374151"]];
@@ -281,6 +298,19 @@ const FERTIGE = [
 ];
 const OFT_START = ["Mëllech", "Brout", "Eeër", "Botter", "Banann", "Äppel", "Kéis", "Jugurt", "Kaffi", "Toilettëpabeier", "Tomaten", "Nuddelen"];
 
+// Emoji einer Liste; die fertigen Listen haben ihres von Anfang an, bis jemand etwas anderes wählt ("" = keins)
+function listenIco(l, id) {
+  if (!l) return "";
+  if (typeof l.ico === "string") return l.ico;
+  const f = FERTIGE.find(x => "f-" + x.id === (id || l.id));
+  return f ? f.ico : "";
+}
+// Das erste Emoji aus einer Eingabe (auch zusammengesetzte wie 👨‍👩‍👧 und Flaggen), sonst leer
+function einEmoji(text) {
+  const t = String(text || "").trim();
+  const teile = typeof Intl !== "undefined" && Intl.Segmenter ? [...new Intl.Segmenter("de", { granularity: "grapheme" }).segment(t)].map(x => x.segment) : [t];
+  return (teile.find(x => /\p{Extended_Pictographic}|\p{Regional_Indicator}{2}|\u20e3/u.test(x)) || "").slice(0, 40);
+}
 function norm(s) {
   return String(s || "").toLowerCase().replace(/ß/g, "ss").replace(/œ/g, "oe").replace(/æ/g, "ae")
     .normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[’'`´\-]/g, " ").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
@@ -500,7 +530,7 @@ function einkaufsAnsicht(D, aus, K, jetzt) {
   }
   const sort = arr => arr.sort((x, y) => vergleich.compare(x.name || "", y.name || ""));
   return {
-    chips: ls.map(l => ({ id: l.id, name: l.name, farbe: l.farbe, an: !aus[l.id], offen: zahl[l.id] || 0 })),
+    chips: ls.map(l => ({ id: l.id, name: l.name, farbe: l.farbe, ico: listenIco(l), an: !aus[l.id], offen: zahl[l.id] || 0 })),
     dringend: sort(dringend),
     abteilungen: ABTEILUNGEN.filter(([k]) => abt.has(k)).map(([k, name]) => ({ abt: k, name, artikel: sort(abt.get(k)) })),
     laeden: [...laeden.entries()].sort((a, b) => vergleich.compare(a[0], b[0])).map(([laden, arr]) => ({
@@ -1058,7 +1088,12 @@ function nachAbteilung(artikel, opt) {
   for (const [k] of ABTEILUNGEN) if (gruppen.has(k)) h += abtKopf(k, gruppen.get(k).filter(a => !a.erledigt).length) + gruppen.get(k).map(a => zeileHtml(a, opt)).join("");
   return h;
 }
-function listePunkt(l) { return l && l.farbe ? `<span class="punkt" style="background:${l.farbe}"></span>` : ""; }
+function listePunkt(l, id) {
+  const ico = listenIco(l, id);
+  if (ico) return `<span class="lico" aria-hidden="true"${l.farbe ? ` style="background:${l.farbe}2E"` : ""}>${esc(ico)}</span>`;
+  return l && l.farbe ? `<span class="punkt" style="background:${l.farbe}"></span>` : "";
+}
+const farbGitter = (aktiv, act) => FARBWAHL.map(f => `<button class="wahl ${f === aktiv ? "an" : ""}" data-act="${act}" data-w="${f}" aria-label="Farbe"><span class="punkt" style="background:${f}"></span></button>`).join("");
 function zeileHtml(a, opt = {}) {
   const l = D.ents.liste[a.liste];
   const subs = [];
@@ -1070,7 +1105,7 @@ function zeileHtml(a, opt = {}) {
   if (opt.laden && a.laden) tags.push(`<span class="tag">bei ${esc(a.laden)}</span>`);
   if (opt.dringendTag && a.eile === "dringend") tags.push(`<span class="tag rot">dringend</span>`);
   if (opt.dringendTag && a.eile === "irgendwann") tags.push(`<span class="tag">bei Gelegenheit</span>`);
-  if (opt.liste && l && a.liste !== "haupt") tags.push(`<span class="tag">${listePunkt(l)}${esc(l.name)}</span>`);
+  if (opt.liste && l && a.liste !== "haupt") tags.push(`<span class="tag">${listePunkt(l, a.liste)}${esc(l.name)}</span>`);
   const knoepfe = opt.merken ? merkKnoepfe(a) : "";
   return `<div class="zeile ${a.erledigt ? "weg" : ""}" data-act="artikel" data-id="${esc(a.id)}">
     <button class="haken" data-act="haken" data-id="${esc(a.id)}" aria-label="${a.erledigt ? "Wieder offen" : "Abhaken"}"></button>
@@ -1113,7 +1148,7 @@ function blockOffen(block, offeneArtikel, jetzt = Date.now()) {
 }
 function renderEinkaufen() {
   const v = einkaufsAnsicht(D, E.aus, K, Date.now());
-  const chips = v.chips.length > 1 ? `<div class="chips">${v.chips.map(c => `<button class="chip ${c.an ? "" : "aus"}" data-act="schalter" data-id="${esc(c.id)}">${c.farbe ? `<span class="punkt" style="background:${c.an ? c.farbe : "#B8BEC6"}"></span>` : ""}${esc(c.name)}${c.an ? "" : " · aus"}${c.offen ? ` <span style="opacity:.6">${c.offen}</span>` : ""}</button>`).join("")}</div>` : "";
+  const chips = v.chips.length > 1 ? `<div class="chips">${v.chips.map(c => `<button class="chip ${c.an ? "" : "aus"}" data-act="schalter" data-id="${esc(c.id)}">${listePunkt({ ...c, farbe: c.farbe && (c.an ? c.farbe : "#B8BEC6") })}${esc(c.name)}${c.an ? "" : " · aus"}${c.offen ? ` <span style="opacity:.6">${c.offen}</span>` : ""}</button>`).join("")}</div>` : "";
   const hallo = D.ich && D.ich.name ? `<div class="hallo">Hallo ${esc(D.ich.name)} 👋</div>` : "";
   $("#kopf").innerHTML = `${hallo}<div class="kopfzeile"><h1>Einkaufen${syncPunkt()}</h1>${koepfeHtml()}</div>
     <div class="status ${SYNC.fehler ? "off" : ""}">${esc(statusText())}</div>${chips}`;
@@ -1236,7 +1271,7 @@ function renderListen() {
       else if (l._von && D.ich && l._von !== D.ich.id) sub.push("von " + esc(nameVon(D, l._von) || "jemandem"));
       if (l.erinnern) sub.push("🔔 " + tagLesbar(l.erinnern));
       const farbe = l.farbe || "#0F766E";
-      h += `<div class="lkarte listzeile" data-act="listeAuf" data-id="${esc(l.id)}"><span class="streifen" style="background:${farbe}"></span><div class="text"><div class="name">${esc(l.name)}</div><div class="sub">${sub.join(" · ")}</div></div>${offen ? `<span class="anz" style="background:${farbe}">${offen}</span>` : ""}<span style="color:var(--t3)">›</span></div>`;
+      h += `<div class="lkarte listzeile" data-act="listeAuf" data-id="${esc(l.id)}"><span class="streifen" style="background:${farbe}"></span>${listenIco(l) ? `<span class="lico gross" aria-hidden="true" style="background:${farbe}2E">${esc(listenIco(l))}</span>` : ""}<div class="text"><div class="name">${esc(l.name)}</div><div class="sub">${sub.join(" · ")}</div></div>${offen ? `<span class="anz" style="background:${farbe}">${offen}</span>` : ""}<span style="color:var(--t3)">›</span></div>`;
     }
   }
   if (!listen(D).length) h = `<div class="leer">Noch keine Liste.</div>`;
@@ -1424,13 +1459,14 @@ function artikelBlattChips(id) {
 }
 function listeBlatt(id) {
   const neu = !id;
-  const l = neu ? { name: "", art: "einkauf", farbe: FARBEN[listen(D).length % FARBEN.length], einkauf: true, privat: false } : D.ents.liste[id];
-  const st = { art: l.art || "einkauf", farbe: l.farbe || "", einkauf: l.einkauf !== false, privat: !!l.privat };
+  const l = neu ? { name: "", art: "einkauf", farbe: FARBEN[listen(D).length % FARBEN.length], einkauf: true, privat: false, ico: "" } : D.ents.liste[id];
+  const st = { art: l.art || "einkauf", farbe: l.farbe || "", einkauf: l.einkauf !== false, privat: !!l.privat, ico: listenIco(l, id) };
   const darfPrivat = neu || !l._von || !D.ich || l._von === D.ich.id;
   let h = `<div class="blattkopf"><input id="lName" value="${esc(l.name || "")}" placeholder="Name, z. B. Westende" autocomplete="off"><button class="knopf klein" data-act="listeSpeichern">${neu ? "Anlegen" : "Fertig"}</button></div>
     ${neu ? `<div class="etikett">Oder eine fertige nehmen</div><div class="wrapchips">${FERTIGE.map(f => `<button class="chip" data-act="fertigeNehmen" data-w="${f.id}">${f.ico} ${esc(f.name)} <span style="opacity:.55">· ${esc(LISTENARTEN.find(x => x[0] === f.art)[1])}</span></button>`).join("")}</div><div class="status" style="margin-top:4px">Danach kannst du alles ändern, streichen und dazuschreiben.</div>` : ""}
     <div class="etikett">Art</div><div class="wrapchips" id="lArt"></div><div class="status" id="lArtText" style="margin-top:4px"></div>
-    <div class="etikett">Farbe</div><div class="wrapchips" id="lFarbe"></div>
+    <div class="etikett">Farbe</div><div class="gitter" id="lFarbe"></div>
+    <div class="etikett">Emoji (optional)</div><div class="gitter" id="lIco"></div>
     <div id="lEinkauf"></div>
     ${!LOKAL && darfPrivat ? `<div class="schalter"><div>Nur für mich<div class="status">Die anderen sehen diese Liste nicht.</div></div><input type="checkbox" id="lPrivat" ${st.privat ? "checked" : ""}></div>` : ""}
     <div class="etikett">Erinnern am (optional)</div><input id="lErinnern" class="textfeld" type="date" value="${esc(l.erinnern || "")}"><div class="status" style="margin-top:4px">${LOKAL ? "Mitteilungen gehen erst mit Server." : "Mitteilung am Morgen dieses Tages (installierte App, Mitteilungen erlaubt)."}</div>
@@ -1440,7 +1476,9 @@ function listeBlatt(id) {
   const chips = () => {
     $("#lArt").innerHTML = id === "haupt" ? `<span class="chip an">Einkauf</span>` : chipsHtml(LISTENARTEN.map(([k, t]) => [k, t]), st.art, "lArt");
     $("#lArtText").textContent = LISTENARTEN.find(x => x[0] === st.art)[2];
-    $("#lFarbe").innerHTML = (id === "haupt" ? `<button class="chip ${!st.farbe ? "an" : ""}" data-act="lFarbe" data-w="">ohne</button>` : "") + FARBEN.map(f => `<button class="chip ${f === st.farbe ? "an" : ""}" data-act="lFarbe" data-w="${f}" aria-label="Farbe"><span class="punkt" style="background:${f};width:16px;height:16px"></span></button>`).join("");
+    $("#lFarbe").innerHTML = farbGitter(st.farbe, "lFarbe") + (id === "haupt" ? `<button class="wahl breit ${!st.farbe ? "an" : ""}" data-act="lFarbe" data-w="">ohne Farbe</button>` : "");
+    const eigen = st.ico && !LISTEN_ICO.includes(st.ico);
+    $("#lIco").innerHTML = `<button class="wahl ${!st.ico ? "an" : ""}" data-act="lIco" data-w="" aria-label="kein Emoji">–</button>` + LISTEN_ICO.map(x => `<button class="wahl emo ${x === st.ico ? "an" : ""}" data-act="lIco" data-w="${x}">${x}</button>`).join("") + `<button class="wahl emo ${eigen ? "an" : ""}" data-act="lIcoEigen" aria-label="eigenes Emoji">${eigen ? esc(st.ico) : "＋"}</button>`;
     $("#lEinkauf").innerHTML = st.art === "einkauf" ? `<div class="schalter"><div>Beim Einkaufen dabei<div class="status">Aus = eigenständige Liste (z. B. Weihnachten), nur hier unter Listen.</div></div><input type="checkbox" id="lEink" ${st.einkauf ? "checked" : ""}></div>` : "";
     const ek = $("#lEink"); ek && ek.addEventListener("change", () => { st.einkauf = ek.checked; });
   };
@@ -1456,7 +1494,7 @@ function fertigeNehmen(fid) {
   let name = f.name, i = 2;
   while (namen.has(name)) name = f.name + " " + i++;
   const id = neueId(), jetzt = Date.now();
-  aendern("liste", id, { name, art: f.art, farbe: FARBEN[listen(D).length % FARBEN.length], einkauf: true, erinnern: "" });
+  aendern("liste", id, { name, art: f.art, ico: f.ico, farbe: FARBEN[listen(D).length % FARBEN.length], einkauf: true, erinnern: "" });
   const plan = eintragPlan(D, K, fertigeText(f, K), id, jetzt, true);
   for (const n of plan.neu) lokalAendern(D, "artikel", n.id, n.felder, jetzt);
   speichern(); baldAbgleichen();
@@ -1468,7 +1506,7 @@ function listeSpeichern() {
   const st = BLATT.st, id = BLATT.id || neueId();
   const name = $("#lName").value.trim();
   if (!name) { meldung("Bitte einen Namen eintippen."); return; }
-  const felder = { name, art: id === "haupt" ? "einkauf" : st.art, farbe: st.farbe, einkauf: st.einkauf, erinnern: $("#lErinnern").value || "" };
+  const felder = { name, art: id === "haupt" ? "einkauf" : st.art, farbe: st.farbe, ico: st.ico, einkauf: st.einkauf, erinnern: $("#lErinnern").value || "" };
   if ($("#lPrivat")) felder.privat = st.privat;
   aendern("liste", id, felder);
   const neu = !BLATT.id;
@@ -1481,7 +1519,7 @@ function karteBlatt(id) {
   const h = `<div class="blattkopf"><input id="kLaden" value="${esc(k.laden || "")}" placeholder="Laden, z. B. Cactus" autocomplete="off"><button class="knopf klein" data-act="karteSpeichern">${id ? "Fertig" : "Anlegen"}</button></div>
     <div class="etikett">Bezeichnung (optional)</div><input id="kBez" class="textfeld" value="${esc(k.bez || "")}" placeholder="z. B. Laurents Karte" autocomplete="off">
     <div class="etikett">Kartennummer</div><div class="leiste" style="margin-top:0"><input id="kNummer" class="textfeld" value="${esc(k.nummer || "")}" inputmode="text" autocomplete="off" autocapitalize="characters"><button class="qknopf" data-act="scanKarte" aria-label="Scannen">⌁</button></div>
-    <div class="etikett">Farbe</div><div class="wrapchips" id="kFarbe"></div>
+    <div class="etikett">Farbe</div><div class="gitter" id="kFarbe"></div>
     <div class="etikett">Strichcode</div><div class="wrapchips" id="kFormat"></div><div class="status" style="margin-top:4px">„Automatisch“ passt fast immer. Liest die Kasse nicht, die andere Art probieren.</div>
     ${!LOKAL ? `<div class="schalter"><div>Nur für mich<div class="status">Die anderen sehen die Karte nicht.</div></div><input type="checkbox" id="kPrivat" ${st.privat ? "checked" : ""}></div>` : ""}
     ${id ? `<div class="reihe"><button class="knopf rot" data-act="karteLoeschen">Karte löschen</button></div>` : ""}`;
@@ -1489,7 +1527,7 @@ function karteBlatt(id) {
   BLATT.st = st;
   BLATT.chips = () => {
     $("#kFormat").innerHTML = chipsHtml([["", "Automatisch"], ["ean13", "EAN-13"], ["code128", "Code 128"], ["qr", "QR-Code"], ["text", "nur Nummer"]], st.format, "kFormat");
-    $("#kFarbe").innerHTML = FARBEN.map(f => `<button class="chip ${f === st.farbe ? "an" : ""}" data-act="kFarbe" data-w="${f}" aria-label="Farbe"><span class="punkt" style="background:${f};width:16px;height:16px"></span></button>`).join("");
+    $("#kFarbe").innerHTML = farbGitter(st.farbe, "kFarbe");
   };
   BLATT.chips();
   const p = $("#kPrivat"); p && p.addEventListener("change", () => { st.privat = p.checked; });
@@ -1809,6 +1847,14 @@ const AKTION = {
   listeBearbeiten(el) { listeBlatt(el.dataset.id); },
   lArt(el) { BLATT.st.art = el.dataset.w; BLATT.chips(); },
   lFarbe(el) { BLATT.st.farbe = el.dataset.w; BLATT.chips(); },
+  lIco(el) { BLATT.st.ico = el.dataset.w; BLATT.chips(); },
+  lIcoEigen() {
+    const t = prompt("Eigenes Emoji (Emoji-Tastatur):", "");
+    if (t === null || !t.trim()) return;
+    const x = einEmoji(t);
+    if (!x) { meldung("Das ist kein Emoji."); return; }
+    BLATT.st.ico = x; BLATT.chips();
+  },
   kFarbe(el) { BLATT.st.farbe = el.dataset.w; BLATT.chips(); },
   kartenAnordnen() { E.anordnen = !E.anordnen; render(); },
   karteSchieben(el) { const jetzt = Date.now(); for (const [id, pos] of karteVerschieben(D, el.dataset.id, Number(el.dataset.w))) lokalAendern(D, "karte", id, { pos }, jetzt); speichern(); baldAbgleichen(); render(); },
