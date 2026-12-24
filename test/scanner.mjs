@@ -82,7 +82,7 @@ if (gelesen) {
   // zweiter Scan: Code bekannt, Kamera noch offen
   await p.click("[data-act=scanArtikel]");
   await p.waitForFunction(() => !document.querySelector("#scanner").classList.contains("da"), null, { timeout: 15000 }).catch(() => {});
-  ok((await p.textContent("#toast")).includes("eingetragen"), "gemerkter Code direkt eingetragen");
+  ok((await p.textContent("#toast")).includes("opgeschriwwen"), "gemerkter Code direkt eingetragen");
   ok(await p.evaluate(() => window.__kamera) === 1, "Kamera nicht neu geöffnet (iPhone fragt sonst jedes Mal)");
 }
 // Nummer tippen

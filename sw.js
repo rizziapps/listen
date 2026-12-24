@@ -33,8 +33,8 @@ self.addEventListener("fetch", e => {
 // iOS verlangt: jede Mitteilung wird angezeigt
 self.addEventListener("push", e => {
   let d = {};
-  try { d = e.data ? e.data.json() : {}; } catch (x) { d = { titel: "Listen", text: e.data ? e.data.text() : "" }; }
-  e.waitUntil(self.registration.showNotification(d.titel || "Listen", { body: d.text || "", icon: "bilder/icon-192.png", badge: "bilder/icon-192.png", data: d }));
+  try { d = e.data ? e.data.json() : {}; } catch (x) { d = { titel: "Lëschten", text: e.data ? e.data.text() : "" }; }
+  e.waitUntil(self.registration.showNotification(d.titel || "Lëschten", { body: d.text || "", icon: "bilder/icon-192.png", badge: "bilder/icon-192.png", data: d }));
 });
 // Antippen: Erinnerung an eine Liste öffnet diese Liste (`liste` schickt der Server mit), alles andere „Einkaufen“.
 // Nur Fenster dieser App — auf rizziapps.github.io können später weitere Apps liegen.

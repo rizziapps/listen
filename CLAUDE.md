@@ -156,3 +156,11 @@ mit `open` löst auch `toggle` aus; der Zeitpunkt wird dann nicht neu gesetzt. A
   jedes Wort im LOD (nur die Listennamen Wochenakaf/Grillowend nicht, zusammengesetzt). Schon angelegte deutsche Listen stellt
   `fertigeUmstellen` einmal je Handy um (`D.fertigeLb` = 2; Fassung zc benannte „Wocheakaf“ in „Wochenakaf“ um, vom Nutzer — `nameAlt`), nur Namen, die noch wie angelegt heißen (`nameDe`/`textDe`, gleiche
   Reihenfolge — Test). `OFT_START` (Startvorschläge „Oft gekauft“) ebenfalls luxemburgisch.
+- **App ganz auf Luxemburgisch** (vom Nutzer, 24.12.2026, Fassung 24.12.2026 e; er hat vorher alle Seiten Deutsch | Luxemburgisch gesehen): Deutsch
+  ist ersetzt, **kein Sprachschalter**. Neue Texte gleich luxemburgisch schreiben, Wörter im LOD prüfen (`https://lod.lu/api/lb/search?lang=lb&query=…`,
+  findet auch gebeugte Formen), n-Regel beachten. Wortwahl: Stot (Haushalt), Geschäft (Laden), Rayon (Abteilung), Quantitéit, opschreiwen (eintragen),
+  Virlag, Paklëscht, Mierklëscht, Home-Screen. **Produkte bleiben wie bisher** (vom Nutzer): Luxemburgisch vorn, Deutsch grau daneben, deutsche Suche.
+  iPhone-Menünamen bleiben deutsch („Zum Home-Bildschirm“, Einstellungen → Mitteilungen). Code, Kommentare, ids, `data-act`, api-Befehle, Testnamen
+  und diese Datei bleiben deutsch — **beim Übersetzen nie Bezeichner anfassen** (Test: jeder `api("…")`-Befehl im Worker, jeder Reiter in der Leiste).
+  Alte Daten: Hauptliste „Einkauf“ wird einmal je Handy zu „Akaf“ (`D.hauptLb`), „Unser Zuhause“ zeigt die App als „Doheem“, alte Mengen („2 Pkg“) bleiben.
+  Mitteilungstexte und neuer Haushaltsname stehen im Worker — **neu einfügen nötig**, bis dahin kommen sie deutsch.

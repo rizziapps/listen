@@ -301,7 +301,7 @@ export async function erinnern(db, jetzt) {
   for (const z of zeilen.results) {
     const d = JSON.parse(z.daten);
     const wer = z.vis ? [z.vis] : (await db.prepare("SELECT id FROM nutzer WHERE hh = ?1").bind(z.hh).all()).results.map(r => r.id);
-    await senden(db, wer, { titel: "Erinnerung: " + d.name, text: "Heute ist der Tag für diese Liste.", liste: z.id });
+    await senden(db, wer, { titel: "Erënnerung: " + d.name, text: "Haut ass den Dag fir dës Lëscht.", liste: z.id });
     const { daten } = zusammenfuehren(d, { erinnert: d.erinnern }, jetzt, null, jetzt);
     await db.prepare("UPDATE ents SET daten = ?1, seq = ?2 WHERE hh = ?3 AND art = 'liste' AND id = ?4").bind(JSON.stringify(daten), await naechsteSeq(db), z.hh, z.id).run();
     n++;
@@ -313,7 +313,7 @@ export async function erinnern(db, jetzt) {
     if (!(await einmal(db, `bis:${z.hh}:${z.id}:${morgen}`, 1e15, jetzt))) continue;
     const d = JSON.parse(z.daten);
     const wer = z.vis ? [z.vis] : (await db.prepare("SELECT id FROM nutzer WHERE hh = ?1").bind(z.hh).all()).results.map(r => r.id);
-    await senden(db, wer, { titel: "Morgen gebraucht: " + d.name, text: "Steht jetzt oben bei Dringend." });
+    await senden(db, wer, { titel: "Muer gebraucht: " + d.name, text: "Steet elo uewen bei Dréngend." });
     n++;
   }
   return n;
@@ -331,7 +331,7 @@ export async function bearbeiten(was, body, env, jetzt = Date.now()) {
       const id = neueId();
       let hh;
       if (code) hh = await codeEinloesen(db, code, "einladung", jetzt);
-      else hh = await haushaltAnlegen(db, "Unser Zuhause", id, jetzt);
+      else hh = await haushaltAnlegen(db, "Doheem", id, jetzt);
       await db.prepare("INSERT INTO nutzer (id, name, hh, seit) VALUES (?1, ?2, ?3, ?4)").bind(id, name, hh, jetzt).run();
       const token = await sitzungAnlegen(db, id, jetzt);
       return { token, ...(await rahmen(db, { id, name, hh })) };
@@ -382,7 +382,7 @@ export async function bearbeiten(was, body, env, jetzt = Date.now()) {
     case "verlassen": { // eigener neuer Haushalt, private Listen ziehen mit
       const andere = await db.prepare("SELECT COUNT(*) AS n FROM nutzer WHERE hh = ?1 AND id != ?2").bind(ich.hh, ich.id).first();
       if (!andere.n) throw new Fehler("allein");
-      const hh = await haushaltAnlegen(db, "Unser Zuhause", ich.id, jetzt);
+      const hh = await haushaltAnlegen(db, "Doheem", ich.id, jetzt);
       await umziehen(db, ich, hh);
       return rahmen(db, { ...ich, hh });
     }
@@ -391,7 +391,7 @@ export async function bearbeiten(was, body, env, jetzt = Date.now()) {
       if (h?.von !== ich.id) throw new Fehler("nicht_erlaubt", 403);
       const w = await db.prepare("SELECT id, name, hh FROM nutzer WHERE id = ?1 AND hh = ?2").bind(body.wen, ich.hh).first();
       if (!w || w.id === ich.id) throw new Fehler("fremd", 403);
-      const hh = await haushaltAnlegen(db, "Unser Zuhause", w.id, jetzt);
+      const hh = await haushaltAnlegen(db, "Doheem", w.id, jetzt);
       await umziehen(db, w, hh);
       return rahmen(db, ich);
     }
@@ -438,8 +438,8 @@ export async function bearbeiten(was, body, env, jetzt = Date.now()) {
       if (!(await einmal(db, `${art}:${ich.id}:${art === "dringend" ? text : ""}`, sperre, jetzt))) return { gesendet: 0, gesperrt: true };
       const h = stundeLux(jetzt);
       if (art !== "test" && (h < 7 || h >= 22)) return { gesendet: 0, nacht: true };
-      const titel = art === "einkaufen" ? `${ich.name} geht einkaufen` : art === "dringend" ? `${ich.name}: dringend` : "Test";
-      const inhalt = art === "einkaufen" ? (text || "Noch etwas auf die Liste?") : (text || "Mitteilungen funktionieren.");
+      const titel = art === "einkaufen" ? `${ich.name} geet akafen` : art === "dringend" ? `${ich.name}: dréngend` : "Test";
+      const inhalt = art === "einkaufen" ? (text || "Nach eppes op d'Lëscht?") : (text || "D'Matdeelunge funktionéieren.");
       return { gesendet: await senden(db, ziel, { titel, text: inhalt }) };
     }
   }

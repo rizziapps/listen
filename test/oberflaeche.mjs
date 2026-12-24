@@ -46,7 +46,7 @@ async function handy(name) {
   p.ctx = ctx;
   return p;
 }
-const sync = p => p.evaluate(() => abgleichen());
+const sync = p => p.evaluate(async () => { while (SYNC.laeuft) await new Promise(r => setTimeout(r, 20)); await abgleichen(); });   // sonst kehrt abgleichen() sofort zurück
 const texte = async (p, sel) => (await p.locator(sel).allInnerTexts()).map(t => t.trim());
 const namen = p => texte(p, "#koerper .zeile .name");
 async function tippen(p, text) { await p.click("#neu"); await p.locator("#neu").pressSequentially(text, { delay: 5 }); await p.keyboard.press("Enter"); }
@@ -58,7 +58,7 @@ ok(await A.locator("#start").isVisible(), "Startseite beim ersten Öffnen");
 await A.locator("#startName").pressSequentially("Laurent");
 await A.click("[data-act=startLos]");
 await A.waitForSelector("#app h1");
-ok((await A.textContent("#app h1")).includes("Einkaufen"), "nach dem Start: Einkaufen");
+ok((await A.textContent("#app h1")).includes("Akafen"), "nach dem Start: Einkaufen");
 ok(await A.locator("#startSafari").count() === 1, "Safari-Hinweis vorhanden");
 
 // Tippen, während der Abgleich neu zeichnet: Feld behält Text und Fokus
@@ -72,13 +72,13 @@ ok(await A.evaluate(() => document.activeElement.id) === "neu", "nach Vorschlag 
 // Ganz getippt bleibt der Vorschlag stehen (vom Nutzer, 16.12.2026: „Seef“ verschwand beim letzten Buchstaben)
 await A.keyboard.type("Seef");
 { const vz = await texte(A, "#vorschlag .vzeile");
-  ok(vz.some(t => /^\P{L}*Seef\b/u.test(t)) && !vz.some(t => t.includes("eintragen")), "ganz getippt: Vorschlag bleibt, ohne doppelte Eintragen-Zeile: " + vz.join(" | ")); }
+  ok(vz.some(t => /^\P{L}*Seef\b/u.test(t)) && !vz.some(t => t.includes("opschreiwen")), "ganz getippt: Vorschlag bleibt, ohne doppelte Eintragen-Zeile: " + vz.join(" | ")); }
 await A.locator("#neu").fill(""); await A.keyboard.type("x");  await A.keyboard.press("Backspace");
 let nm = await namen(A);
 ok(nm.includes("Milch") && nm.includes("Gromperen"), "Milch und Gromperen eingetragen: " + nm);
 ok((await A.textContent("#koerper")).includes("2 l"), "Menge erkannt");
 await tippen(A, "Kartoffeln");
-ok((await A.textContent("#toastText")).includes("Steht schon drauf: Gromper"), "Doppelt über Sprachen erkannt");
+ok((await A.textContent("#toastText")).includes("Steet schonn drop: Gromper"), "Doppelt über Sprachen erkannt");
 await tippen(A, "Zahnpasta, Brot");
 await A.click("[data-act=eingabeZu]");
 
@@ -104,7 +104,7 @@ if (!(await A.$eval("[data-block='laden:DM']", d => d.open))) await A.click("[da
 await A.click("[data-block='laden:DM'] .zeile:has-text('Zahnpasta') .name");
 await A.click("#bEile [data-w=irgendwann]");
 await A.click("#blatt [data-act=blattZu]");
-ok((await A.textContent("[data-block='laden:DM'] .zeile:has-text('Zahnpasta')")).includes("bei Gelegenheit"), "Bei DM: graues Schildchen bei Gelegenheit");
+ok((await A.textContent("[data-block='laden:DM'] .zeile:has-text('Zahnpasta')")).includes("bei Geleeënheet"), "Bei DM: graues Schildchen bei Gelegenheit");
 // Laden-Block: bleibt offen (auch nach Neuaufbau), nach 6 h zu (vom Nutzer, 16.12.2026)
 const dmOffen = () => A.$eval("[data-block='laden:DM']", d => d.open);
 await A.evaluate(() => render());
@@ -123,7 +123,7 @@ ok(await dmOffen() && (await A.$$eval("[data-block='laden:DM'] .zeile.weg", z =>
 // Eigenes Wort schon vorgeschlagen, solange es auf der Liste steht; „jogurt“ findet auch Trinkjoghurt (vom Nutzer, 16.12.2026)
 await tippen(A, "Äerdbiersjogurt");
 await A.click("#neu"); await A.fill("#neu", ""); await A.locator("#neu").pressSequentially("jogurt");
-{ const vz = (await A.textContent("#vorschlag")); ok(vz.includes("Äerdbiersjogurt") && vz.includes("steht schon drauf"), "eigenes Wort auf der Liste wird vorgeschlagen"); ok(vz.includes("Trinkjoghurt"), "„jogurt“ findet Trinkjoghurt"); }
+{ const vz = (await A.textContent("#vorschlag")); ok(vz.includes("Äerdbiersjogurt") && vz.includes("steet schonn drop"), "eigenes Wort auf der Liste wird vorgeschlagen"); ok(vz.includes("Trinkjoghurt"), "„jogurt“ findet Trinkjoghurt"); }
 await A.fill("#neu", ""); await A.click("[data-act=eingabeZu]");
 await A.click("[data-block='laden:DM'] .zeile:has-text('Zahnpasta') .name");
 await A.click("#bEile [data-w=normal]");
@@ -167,7 +167,7 @@ ok((await namen(A)).includes("Salz"), "senkrecht: bleibt (scrollen)");
 await wischZeile("Salz", -220);
 await A.waitForTimeout(400);
 ok(!(await namen(A)).includes("Salz"), "nach links gewischt: weg");
-ok((await A.textContent("#toastText")).includes("Weggenommen"), "Meldung mit Rückgängig");
+ok((await A.textContent("#toastText")).includes("Ewechgeholl"), "Meldung mit Rückgängig");
 await A.click("#toast button");
 ok((await namen(A)).includes("Salz"), "Rückgängig holt es zurück");
 ok(!(await A.evaluate(() => document.body.classList.contains("offen"))), "Wischen öffnet kein Blatt");
@@ -202,7 +202,7 @@ await tippen(B, "Windeln");
 await B.click("[data-act=eingabeZu]");
 await sync(B); await sync(A);
 await A.click("nav [data-tab=einkaufen]");
-ok((await A.textContent("#koerper .zeile:has-text('Windeln')")).includes("von Anna"), "von Anna");
+ok((await A.textContent("#koerper .zeile:has-text('Windeln')")).includes("vun Anna"), "von Anna");
 
 // Private Liste bei A
 await A.click("nav [data-tab=listen]");
@@ -220,7 +220,7 @@ ok(!(await B.textContent("#koerper")).includes("Parfum"), "privater Artikel bei 
 
 // Blatt schließen: nach unten wischen und ✕ (vom Nutzer, 16.12.2026: neue Liste ließ sich nicht wegwischen)
 await A.click("nav [data-tab=listen]");
-await A.click("[data-act=listenZurueck]").catch(() => {});
+await A.click("[data-act=listenZurueck]", { timeout: 800 }).catch(() => {});
 await A.click("[data-act=listeNeu]");
 const wisch = (dy) => A.evaluate(dy => {
   const b = document.getElementById("blatt"), t = y => new Touch({ identifier: 1, target: b, clientX: 200, clientY: y });
@@ -279,7 +279,7 @@ await A.click("[data-act=listeBearbeiten]"); await A.click("[data-act=listeLoesc
 
 // Westende-Liste mit Farbe, Schalter nur auf diesem Handy
 await A.click("nav [data-tab=listen]");
-await A.click("[data-act=listenZurueck]").catch(() => {});
+await A.click("[data-act=listenZurueck]", { timeout: 800 }).catch(() => {});
 await A.click("[data-act=listeNeu]");
 await A.locator("#lName").pressSequentially("Westende");
 await A.click("[data-act=listeSpeichern]");
@@ -301,7 +301,7 @@ await sync(B);
 ok((await B.textContent("#kopf .status")).includes("Offline"), "Offline-Anzeige");
 ok(await B.locator("#kopf .syncpunkt.rot").count() === 1, "Punkt rot ohne Verbindung");
 await B.click("#kopf .syncpunkt");
-ok((await B.textContent("#toastText")).includes("1 Änderung wartet"), "Antippen erklärt: " + await B.textContent("#toastText"));
+ok((await B.textContent("#toastText")).includes("1 Ännerung waart"), "Antippen erklärt: " + await B.textContent("#toastText"));
 ok((await namen(B)).includes("Butter"), "offline eingetragen");
 await B.reload().catch(() => {});
 await B.ctx.setOffline(false);
@@ -309,7 +309,7 @@ await B.goto(BASIS);
 await sync(B); await sync(A);
 await A.click(".chips .chip:has-text('Westende')");
 ok((await namen(A)).includes("Butter"), "nach dem Offline kommt es an");
-ok((await B.textContent("#kopf .status")).includes("Geteilt mit Laurent"), "Status wieder online");
+ok((await B.textContent("#kopf .status")).includes("Gedeelt mat Laurent"), "Status wieder online");
 
 // Gleichzeitig abhaken und Menge ändern
 await A.click("#koerper .zeile:has-text('Butter') .haken");
@@ -324,19 +324,19 @@ ok(butterB.includes("2") && (await B.getAttribute("#koerper .zeile:has-text('But
 await A.click("nav [data-tab=einkaufen]");
 await A.click("#koerper .zeile:has-text('Kaffee') .haken");
 await A.click("#unten [data-act=fertig]");
-ok((await A.textContent("#toastText")).includes("durchgestrichen in Westende"), "Meldung nennt Westende");
+ok((await A.textContent("#toastText")).includes("duerchgestrach op Westende"), "Meldung nennt Westende");
 ok(!(await namen(A)).includes("Kaffee") && !(await namen(A)).includes("Butter"), "Fertig: beides beim Einkaufen weg");
 await sync(A); await sync(B);
 ok(!(await namen(B)).includes("Kaffee"), "auch bei Anna beim Einkaufen weg");
 await A.click("nav [data-tab=listen]");
 await A.click(".listzeile:has-text('Westende')");
-ok((await texte(A, ".abschnitt")).includes("GEKAUFT") || (await texte(A, ".abschnitt")).includes("Gekauft"), "Abschnitt Gekauft");
+ok((await texte(A, ".abschnitt")).includes("KAAFT") || (await texte(A, ".abschnitt")).includes("Kaaft"), "Abschnitt Gekauft");
 ok((await A.getAttribute("#koerper .zeile:has-text('Kaffee')", "class")).includes("weg"), "Kaffee durchgestrichen in Westende");
 if (BILDER) await A.screenshot({ path: BILDER + "/6-westende.png" });
-ok((await A.textContent("#unten")).includes("löschen"), "Knopf löschen");
+ok((await A.textContent("#unten")).includes("läschen"), "Knopf löschen");
 await A.click("#unten [data-act=fertigListe]");
 ok(!(await namen(A)).includes("Kaffee"), "gelöscht");
-await A.click("[data-act=listenZurueck]").catch(() => {});
+await A.click("[data-act=listenZurueck]", { timeout: 800 }).catch(() => {});
 
 if (BILDER) { await A.click("nav [data-tab=einkaufen]"); await A.screenshot({ path: BILDER + "/1-einkaufen.png", fullPage: true }); await A.click("#koerper .zeile:has-text('Milch') .name"); await A.screenshot({ path: BILDER + "/2-artikel.png" }); await A.click("#blatt [data-act=blattZu]"); await A.click("#neu"); await A.keyboard.type("Ka"); await A.screenshot({ path: BILDER + "/3-eintragen.png" }); await A.keyboard.press("Escape"); await A.locator("#neu").fill(""); await A.click("[data-act=eingabeZu]"); await A.click("nav [data-tab=listen]"); await A.screenshot({ path: BILDER + "/4-listen.png" }); await A.click("nav [data-tab=mehr]"); await A.screenshot({ path: BILDER + "/5-haushalt.png", fullPage: true }); }
 // ---------- Handy verbinden (neues Handy für Anna) ----------
@@ -401,10 +401,10 @@ await A.click("[data-act=listeSpeichern]");
 await tippen(A, "Sonnencreme, Badehose");
 await A.click("[data-act=eingabeZu]");
 await A.click("#koerper .zeile:has-text('Badehose') .haken");
-ok((await A.textContent("#koerper")).includes("Eingepackt 1/2"), "Packliste zählt");
+ok((await A.textContent("#koerper")).includes("Agepaakt 1/2"), "Packliste zählt");
 A.__antwort = "";
 await A.click("[data-act=packNeu]");
-ok(!(await A.textContent("#koerper")).includes("Eingepackt"), "Neu starten");
+ok(!(await A.textContent("#koerper")).includes("Agepaakt"), "Neu starten");
 
 // ---------- 23.12.2026: Zeilen einfügen, Menge bei Doppeltem, Mitteilung öffnet die Liste, Bescheid geben oben ----------
 await A.click("nav [data-tab=einkaufen]");
@@ -416,14 +416,14 @@ await A.click("nav [data-tab=einkaufen]");
   const eintr = n => A.evaluate(n => artikelAlle(D).filter(a => a.liste === "haupt" && a.name === n && !a.erledigt).map(a => a.menge), n);
   ok((await eintr("Paprika")).length === 1 && (await eintr("Zitronen"))[0] === "2", "drei Zeilen, drei Artikel");
   await tippen(A, "3 Paprika");
-  ok(await A.textContent("#toastKnopf") === "Menge auf 3", "Menge angeboten");
+  ok(await A.textContent("#toastKnopf") === "Quantitéit op 3", "Menge angeboten");
   if (BILDER) await A.screenshot({ path: BILDER + "/20-menge.png" });
   await A.click("#toastKnopf");
   ok(JSON.stringify(await eintr("Paprika")) === '["3"]', "Menge gesetzt, kein zweiter Eintrag");
   await tippen(A, "3 Paprika");
-  ok(await A.textContent("#toastKnopf") === "Trotzdem", "gleiche Menge: wie bisher");
+  ok(await A.textContent("#toastKnopf") === "Trotzdeem", "gleiche Menge: wie bisher");
   await tippen(A, "Paprika");
-  ok(await A.textContent("#toastKnopf") === "Trotzdem" && JSON.stringify(await eintr("Paprika")) === '["3"]', "ohne Menge: wie bisher");
+  ok(await A.textContent("#toastKnopf") === "Trotzdeem" && JSON.stringify(await eintr("Paprika")) === '["3"]', "ohne Menge: wie bisher");
   await A.click("[data-act=eingabeZu]");
   ok(await A.evaluate(() => document.querySelector("#koerper").firstElementChild.dataset.act) === "gehe", "Bescheid geben ganz oben");
   if (BILDER) { await A.evaluate(() => { document.querySelector("#toast").style.display = "none"; scrollTo(0, 0); }); await A.screenshot({ path: BILDER + "/21-oben.png" }); }
@@ -432,7 +432,7 @@ await A.click("nav [data-tab=einkaufen]");
   await A.click("#lFarbe [data-w='#FACC15']"); await A.click("#lIco [data-w='🏖️']");
   if (BILDER) await A.screenshot({ path: BILDER + "/22-wahl.png" });
   A.__antwort = "abc"; await A.click("[data-act=lIcoEigen]");
-  ok((await A.textContent("#toastText")).includes("kein Emoji") && await A.locator("#lIco .an").textContent() === "🏖️", "Text ist kein Emoji, Wahl bleibt");
+  ok((await A.textContent("#toastText")).includes("keen Emoji") && await A.locator("#lIco .an").textContent() === "🏖️", "Text ist kein Emoji, Wahl bleibt");
   A.__antwort = ""; await A.click("[data-act=listeSpeichern]"); await sync(A); await sync(B);
   ok(await B.evaluate(() => listen(D).some(l => l.name === "Westende" && l.ico === "🏖️" && l.farbe === "#FACC15")), "Farbe und Emoji auch auf dem anderen Handy");
   await A.click("nav [data-tab=listen]");
@@ -460,6 +460,12 @@ await A.click("nav [data-tab=einkaufen]");
   await A.evaluate(() => { mitteilungOeffnen("neuvonB"); }); await sync(A); await A.waitForTimeout(600); await sync(A);
   ok(await A.evaluate(() => E.liste) === "neuvonB", "noch unbekannte Liste öffnet nach dem Abgleich"); }
 
+// Umstellung auf Luxemburgisch (vom Nutzer, 24.12.2026): Hauptliste einmal umbenennen, eigener Name bleibt
+{ const um = n => A.evaluate(n => { D.ents.liste.haupt.name = n; D.hauptLb = false; grundausstattung(); return D.ents.liste.haupt.name; }, n);
+  ok(await um("Einkauf") === "Akaf", "Hauptliste „Einkauf“ heißt jetzt „Akaf“");
+  ok(await um("Supermarché") === "Supermarché", "eigener Name der Hauptliste bleibt");
+  ok(await A.evaluate(() => mengeEinheit("2 Pkg", "Pak") === "2 Pak" && parseMenge("2 Pak Kaffi").menge === "2 Pak" && parseMenge("3 Fläschen Wäin").name === "Wäin"), "luxemburgische Einheiten"); }
+
 // ---------- Ohne Server ----------
 mitServer = false;
 const L = await handy("L");
@@ -468,7 +474,7 @@ ok(!(await L.locator("#start").isVisible()), "ohne Server keine Anmeldung");
 await tippen(L, "Eier");
 ok((await namen(L)).includes("Eier"), "ohne Server eintragen");
 ok(await L.locator("[data-act=gehe]").count() === 0, "allein: kein Bescheid-Knopf");
-ok((await L.textContent("#kopf .status")).includes("Nur auf diesem Handy"), "Status ohne Server");
+ok((await L.textContent("#kopf .status")).includes("Nëmmen op dësem Handy"), "Status ohne Server");
 await L.reload();
 ok((await namen(L)).includes("Eier"), "bleibt nach Neuladen");
 

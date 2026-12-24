@@ -1,17 +1,17 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="lb">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#FAF5EC">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Listen">
+<meta name="apple-mobile-web-app-title" content="Lëschten">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="bilder/icon-180.png">
 <link rel="icon" href="bilder/icon-192.png">
-<title>Listen</title>
+<title>Lëschten</title>
 <style>
 /* Farben „Papier“ (vom Nutzer, 17.12.2026: statt sterilem Weiss) */
 :root{--bg:#FAF5EC;--karte:#FFFDF8;--t:#14171A;--t2:#5B6470;--t3:#8A929C;--l:#E8DFD0;--l2:#EEE6D8;--g:#F1E9DC;--a:#B4532A;--a2:#F3DCCB;--rot:#DC2626;--rotH:#FEE2E2;--gelb:#FEF3C7}
@@ -225,22 +225,22 @@ select.textfeld{appearance:none;-webkit-appearance:none}
 <body>
 <div id="start"><div class="wrap">
   <img class="logo" src="bilder/icon-180.png" alt="">
-  <h1 class="mitte">Listen</h1>
-  <p class="mitte status">Einkauf, Packlisten, Merklisten — gemeinsam mit dem Haushalt.</p>
-  <div class="etikett">Wie heißt du?</div>
-  <input id="startName" class="textfeld" autocomplete="given-name" maxlength="40" placeholder="Vorname">
-  <div class="etikett">Code (nur wenn du einen bekommen hast)</div>
-  <input id="startCode" class="textfeld" autocomplete="off" autocapitalize="characters" maxlength="12" placeholder="z. B. K7QM-2XPA oder 6 Ziffern">
-  <div class="status" style="margin-top:6px">Einladung zum Haushalt: 8 Zeichen. Neues Handy: 6 Ziffern von einem anderen Handy im Haushalt (Mehr → „Handy verbinden“).</div>
-  <div style="margin-top:18px"><button class="knopf" data-act="startLos">Los geht's</button></div>
+  <h1 class="mitte">Lëschten</h1>
+  <p class="mitte status">Akafs-, Pak- a Mierklëschten — zesumme mam Stot.</p>
+  <div class="etikett">Wéi heeschs du?</div>
+  <input id="startName" class="textfeld" autocomplete="given-name" maxlength="40" placeholder="Virnumm">
+  <div class="etikett">Code (nëmmen, wann s du ee kritt hues)</div>
+  <input id="startCode" class="textfeld" autocomplete="off" autocapitalize="characters" maxlength="12" placeholder="z. B. K7QM-2XPA oder 6 Zifferen">
+  <div class="status" style="margin-top:6px">Invitatioun an de Stot: 8 Zeechen. Neien Handy: 6 Ziffere vun engem aneren Handy am Stot (Stot → „Handy verbannen“).</div>
+  <div style="margin-top:18px"><button class="knopf" data-act="startLos">Lass geet et!</button></div>
   <div id="startFehler" class="hinweis versteckt"></div>
-  <div id="startSafari" class="hinweis versteckt">Tipp: Lege die App auf den Home-Bildschirm (Teilen → „Zum Home-Bildschirm“). In Safari löscht das iPhone die Daten nach 7 Tagen ohne Besuch, und Mitteilungen gehen nur von dort. Safari und Home-Bildschirm zählen als zwei Handys — dann einfach dort noch einmal anmelden oder verbinden.</div>
+  <div id="startSafari" class="hinweis versteckt">Tipp: Lee d'App op den Home-Screen (Teilen → „Zum Home-Bildschirm“). Am Safari läscht den iPhone d'Daten no 7 Deeg ouni Besuch, a Matdeelunge kommen nëmme vun do. Safari an Home-Screen zielen als zwee Handyen — da mell dech do einfach nach eng Kéier un oder verbann en.</div>
 </div></div>
 
 <div id="app"><div class="wrap">
   <div id="kopf"></div>
   <div id="leiste" class="leiste">
-    <label class="feld"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B6470" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><input id="neu" placeholder="Was fehlt?" enterkeyhint="done" autocomplete="off"></label>
+    <label class="feld"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B6470" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><input id="neu" placeholder="Wat feelt?" enterkeyhint="done" autocomplete="off"></label>
     <button class="qknopf" data-act="scanArtikel" aria-label="Scannen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#14171A" stroke-width="1.8" stroke-linecap="round"><path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M8 9v6M11 9v6M14 9v6M16.5 9v6"/></svg></button>
   </div>
   <div id="vorschlag" class="vorschlag"></div>
@@ -249,28 +249,28 @@ select.textfeld{appearance:none;-webkit-appearance:none}
 <div id="unten" class="unten versteckt"></div>
 
 <nav class="tabs" id="tabs">
-  <button data-tab="einkaufen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11h10.2L20 7H6.2"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg>Einkaufen</button>
-  <button data-tab="listen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg>Listen</button>
-  <button data-tab="karten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9v6M10 9v6M12.5 9v6M15 9v6M17 9v6"/></svg>Karten</button>
-  <button data-tab="mehr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.8-3.3 3.2-5 6-5s5.2 1.7 6 5"/><circle cx="17.5" cy="9" r="2.4"/><path d="M16.5 14.2c2.3.1 4 1.6 4.5 4.3"/></svg>Haushalt</button>
+  <button data-tab="einkaufen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11h10.2L20 7H6.2"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg>Akafen</button>
+  <button data-tab="listen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg>Lëschten</button>
+  <button data-tab="karten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9v6M10 9v6M12.5 9v6M15 9v6M17 9v6"/></svg>Kaarten</button>
+  <button data-tab="mehr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.8-3.3 3.2-5 6-5s5.2 1.7 6 5"/><circle cx="17.5" cy="9" r="2.4"/><path d="M16.5 14.2c2.3.1 4 1.6 4.5 4.3"/></svg>Stot</button>
 </nav>
 
 <div id="schleier" data-act="blattZu"></div>
-<div id="blatt"><div class="griff"></div><button class="blattx" data-act="blattZu" aria-label="Schließen">✕</button><div class="innen" id="blattInnen"></div></div>
+<div id="blatt"><div class="griff"></div><button class="blattx" data-act="blattZu" aria-label="Zoumaachen">✕</button><div class="innen" id="blattInnen"></div></div>
 <div id="toast"><div class="in"><span id="toastText"></span><button id="toastKnopf"></button></div></div>
-<div id="gross"><button class="zu" data-act="grossZu" aria-label="Schließen">✕</button><div class="laden" id="grossLaden"></div><div class="bez" id="grossBez"></div><div id="grossCode"></div><div class="nummer" id="grossNummer"></div><div class="tipp">Kasse liest nicht? Helligkeit im Kontrollzentrum ganz hochziehen. Der Bildschirm bleibt an, solange die Karte offen ist.</div></div>
-<div id="scanner"><video id="scanVideo" playsinline muted autoplay></video><div class="rahmen"><div class="strich"></div></div><div class="scanunten"><div id="scanText">Strichcode in den Rahmen halten</div><div class="reihe"><button class="knopf zwei" data-act="scanTippen">Nummer tippen</button><button class="knopf" data-act="scanZu">Abbrechen</button></div></div></div>
+<div id="gross"><button class="zu" data-act="grossZu" aria-label="Zoumaachen">✕</button><div class="laden" id="grossLaden"></div><div class="bez" id="grossBez"></div><div id="grossCode"></div><div class="nummer" id="grossNummer"></div><div class="tipp">D'Keess liest net? Maach den Ecran am Kontrollzentrum ganz hell. E bleift un, soulaang d'Kaart op ass.</div></div>
+<div id="scanner"><video id="scanVideo" playsinline muted autoplay></video><div class="rahmen"><div class="strich"></div></div><div class="scanunten"><div id="scanText">Hal de Barcode an de Kader</div><div class="reihe"><button class="knopf zwei" data-act="scanTippen">Nummer tippen</button><button class="knopf" data-act="scanZu">Ofbriechen</button></div></div></div>
 
 <script src="vendor/qrcode.js"></script>
 <script src="katalog.js"></script>
 <script>
 "use strict";
 /* ===================== Logik ===================== (kein DOM bis „Oberfläche“; Test: node test/logik.mjs) */
-const FASSUNG = "24.12.2026 d";
+const FASSUNG = "24.12.2026 e";
 // Adresse des Cloudflare-Workers (worker/ANLEITUNG.md). Leer = alles nur auf diesem Handy.
 const WORKER_URL = "https://listen.rjtp6r9s9h.workers.dev";
 
-const ABTEILUNGEN = [["obst","Obst & Gemüse"],["brot","Brot & Gebäck"],["milch","Milch, Käse & Eier"],["fleisch","Fleisch & Wurst"],["fisch","Fisch"],["kuehl","Kühlregal"],["tk","Tiefkühl"],["vorrat","Nudeln, Reis & Vorrat"],["backen","Backen & Gewürze"],["fruehstueck","Frühstück, Kaffee & Süßes"],["snacks","Snacks"],["getraenke","Getränke"],["drogerie","Drogerie"],["haushalt","Haushalt & Putzen"],["baby","Baby"],["tier","Tier"],["sonstiges","Sonstiges"]];
+const ABTEILUNGEN = [["obst","Uebst & Geméis"],["brot","Brout & Gebäck"],["milch","Mëllech, Kéis & Eeër"],["fleisch","Fleesch & Wurscht"],["fisch","Fësch"],["kuehl","Killregal"],["tk","Déifgefruer"],["vorrat","Nuddelen, Räis & Konserven"],["backen","Baken & Gewierzer"],["fruehstueck","Kaffi, Moiesiessen & Séissegkeeten"],["snacks","Snacks"],["getraenke","Gedrénks"],["drogerie","Drogerie"],["haushalt","Haushalt & Botzen"],["baby","Bëbee"],["tier","Déieren"],["sonstiges","Verschiddenes"]];
 const ABT_NAME = Object.fromEntries(ABTEILUNGEN);
 // Zeichen je Abteilung: für Artikel ohne eigenes Emoji im Katalog (und eigene Wörter)
 // Farbton je Abteilung für die Überschriften beim Einkaufen [Hintergrund, Schrift]
@@ -292,8 +292,8 @@ function kontrastWeiss(hex) {
 const schriftAuf = hex => kontrastWeiss(hex) < 2.5 ? "#14171A" : "#fff";
 // Emoji je Liste (vom Nutzer, 24.12.2026), freiwillig; dazu „＋“ für ein eigenes. Nur bis Emoji-Version 14.
 const LISTEN_ICO = ["🏠", "🛒", "🧺", "🏖️", "🧳", "✈️", "⛺", "🎁", "🎄", "🎂", "🎉", "🔥", "🍷", "🍕", "🥖", "🧹", "🛠️", "🌱", "🚗", "🐱", "🐶", "🐰", "👶", "🎒", "⚽", "💊", "📚", "💼", "⭐", "❤️"];
-const LISTENARTEN = [["einkauf", "Einkauf", "Erscheint beim Einkaufen, nach Abteilungen"], ["pack", "Packliste", "Abhaken, später neu starten"], ["vorlage", "Vorlage", "Immer wieder dasselbe: auswählen → in den Einkauf"], ["merken", "Merkliste", "Restaurants, Telefonnummern, Ideen"]];
-const EINHEITEN = ["Stk", "g", "kg", "l", "ml", "Pkg", "Dose", "Flasche", "Bund"];
+const LISTENARTEN = [["einkauf", "Akaf", "Steet beim Akafen, no Rayone sortéiert"], ["pack", "Paklëscht", "Ofhaken, spéider nei ufänken"], ["vorlage", "Virlag", "Ëmmer erëm dat selwecht: auswielen → an den Akaf"], ["merken", "Mierklëscht", "Restauranten, Telefonsnummeren, Iddien"]];
+const EINHEITEN = ["Stk", "g", "kg", "l", "ml", "Pak", "Béchs", "Fläsch", "Bott"];
 const KOPF_FARBEN = [["#CCE7E4", "#0F4F4A"], ["#F2E3C6", "#6B4A0F"], ["#DCE3F9", "#1E3A8A"], ["#F9DDE6", "#831843"], ["#E5E7EB", "#374151"]];
 // Fertige Listen zum Übernehmen (vom Nutzer, 16.12.2026): beim Anlegen einer neuen Liste wählbar, danach frei änderbar
 const FERTIGE = [
@@ -331,10 +331,10 @@ function tagVon(ms) { const d = new Date(ms); return `${d.getFullYear()}-${pad(d
 function tagPlus(tag, n) { const d = new Date(tag + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
 function tagLesbar(tag, heute) {
   if (!tag) return "";
-  if (heute && tag === heute) return "heute";
-  if (heute && tag === tagPlus(heute, 1)) return "morgen";
+  if (heute && tag === heute) return "haut";
+  if (heute && tag === tagPlus(heute, 1)) return "muer";
   const d = new Date(tag + "T12:00:00Z");
-  return ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"][d.getUTCDay()] + " " + d.getUTCDate() + "." + (d.getUTCMonth() + 1) + ".";
+  return ["So", "Mé", "Dë", "Më", "Do", "Fr", "Sa"][d.getUTCDay()] + " " + d.getUTCDate() + "." + (d.getUTCMonth() + 1) + ".";
 }
 const lebt = x => !!x && !x.geloescht;
 const vergleich = new Intl.Collator("de", { sensitivity: "base", numeric: true });
@@ -405,7 +405,7 @@ function symbol(K, produkte, name, key) {
 }
 
 // ---------- Eingabe: „2 l Milch, Eier x6, Brot“ ----------
-const EINHEIT_RE = "(g|gr|kg|mg|l|ltr|liter|ml|cl|dl|stk|stück|st|pck|pkg|pack|packung|packungen|paquet|paquets|dose|dosen|boite|boites|boîte|boîtes|flasche|flaschen|bouteille|bouteilles|glas|gläser|bund|becher|tüte|tüten|sack|netz|kiste|kisten|kasten|rolle|rollen|tafel|tafeln|scheibe|scheiben|tranche|tranches|pot|pots|sachet|sachets)";
+const EINHEIT_RE = "(pak|päck|béchs|béchsen|fläsch|fläschen|bott|g|gr|kg|mg|l|ltr|liter|ml|cl|dl|stk|stück|st|pck|pkg|pack|packung|packungen|paquet|paquets|dose|dosen|boite|boites|boîte|boîtes|flasche|flaschen|bouteille|bouteilles|glas|gläser|bund|becher|tüte|tüten|sack|netz|kiste|kisten|kasten|rolle|rollen|tafel|tafeln|scheibe|scheiben|tranche|tranches|pot|pots|sachet|sachets)";
 const TRENNER = /(?<!\d),|,(?!\d)|[;\n]/;
 const ZAHL_RE = "(\\d+(?:[.,]\\d+)?|½|¼)";
 function parseMenge(teil) {
@@ -734,7 +734,7 @@ function sicherungBauen(D, jetzt) {
 }
 // Wiederherstellen = alles als Änderung einspielen (landet im aktuellen Haushalt, auch auf dem Server)
 function sicherungEinspielen(D, obj, jetzt) {
-  if (!obj || obj.app !== "listen" || typeof obj.ents !== "object") throw new Error("Das ist keine Sicherung dieser App.");
+  if (!obj || obj.app !== "listen" || typeof obj.ents !== "object") throw new Error("Dat ass keng Sécherung vun dëser App.");
   let n = 0;
   for (const art of ["haushalt", "produkt", "liste", "karte", "artikel"]) {
     for (const [id, d] of Object.entries(obj.ents[art] || {})) {
@@ -942,14 +942,14 @@ function karteVerschieben(D, id, richtung) {
 // Abgleich-Punkt oben (vom Nutzer, 18.12.2026, wie in der akaf.lu-App): grün = alles abgeglichen, gelb = es geht gerade
 // etwas raus oder der letzte Abgleich ist über 2 min her, rot = keine Verbindung/Fehler, grau = ohne Server.
 function syncZustand(lokal, sync, warten, jetzt) {
-  const n = warten === 1 ? "1 Änderung wartet" : warten + " Änderungen warten";
-  if (lokal) return { farbe: "grau", text: "Nur auf diesem Handy — kein Abgleich eingerichtet." };
-  if (sync.fehler === "offline") return { farbe: "rot", text: "Keine Verbindung." + (warten ? " " + n + " und gehen raus, sobald wieder Netz da ist." : " Du kannst trotzdem alles machen, es geht später raus.") };
+  const n = warten === 1 ? "1 Ännerung waart" : warten + " Ännerunge waarden";
+  if (lokal) return { farbe: "grau", text: "Nëmmen op dësem Handy — hei gëtt näischt synchroniséiert." };
+  if (sync.fehler === "offline") return { farbe: "rot", text: "Keng Verbindung." + (warten ? " " + n + " a ginn eraus, soubal erëm Reseau do ass." : " Du kanns trotzdeem alles maachen, et geet méi spéit eraus.") };
   if (sync.fehler) return { farbe: "rot", text: sync.fehler };
-  if (warten) return { farbe: "gelb", text: "Wird übertragen … " + n + "." };
-  if (!sync.zuletzt || jetzt - sync.zuletzt > 120000) return { farbe: "gelb", text: "Wird abgeglichen …" };
+  if (warten) return { farbe: "gelb", text: "Gëtt iwwerdroen … " + n + "." };
+  if (!sync.zuletzt || jetzt - sync.zuletzt > 120000) return { farbe: "gelb", text: "Gëtt synchroniséiert …" };
   const z = new Date(sync.zuletzt);
-  return { farbe: "gruen", text: `Alles abgeglichen (${String(z.getHours()).padStart(2, "0")}:${String(z.getMinutes()).padStart(2, "0")}).` };
+  return { farbe: "gruen", text: `Alles synchroniséiert (${String(z.getHours()).padStart(2, "0")}:${String(z.getMinutes()).padStart(2, "0")}).` };
 }
 
 /* ===================== Oberfläche ===================== */
@@ -978,7 +978,7 @@ function speichern() {
   try {
     localStorage.setItem(SPEICHER, JSON.stringify({ token: TOKEN, D }));
     localStorage.setItem(SPEICHER + "_e", JSON.stringify({ aus: E.aus, offen: E.offen, ziel: E.ziel, push: E.push }));
-  } catch (x) { meldung("Speicher voll — bitte eine Sicherung machen."); }
+  } catch (x) { meldung("Späicher voll — maach wannechgelift eng Sécherung."); }
 }
 const istApp = () => window.navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
 const fokusIn = el => el && el.contains(document.activeElement) && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
@@ -992,12 +992,12 @@ async function api(was, body = {}) {
   return j;
 }
 const FEHLERTEXT = {
-  code_unbekannt: "Diesen Code gibt es nicht. Vertippt?", code_abgelaufen: "Der Code ist abgelaufen — bitte einen neuen erzeugen.",
-  name: "Bitte einen Namen eintippen.", schon_im_haushalt: "Du bist schon mit anderen in einem Haushalt.",
-  allein: "Du bist allein im Haushalt.", nicht_erlaubt: "Das darf nur, wer den Haushalt angelegt hat.",
-  anmelden: "Dieses Handy ist nicht mehr angemeldet.", server: "Der Server hat einen Fehler gemeldet.",
+  code_unbekannt: "Dëse Code gëtt et net. Vertippt?", code_abgelaufen: "De Code ass ofgelaf — maach wannechgelift en neien.",
+  name: "Tipp wannechgelift en Numm an.", schon_im_haushalt: "Du bass scho mat aneren an engem Stot.",
+  allein: "Du bass eleng am Stot.", nicht_erlaubt: "Dat däerf nëmmen deen, deen de Stot ugeluecht huet.",
+  anmelden: "Dësen Handy ass net méi ugemellt.", server: "De Server huet e Feeler gemellt.",
 };
-const fehlerText = e => FEHLERTEXT[e && e.code] || (e && e.status ? "Fehler: " + e.code : "Keine Verbindung zum Server.");
+const fehlerText = e => FEHLERTEXT[e && e.code] || (e && e.status ? "Feeler: " + e.code : "Keng Verbindung mam Server.");
 
 async function abgleichen() {
   if (LOKAL || !TOKEN || SYNC.laeuft) return;
@@ -1040,11 +1040,13 @@ function mitteilungOeffnen(liste) {
 function abgemeldet() {
   TOKEN = ""; D = leererStand(); speichern();
   document.body.classList.add("startseite");
-  zeigeStartFehler("Dieses Handy ist nicht mehr angemeldet. Mit einem Code von einem anderen Handy im Haushalt kommt alles wieder (Haushalt → „Handy verbinden“).");
+  zeigeStartFehler("Dësen Handy ass net méi ugemellt. Mat engem Code vun engem aneren Handy am Stot kënnt alles erëm (Stot → „Handy verbannen“).");
 }
 // Hauptliste anlegen, falls es sie noch nicht gibt (feste id → zwei Handys gleichzeitig ergeben eine)
 function grundausstattung() {
-  if (!D.ents.liste.haupt) lokalAendern(D, "liste", "haupt", { name: "Einkauf", art: "einkauf", einkauf: true, farbe: "" }, Date.now());
+  if (!D.ents.liste.haupt) lokalAendern(D, "liste", "haupt", { name: "Akaf", art: "einkauf", einkauf: true, farbe: "" }, Date.now());
+  // App seit 24.12.2026 auf Luxemburgisch: die Hauptliste hieß „Einkauf“ — einmal umbenennen, ein eigener Name bleibt
+  if (!D.hauptLb) { if (D.ents.liste.haupt.name === "Einkauf") { lokalAendern(D, "liste", "haupt", { name: "Akaf" }, Date.now()); baldAbgleichen(); } D.hauptLb = true; }
   if (!D.fertige) { const jetzt = Date.now(); for (const [art, id, f] of fertigeAnlegen(D, K, jetzt)) lokalAendern(D, art, id, f, jetzt); D.fertige = true; D.fertigeLb = 2; baldAbgleichen(); }
   if (D.fertigeLb !== 2) { const jetzt = Date.now(); for (const [art, id, f] of fertigeUmstellen(D, K)) lokalAendern(D, art, id, f, jetzt); D.fertigeLb = 2; baldAbgleichen(); }
   if (!D.ents.liste[E.ziel] || !lebt(D.ents.liste[E.ziel])) E.ziel = "haupt";
@@ -1077,11 +1079,11 @@ function syncPunkt() {
   return `<button class="syncpunkt ${z.farbe}" data-act="syncInfo" aria-label="${esc(z.text)}"></button>`;
 }
 function statusText() {
-  if (LOKAL) return "Nur auf diesem Handy (kein Server eingerichtet)";
-  if (SYNC.fehler === "offline") return "Offline — Änderungen folgen";
+  if (LOKAL) return "Nëmmen op dësem Handy (kee Server ageriicht)";
+  if (SYNC.fehler === "offline") return "Offline — Ännerunge kommen no";
   if (SYNC.fehler) return SYNC.fehler;
-  if (D.queue.length) return "Wird übertragen …";
-  return (D.mitglieder || []).length > 1 ? "Geteilt mit " + D.mitglieder.filter(m => !D.ich || m.id !== D.ich.id).map(m => m.name).join(", ") : "Aktuell";
+  if (D.queue.length) return "Gëtt iwwerdroen …";
+  return (D.mitglieder || []).length > 1 ? "Gedeelt mat " + D.mitglieder.filter(m => !D.ich || m.id !== D.ich.id).map(m => m.name).join(", ") : "Um neiste Stand";
 }
 function abtKopf(k, n) {
   const [bg, fg] = ABT_FARBE[k] || ABT_FARBE.sonstiges;
@@ -1100,29 +1102,29 @@ function listePunkt(l, id) {
   if (ico) return `<span class="lico" aria-hidden="true"${l.farbe ? ` style="background:${l.farbe}2E"` : ""}>${esc(ico)}</span>`;
   return l && l.farbe ? `<span class="punkt" style="background:${l.farbe}"></span>` : "";
 }
-const farbGitter = (aktiv, act) => FARBWAHL.map(f => `<button class="wahl ${f === aktiv ? "an" : ""}" data-act="${act}" data-w="${f}" aria-label="Farbe"><span class="punkt" style="background:${f}"></span></button>`).join("");
+const farbGitter = (aktiv, act) => FARBWAHL.map(f => `<button class="wahl ${f === aktiv ? "an" : ""}" data-act="${act}" data-w="${f}" aria-label="Faarf"><span class="punkt" style="background:${f}"></span></button>`).join("");
 function zeileHtml(a, opt = {}) {
   const l = D.ents.liste[a.liste];
   const subs = [];
   if (a.notiz) subs.push(esc(a.notiz));
   if (opt.merken) { if (a.tel) subs.push("☎︎ " + esc(a.tel)); if (a.adresse) subs.push(esc(a.adresse)); }
   if (a.bis) subs.push("bis " + tagLesbar(a.bis, tagVon(Date.now())));
-  if (a._von && D.ich && a._von !== D.ich.id && (D.mitglieder || []).length > 1) { const n = nameVon(D, a._von); if (n) subs.push("von " + esc(n)); }
+  if (a._von && D.ich && a._von !== D.ich.id && (D.mitglieder || []).length > 1) { const n = nameVon(D, a._von); if (n) subs.push("vun " + esc(n)); }
   const tags = [];
   if (opt.laden && a.laden) tags.push(`<span class="tag">bei ${esc(a.laden)}</span>`);
-  if (opt.dringendTag && a.eile === "dringend") tags.push(`<span class="tag rot">dringend</span>`);
-  if (opt.dringendTag && a.eile === "irgendwann") tags.push(`<span class="tag">bei Gelegenheit</span>`);
+  if (opt.dringendTag && a.eile === "dringend") tags.push(`<span class="tag rot">dréngend</span>`);
+  if (opt.dringendTag && a.eile === "irgendwann") tags.push(`<span class="tag">bei Geleeënheet</span>`);
   if (opt.liste && l && a.liste !== "haupt") tags.push(`<span class="tag">${listePunkt(l, a.liste)}${esc(l.name)}</span>`);
   const knoepfe = opt.merken ? merkKnoepfe(a) : "";
   return `<div class="zeile ${a.erledigt ? "weg" : ""}" data-act="artikel" data-id="${esc(a.id)}">
-    <button class="haken" data-act="haken" data-id="${esc(a.id)}" aria-label="${a.erledigt ? "Wieder offen" : "Abhaken"}"></button>
+    <button class="haken" data-act="haken" data-id="${esc(a.id)}" aria-label="${a.erledigt ? "Erëm op" : "Ofhaken"}"></button>
     ${opt.ico ? `<span class="ico" aria-hidden="true">${symbol(K, produkte(D), a.name, a.p)}</span>` : ""}<div class="text"><div class="name">${esc(a.name)}</div>${subs.length ? `<div class="sub">${subs.join(" · ")}</div>` : ""}</div>
     ${a.menge ? `<span class="menge">${esc(a.menge)}</span>` : ""}${tags.join("")}${knoepfe}</div>`;
 }
 function merkKnoepfe(a) {
   const k = [];
-  if (a.tel) k.push(`<a class="tag" href="tel:${esc(a.tel.replace(/[^\d+]/g, ""))}" data-act="link">Anrufen</a>`);
-  if (a.adresse) k.push(`<a class="tag" href="https://maps.apple.com/?q=${encodeURIComponent(a.adresse)}" target="_blank" rel="noopener" data-act="link">Karte</a>`);
+  if (a.tel) k.push(`<a class="tag" href="tel:${esc(a.tel.replace(/[^\d+]/g, ""))}" data-act="link">Uruffen</a>`);
+  if (a.adresse) k.push(`<a class="tag" href="https://maps.apple.com/?q=${encodeURIComponent(a.adresse)}" target="_blank" rel="noopener" data-act="link">Kaart</a>`);
   if (a.link) k.push(`<a class="tag" href="${esc(/^https?:\/\//.test(a.link) ? a.link : "https://" + a.link)}" target="_blank" rel="noopener" data-act="link">Link</a>`);
   return k.join("");
 }
@@ -1156,26 +1158,26 @@ function blockOffen(block, offeneArtikel, jetzt = Date.now()) {
 function renderEinkaufen() {
   const v = einkaufsAnsicht(D, E.aus, K, Date.now());
   const chips = v.chips.length > 1 ? `<div class="chips">${v.chips.map(c => `<button class="chip ${c.an ? "" : "aus"}" data-act="schalter" data-id="${esc(c.id)}">${listePunkt({ ...c, farbe: c.farbe && (c.an ? c.farbe : "#B8BEC6") })}${esc(c.name)}${c.an ? "" : " · aus"}${c.offen ? ` <span style="opacity:.6">${c.offen}</span>` : ""}</button>`).join("")}</div>` : "";
-  const hallo = D.ich && D.ich.name ? `<div class="hallo">Hallo ${esc(D.ich.name)} 👋</div>` : "";
-  $("#kopf").innerHTML = `${hallo}<div class="kopfzeile"><h1>Einkaufen${syncPunkt()}</h1>${koepfeHtml()}</div>
+  const hallo = D.ich && D.ich.name ? `<div class="hallo">Moien ${esc(D.ich.name)} 👋</div>` : "";
+  $("#kopf").innerHTML = `${hallo}<div class="kopfzeile"><h1>Akafen${syncPunkt()}</h1>${koepfeHtml()}</div>
     <div class="status ${SYNC.fehler ? "off" : ""}">${esc(statusText())}</div>${chips}`;
-  $("#neu").placeholder = "Was fehlt?";
+  $("#neu").placeholder = "Wat feelt?";
   let h = "";
   // Oben statt ganz unten (vom Nutzer, 23.12.2026: dort hatte er ihn nicht gesehen); allein im Haushalt nicht
-  if (!LOKAL && (D.mitglieder || []).length > 1) h += `<button class="knopf geher" data-act="gehe">🛒 Ich gehe einkaufen <span>— Bescheid geben</span></button>`;
-  if (v.dringend.length) h += `<div class="abtkopf abschnitt rot" style="background:var(--rotH);color:#991B1B"><span aria-hidden="true">❗</span>Dringend<span class="n">${v.dringend.filter(a => !a.erledigt).length}</span></div>` + v.dringend.map(a => zeileHtml(a, { laden: true, liste: true, ico: true })).join("");
+  if (!LOKAL && (D.mitglieder || []).length > 1) h += `<button class="knopf geher" data-act="gehe">🛒 Ech ginn akafen <span>— Bescheed soen</span></button>`;
+  if (v.dringend.length) h += `<div class="abtkopf abschnitt rot" style="background:var(--rotH);color:#991B1B"><span aria-hidden="true">❗</span>Dréngend<span class="n">${v.dringend.filter(a => !a.erledigt).length}</span></div>` + v.dringend.map(a => zeileHtml(a, { laden: true, liste: true, ico: true })).join("");
   for (const g of v.abteilungen) h += abtKopf(g.abt, g.artikel.filter(a => !a.erledigt).length) + g.artikel.map(a => zeileHtml(a, { liste: true, ico: true })).join("");
   for (const b of v.laeden) {
-    h += `<details class="block ${b.offen ? "laden" : ""}" data-block="laden:${esc(b.laden)}" ${blockOffen("laden:" + b.laden, b.offen) ? "open" : ""}><summary><span aria-hidden="true">🏪</span>Bei ${esc(b.laden)} <span class="zahl">${b.offen}</span>${b.dringend ? `<span class="eilig">${b.dringend} dringend</span>` : ""}</summary><div class="innen">${nachAbteilung(b.artikel, { liste: true, dringendTag: true, ico: true })}</div></details>`;
+    h += `<details class="block ${b.offen ? "laden" : ""}" data-block="laden:${esc(b.laden)}" ${blockOffen("laden:" + b.laden, b.offen) ? "open" : ""}><summary><span aria-hidden="true">🏪</span>Bei ${esc(b.laden)} <span class="zahl">${b.offen}</span>${b.dringend ? `<span class="eilig">${b.dringend} dréngend</span>` : ""}</summary><div class="innen">${nachAbteilung(b.artikel, { liste: true, dringendTag: true, ico: true })}</div></details>`;
   }
-  if (v.gelegenheit.length) h += `<details class="block" data-block="gelegenheit" ${blockOffen("gelegenheit", v.gelegenheit.filter(a => !a.erledigt).length) ? "open" : ""}><summary>Bei Gelegenheit <span class="zahl">${v.gelegenheit.filter(a => !a.erledigt).length}</span></summary><div class="innen">${nachAbteilung(v.gelegenheit, { liste: true, ico: true })}</div></details>`;
-  if (v.leer) h += `<div class="leer"><div class="gross">🎉</div><b>Alles da!</b><span style="font-size:14px">Oben eintippen, was fehlt — auch mehrere mit Komma: „Milch, 6 Eier, Brot“.</span></div>`;
+  if (v.gelegenheit.length) h += `<details class="block" data-block="gelegenheit" ${blockOffen("gelegenheit", v.gelegenheit.filter(a => !a.erledigt).length) ? "open" : ""}><summary>Bei Geleeënheet <span class="zahl">${v.gelegenheit.filter(a => !a.erledigt).length}</span></summary><div class="innen">${nachAbteilung(v.gelegenheit, { liste: true, ico: true })}</div></details>`;
+  if (v.leer) h += `<div class="leer"><div class="gross">🎉</div><b>Alles do!</b><span style="font-size:14px">Tipp uewen an, wat feelt — och méi Saache mat Komma: „Mëllech, 6 Eeër, Brout“.</span></div>`;
   $("#koerper").innerHTML = h;
   untenFertig(v.erledigt, "fertig");
 }
 function untenFertig(n, act, text) {
   const u = $("#unten");
-  if (n > 0) { u.innerHTML = `<button class="knopf" data-act="${act}">${text || `Fertig — ${n} abgehakt${n === 1 ? "es" : "e"} wegräumen`}</button>`; u.classList.remove("versteckt"); }
+  if (n > 0) { u.innerHTML = `<button class="knopf" data-act="${act}">${text || `Fäerdeg — ${n} ${n === 1 ? "Artikel" : "Artikelen"} ewechraumen`}</button>`; u.classList.remove("versteckt"); }
   else u.classList.add("versteckt");
 }
 function renderVorschlag() {
@@ -1188,7 +1190,7 @@ function renderVorschlag() {
   let h = "";
   if (E.tab === "einkaufen") {
     const ziele = listenSortiert(D, "einkauf");
-    if (ziele.length > 1) h += `<div class="ziel">Auf: ${ziele.map(z => `<button class="chip ${z.id === listeId ? "an" : ""}" data-act="ziel" data-id="${esc(z.id)}">${listePunkt(z)}${esc(z.name)}</button>`).join("")}</div>`;
+    if (ziele.length > 1) h += `<div class="ziel">Op: ${ziele.map(z => `<button class="chip ${z.id === listeId ? "an" : ""}" data-act="ziel" data-id="${esc(z.id)}">${listePunkt(z)}${esc(z.name)}</button>`).join("")}</div>`;
   }
   const lart = (l && l.art) || "einkauf";
   const teile = lart === "merken" ? [merkEintrag(text)].filter(x => x.name) : parseEingabe(text);
@@ -1196,23 +1198,23 @@ function renderVorschlag() {
   if (text.trim() && (lart === "merken" || lart === "pack")) {
     // freie Einträge: nur „eintragen“, keine Vorschläge aus dem Einkaufskatalog
     const m = lart === "merken" ? teile[0] : null;
-    const getippt = m ? `„${esc(m.name)}“${m.tel ? ` · ☎︎ ${esc(m.tel)}` : ""}${m.link ? " · Link" : ""} eintragen` : teile.length > 1 ? `${teile.length} Einträge: ${teile.map(t => esc((t.menge ? t.menge + " " : "") + t.name)).join(", ")}` : `„${esc(text.trim())}“ eintragen`;
+    const getippt = m ? `„${esc(m.name)}“${m.tel ? ` · ☎︎ ${esc(m.tel)}` : ""}${m.link ? " · Link" : ""} eintragen` : teile.length > 1 ? `${teile.length} Saachen: ${teile.map(t => esc((t.menge ? t.menge + " " : "") + t.name)).join(", ")}` : `„${esc(text.trim())}“ opschreiwen`;
     h += `<button class="vzeile" data-act="eintragen"><b>＋</b> <span>${getippt}</span></button>`;
   } else if (text.trim()) {
     const vs = vorschlaege(D, K, parseMenge(letztes)?.name || letztes, ids);
-    const getippt = teile.length > 1 ? `${teile.length} Artikel eintragen: ${teile.map(t => esc((t.menge ? t.menge + " " : "") + t.name)).join(", ")}` : `„${esc(text.trim())}“ eintragen`;
+    const getippt = teile.length > 1 ? `${teile.length} Artikelen opschreiwen: ${teile.map(t => esc((t.menge ? t.menge + " " : "") + t.name)).join(", ")}` : `„${esc(text.trim())}“ opschreiwen`;
     // Ganz getippt bleibt der Vorschlag stehen (mit Bild und Abteilung, vom Nutzer, 16.12.2026) — dann entfällt
     // nur die eigene Zeile „„Seef“ eintragen“, sie täte dasselbe.
     const ganz = teile.length === 1 && vs.some(x => norm(x.name) === norm(teile[0].name));
     if (!ganz) h += `<button class="vzeile" data-act="eintragen"><b>＋</b> <span>${getippt}</span></button>`;
-    h += vs.map(x => `<button class="vzeile ${x.steht ? "steht" : ""}" data-act="vorschlagNehmen" data-name="${esc(x.name)}"><span class="ico" aria-hidden="true">${symbol(K, produkte(D), x.name, x.key)}</span><span>${esc(x.name)}${x.neben ? ` <span class="klein">· ${esc(x.neben)}</span>` : ""}</span><span class="rechts">${x.steht ? "steht schon drauf" : esc(ABT_NAME[x.abt] || "")}</span></button>`).join("");
+    h += vs.map(x => `<button class="vzeile ${x.steht ? "steht" : ""}" data-act="vorschlagNehmen" data-name="${esc(x.name)}"><span class="ico" aria-hidden="true">${symbol(K, produkte(D), x.name, x.key)}</span><span>${esc(x.name)}${x.neben ? ` <span class="klein">· ${esc(x.neben)}</span>` : ""}</span><span class="rechts">${x.steht ? "steet schonn drop" : esc(ABT_NAME[x.abt] || "")}</span></button>`).join("");
   } else {
     h += schnellHtml();
   }
   if (!text.trim() && (l && (l.art || "einkauf")) === "einkauf") {
-    h += `<div class="etikett">Oft gekauft</div><div class="wrapchips">${oftGekauft(D, ids).map(n => `<button class="chip" data-act="vorschlagNehmen" data-name="${esc(n)}"><span aria-hidden="true">${symbol(K, produkte(D), n)}</span>${esc(n)}</button>`).join("")}</div>`;
+    h += `<div class="etikett">Dacks kaaft</div><div class="wrapchips">${oftGekauft(D, ids).map(n => `<button class="chip" data-act="vorschlagNehmen" data-name="${esc(n)}"><span aria-hidden="true">${symbol(K, produkte(D), n)}</span>${esc(n)}</button>`).join("")}</div>`;
   }
-  h += `<div style="display:flex;justify-content:flex-end;margin-top:6px"><button class="lknopf" data-act="eingabeZu">Fertig</button></div>`;
+  h += `<div style="display:flex;justify-content:flex-end;margin-top:6px"><button class="lknopf" data-act="eingabeZu">Fäerdeg</button></div>`;
   box.innerHTML = h;
 }
 // Schnellleiste (vom Nutzer, 16.12.2026: Optionen ohne nochmal auf den Artikel zu tippen): Menge, Laden, Eile
@@ -1223,15 +1225,15 @@ function schnellHtml() {
   const l = D.ents.liste[a.liste];
   const art = (l && l.art) || "einkauf";
   const id = esc(ZULETZT);
-  let h = `<div class="schnell"><div class="schnellkopf"><span>✓</span>${art === "einkauf" || art === "vorlage" ? `<span class="ico" aria-hidden="true">${symbol(K, produkte(D), a.name, a.p)}</span>` : ""}<span><b>${esc(a.name)}</b> eingetragen</span><button class="lknopf" data-act="schnellMehr" data-id="${id}">mehr …</button></div>`;
+  let h = `<div class="schnell"><div class="schnellkopf"><span>✓</span>${art === "einkauf" || art === "vorlage" ? `<span class="ico" aria-hidden="true">${symbol(K, produkte(D), a.name, a.p)}</span>` : ""}<span><b>${esc(a.name)}</b> opgeschriwwen</span><button class="lknopf" data-act="schnellMehr" data-id="${id}">méi …</button></div>`;
   if (art !== "merken") {
     const einheit = u => String(a.menge || "").endsWith(" " + u);
     const mitEinheit = art === "einkauf" || art === "vorlage";
-    h += `<div class="chips"><span class="mengeklein"><button data-act="menge" data-id="${id}" data-w="-1" aria-label="weniger">−</button><span>${esc(a.menge || "1")}</span><button data-act="menge" data-id="${id}" data-w="1" aria-label="mehr">+</button></span>${(mitEinheit ? ["Stk", "g", "kg", "l", "Pkg"] : []).map(u => `<button class="chip ${einheit(u) ? "an" : ""}" data-act="einheit" data-id="${id}" data-w="${u}">${u}</button>`).join("")}</div>`;
+    h += `<div class="chips"><span class="mengeklein"><button data-act="menge" data-id="${id}" data-w="-1" aria-label="manner">−</button><span>${esc(a.menge || "1")}</span><button data-act="menge" data-id="${id}" data-w="1" aria-label="méi">+</button></span>${(mitEinheit ? ["Stk", "g", "kg", "l", "Pak"] : []).map(u => `<button class="chip ${einheit(u) ? "an" : ""}" data-act="einheit" data-id="${id}" data-w="${u}">${u}</button>`).join("")}</div>`;
   }
   if (art === "einkauf") {
-    h += `<div class="chips">${[["", "egal"], ...laedenVon(D).map(x => [x, x])].map(([w, t]) => `<button class="chip ${(a.laden || "") === w ? "an" : ""}" data-act="laden" data-id="${id}" data-w="${esc(w)}">${w ? esc(t) : "Laden: egal"}</button>`).join("")}</div>`;
-    h += `<div class="chips">${[["normal", "normal"], ["dringend", "dringend"], ["irgendwann", "bei Gelegenheit"]].map(([w, t]) => `<button class="chip ${(a.eile || "normal") === w ? (w === "dringend" ? "an rotchip" : "an") : ""}" data-act="eile" data-id="${id}" data-w="${w}">${t}</button>`).join("")}</div>`;
+    h += `<div class="chips">${[["", "egal"], ...laedenVon(D).map(x => [x, x])].map(([w, t]) => `<button class="chip ${(a.laden || "") === w ? "an" : ""}" data-act="laden" data-id="${id}" data-w="${esc(w)}">${w ? esc(t) : "Geschäft: egal"}</button>`).join("")}</div>`;
+    h += `<div class="chips">${[["normal", "normal"], ["dringend", "dréngend"], ["irgendwann", "bei Geleeënheet"]].map(([w, t]) => `<button class="chip ${(a.eile || "normal") === w ? (w === "dringend" ? "an rotchip" : "an") : ""}" data-act="eile" data-id="${id}" data-w="${w}">${t}</button>`).join("")}</div>`;
   }
   return h + `</div>`;
 }
@@ -1254,18 +1256,18 @@ function eintragen(text, trotzdem) {
     const mengen = plan.doppelt.filter(x => x.menge && x.vorhanden.liste === listeId && x.vorhanden.menge !== x.menge);
     if (mengen.length) {
       const m = mengen[0], eine = mengen.length === 1;
-      meldung(`Steht schon drauf: ${m.vorhanden.name}${m.vorhanden.menge ? ` (${m.vorhanden.menge})` : ""}${plan.doppelt.length > 1 ? ` (+${plan.doppelt.length - 1})` : ""}`, eine ? `Menge auf ${m.menge}` : "Mengen übernehmen",
+      meldung(`Steet schonn drop: ${m.vorhanden.name}${m.vorhanden.menge ? ` (${m.vorhanden.menge})` : ""}${plan.doppelt.length > 1 ? ` (+${plan.doppelt.length - 1})` : ""}`, eine ? `Quantitéit op ${m.menge}` : "Quantitéiten iwwerhuelen",
         () => { for (const x of mengen) if (lebt(D.ents.artikel[x.vorhanden.id])) aendern("artikel", x.vorhanden.id, { menge: x.menge }); render(); }, 7000);
-    } else meldung(`Steht schon drauf: ${d.vorhanden.name}${plan.doppelt.length > 1 ? ` (+${plan.doppelt.length - 1})` : ""}`, "Trotzdem", () => { eintragen(plan.doppelt.map(x => x.name).join(","), true); });
-  } else if (plan.neu.length > 1) meldung(plan.neu.length + " Artikel eingetragen");
+    } else meldung(`Steet schonn drop: ${d.vorhanden.name}${plan.doppelt.length > 1 ? ` (+${plan.doppelt.length - 1})` : ""}`, "Trotzdeem", () => { eintragen(plan.doppelt.map(x => x.name).join(","), true); });
+  } else if (plan.neu.length > 1) meldung(plan.neu.length + " Artikelen opgeschriwwen");
   render();
 }
 
 function renderListen() {
-  $("#kopf").innerHTML = `<div class="kopfzeile"><h1>Listen${syncPunkt()}</h1><button class="knopf klein" data-act="listeNeu">＋ Neue Liste</button></div>`;
+  $("#kopf").innerHTML = `<div class="kopfzeile"><h1>Lëschten${syncPunkt()}</h1><button class="knopf klein" data-act="listeNeu">＋ Nei Lëscht</button></div>`;
   let h = "";
   const alle = artikelAlle(D);
-  const GRUPPE = { einkauf: ["🛒", "Einkaufslisten"], pack: ["🧳", "Packlisten"], vorlage: ["📋", "Vorlagen"], merken: ["📌", "Merklisten"] };
+  const GRUPPE = { einkauf: ["🛒", "Akafslëschten"], pack: ["🧳", "Paklëschten"], vorlage: ["📋", "Virlagen"], merken: ["📌", "Mierklëschten"] };
   for (const [art] of LISTENARTEN) {
     const ls = listenSortiert(D, art);
     if (!ls.length) continue;
@@ -1273,15 +1275,15 @@ function renderListen() {
     for (const l of ls) {
       const offen = alle.filter(a => a.liste === l.id && !a.erledigt).length;
       const sub = [];
-      if (art === "einkauf") sub.push(l.einkauf === false ? "eigenständig" : "beim Einkaufen dabei");
-      if (l.privat) sub.push("🔒 nur für mich");
-      else if (l._von && D.ich && l._von !== D.ich.id) sub.push("von " + esc(nameVon(D, l._von) || "jemandem"));
+      if (art === "einkauf") sub.push(l.einkauf === false ? "fir sech eleng" : "beim Akafen derbäi");
+      if (l.privat) sub.push("🔒 nëmme fir mech");
+      else if (l._von && D.ich && l._von !== D.ich.id) sub.push("vun " + esc(nameVon(D, l._von) || "engem"));
       if (l.erinnern) sub.push("🔔 " + tagLesbar(l.erinnern));
       const farbe = l.farbe || "#0F766E";
       h += `<div class="lkarte listzeile" data-act="listeAuf" data-id="${esc(l.id)}"><span class="streifen" style="background:${farbe}"></span>${listenIco(l) ? `<span class="lico gross" aria-hidden="true" style="background:${farbe}2E">${esc(listenIco(l))}</span>` : ""}<div class="text"><div class="name">${esc(l.name)}</div><div class="sub">${sub.join(" · ")}</div></div>${offen ? `<span class="anz" style="background:${farbe};color:${schriftAuf(farbe)}">${offen}</span>` : ""}<span style="color:var(--t3)">›</span></div>`;
     }
   }
-  if (!listen(D).length) h = `<div class="leer">Noch keine Liste.</div>`;
+  if (!listen(D).length) h = `<div class="leer">Nach keng Lëscht.</div>`;
   $("#koerper").innerHTML = h;
   $("#unten").classList.add("versteckt");
 }
@@ -1289,10 +1291,10 @@ function renderListe() {
   const l = { ...D.ents.liste[E.liste], id: E.liste };
   const art = l.art || "einkauf";
   const items = artikelAlle(D).filter(a => a.liste === l.id);
-  $("#kopf").innerHTML = `<button class="zurueck" data-act="listenZurueck">‹ Listen</button>
-    <div class="kopfzeile"><h1 style="display:flex;align-items:center;gap:10px">${listePunkt(l)}${esc(l.name)}${syncPunkt()}</h1><button class="knopf klein zwei" data-act="listeBearbeiten" data-id="${esc(l.id)}">Bearbeiten</button></div>
-    <div class="status">${esc(LISTENARTEN.find(x => x[0] === art)[1])}${l.privat ? " · 🔒 nur für mich" : ""}${l.erinnern ? " · 🔔 " + tagLesbar(l.erinnern) : ""}</div>`;
-  $("#neu").placeholder = art === "merken" ? "Notiz, Telefon, Adresse …" : art === "pack" ? "Was mitnehmen?" : "Hinzufügen";
+  $("#kopf").innerHTML = `<button class="zurueck" data-act="listenZurueck">‹ Lëschten</button>
+    <div class="kopfzeile"><h1 style="display:flex;align-items:center;gap:10px">${listePunkt(l)}${esc(l.name)}${syncPunkt()}</h1><button class="knopf klein zwei" data-act="listeBearbeiten" data-id="${esc(l.id)}">Änneren</button></div>
+    <div class="status">${esc(LISTENARTEN.find(x => x[0] === art)[1])}${l.privat ? " · 🔒 nëmme fir mech" : ""}${l.erinnern ? " · 🔔 " + tagLesbar(l.erinnern) : ""}</div>`;
+  $("#neu").placeholder = art === "merken" ? "Notiz, Telefon, Adress …" : art === "pack" ? "Wat mathuelen?" : "Derbäimaachen";
   let h = "";
   const sort = arr => arr.sort((x, y) => vergleich.compare(x.name || "", y.name || ""));
   if (art === "einkauf") {
@@ -1300,78 +1302,78 @@ function renderListe() {
     for (const a of items.filter(a => !a.erledigt)) { const k = abteilung(K, produkte(D), a.name, a.p); if (!gruppen.has(k)) gruppen.set(k, []); gruppen.get(k).push(a); }
     for (const [k] of ABTEILUNGEN) if (gruppen.has(k)) h += abtKopf(k, gruppen.get(k).length) + sort(gruppen.get(k)).map(a => zeileHtml(a, { laden: true, dringendTag: true, ico: true })).join("");
     const gekauft = sort(items.filter(a => a.erledigt));   // bleibt durchgestrichen, bis jemand unten „löschen“ tippt
-    if (gekauft.length) h += `<div class="abschnitt">Gekauft</div>` + gekauft.map(a => zeileHtml(a, { ico: true })).join("");
-    if (l.einkauf !== false && items.length) h += `<div class="status" style="margin-top:14px">Erscheint auch beim Einkaufen.</div>`;
-    { const n = items.filter(a => a.erledigt).length; untenFertig(n, "fertigListe", `${n} abgehakt${n === 1 ? "es" : "e"} löschen`); }
+    if (gekauft.length) h += `<div class="abschnitt">Kaaft</div>` + gekauft.map(a => zeileHtml(a, { ico: true })).join("");
+    if (l.einkauf !== false && items.length) h += `<div class="status" style="margin-top:14px">Steet och beim Akafen.</div>`;
+    { const n = items.filter(a => a.erledigt).length; untenFertig(n, "fertigListe", `${n} ${n === 1 ? "Artikel" : "Artikelen"} läschen`); }
   } else if (art === "pack") {
     const offen = sort(items.filter(a => !a.erledigt)), fertig = sort(items.filter(a => a.erledigt));
     h += offen.map(a => zeileHtml(a)).join("");
-    if (fertig.length) h += `<div class="abschnitt">Eingepackt ${fertig.length}/${items.length}</div>` + fertig.map(a => zeileHtml(a)).join("");
-    if (items.length) h += `<div class="reihe"><button class="knopf zwei" data-act="packNeu">↺ Neu starten</button></div>`;
+    if (fertig.length) h += `<div class="abschnitt">Agepaakt ${fertig.length}/${items.length}</div>` + fertig.map(a => zeileHtml(a)).join("");
+    if (items.length) h += `<div class="reihe"><button class="knopf zwei" data-act="packNeu">↺ Nei ufänken</button></div>`;
     $("#unten").classList.add("versteckt");
   } else if (art === "vorlage") {
     h += sort(items).map(a => `<div class="zeile ${VORLAGE_WAHL.has(a.id) ? "weg" : ""}" data-act="artikel" data-id="${esc(a.id)}"><button class="haken" data-act="vorlageWahl" data-id="${esc(a.id)}"></button><span class="ico" aria-hidden="true">${symbol(K, produkte(D), a.name, a.p)}</span><div class="text"><div class="name" style="text-decoration:none;color:var(--t)">${esc(a.name)}</div>${a.notiz ? `<div class="sub">${esc(a.notiz)}</div>` : ""}</div>${a.menge ? `<span class="menge">${esc(a.menge)}</span>` : ""}</div>`).join("");
-    if (items.length) h += `<div class="status" style="margin-top:10px">Antippen, was gebraucht wird, dann unten in den Einkauf.</div><div class="reihe"><button class="knopf zwei" data-act="vorlageAlle">Alle auswählen</button></div>`;
-    untenFertig(VORLAGE_WAHL.size, "vorlageRein", `${VORLAGE_WAHL.size} in den Einkauf`);
+    if (items.length) h += `<div class="status" style="margin-top:10px">Tipp un, wat gebraucht gëtt, dann ënnen an den Akaf.</div><div class="reihe"><button class="knopf zwei" data-act="vorlageAlle">Alles auswielen</button></div>`;
+    untenFertig(VORLAGE_WAHL.size, "vorlageRein", `${VORLAGE_WAHL.size} an den Akaf`);
   } else {
     const offen = sort(items.filter(a => !a.erledigt)), fertig = sort(items.filter(a => a.erledigt));
     h += offen.map(a => zeileHtml(a, { merken: true })).join("");
-    if (fertig.length) h += `<div class="abschnitt">Erledigt</div>` + fertig.map(a => zeileHtml(a, { merken: true })).join("");
+    if (fertig.length) h += `<div class="abschnitt">Erleedegt</div>` + fertig.map(a => zeileHtml(a, { merken: true })).join("");
     $("#unten").classList.add("versteckt");
   }
-  if (!items.length) h += `<div class="leer">Noch leer. Oben eintippen.</div>`;
+  if (!items.length) h += `<div class="leer">Nach eidel. Tipp uewen eppes an.</div>`;
   $("#koerper").innerHTML = h;
 }
 function renderKarten() {
   const ks = kartenSortiert(D);
   if (ks.length < 2) E.anordnen = false;
   const an = !!E.anordnen;
-  $("#kopf").innerHTML = `<div class="kopfzeile"><h1>Karten${syncPunkt()}</h1><span style="display:flex;align-items:center;gap:12px">${ks.length > 1 ? `<button class="lknopf" data-act="kartenAnordnen">${an ? "Fertig" : "Anordnen"}</button>` : ""}${an ? "" : `<button class="knopf klein" data-act="karteNeu">＋ Karte</button>`}</span></div>`;
-  const pfeile = (k, i) => `<span class="kpfeile"><button data-act="karteSchieben" data-id="${esc(k.id)}" data-w="-1" aria-label="nach vorn" ${i === 0 ? "disabled" : ""}>‹</button><button data-act="karteSchieben" data-id="${esc(k.id)}" data-w="1" aria-label="nach hinten" ${i === ks.length - 1 ? "disabled" : ""}>›</button></span>`;
+  $("#kopf").innerHTML = `<div class="kopfzeile"><h1>Kaarten${syncPunkt()}</h1><span style="display:flex;align-items:center;gap:12px">${ks.length > 1 ? `<button class="lknopf" data-act="kartenAnordnen">${an ? "Fäerdeg" : "Sortéieren"}</button>` : ""}${an ? "" : `<button class="knopf klein" data-act="karteNeu">＋ Kaart</button>`}</span></div>`;
+  const pfeile = (k, i) => `<span class="kpfeile"><button data-act="karteSchieben" data-id="${esc(k.id)}" data-w="-1" aria-label="no vir" ${i === 0 ? "disabled" : ""}>‹</button><button data-act="karteSchieben" data-id="${esc(k.id)}" data-w="1" aria-label="no hannen" ${i === ks.length - 1 ? "disabled" : ""}>›</button></span>`;
   let h = ks.length ? `<div class="kartengitter ${an ? "ordnen" : ""}">${ks.map((k, i) => `<div class="kkachel" role="button" style="background:${k.farbeZeigen};color:${schriftAuf(k.farbeZeigen)}" ${an ? "" : `data-act="karteZeigen"`} data-id="${esc(k.id)}"><span>${esc(k.laden)}</span><small>${esc(k.bez || "")}${k.privat ? " 🔒" : ""}</small>${an ? pfeile(k, i) : ""}</div>`).join("")}</div>`
-    : `<div class="leer">Noch keine Karte.<br><span style="font-size:14px">Nummer abtippen oder den Strichcode der Karte scannen.</span></div>`;
-  if (an) h += `<div class="status" style="margin-top:14px">Mit ‹ und › eine Karte nach vorn oder hinten schieben. Die Reihenfolge gilt für alle Handys.</div>`;
-  else if (ks.length) h += `<div class="status" style="margin-top:14px">Antippen zeigt die Karte groß. Farbe, Name und Nummer ändern: dort unten „Bearbeiten“.</div>`;
+    : `<div class="leer">Nach keng Kaart.<br><span style="font-size:14px">Tipp d'Nummer of oder scann de Barcode vun der Kaart.</span></div>`;
+  if (an) h += `<div class="status" style="margin-top:14px">Mat ‹ an › réckels du eng Kaart no vir oder no hannen. D'Reiefolleg gëllt fir all Handyen.</div>`;
+  else if (ks.length) h += `<div class="status" style="margin-top:14px">Tipp eng Kaart un, da gesäis du se grouss. Faarf, Numm an Nummer änneren: do ënnen op „Änneren“.</div>`;
   $("#koerper").innerHTML = h;
   $("#unten").classList.add("versteckt");
 }
 function renderMehr() {
-  $("#kopf").innerHTML = `<div class="kopfzeile"><h1>Haushalt${syncPunkt()}</h1>${koepfeHtml()}</div><div class="status ${SYNC.fehler ? "off" : ""}">${esc(statusText())}</div>`;
-  const ich = D.ich || { name: "Ich" };
+  $("#kopf").innerHTML = `<div class="kopfzeile"><h1>Stot${syncPunkt()}</h1>${koepfeHtml()}</div><div class="status ${SYNC.fehler ? "off" : ""}">${esc(statusText())}</div>`;
+  const ich = D.ich || { name: "Ech" };
   let h = "";
   if (!LOKAL) {
     const vonMir = D.haushalt && D.ich && D.haushalt.von === D.ich.id;
-    h += `<h2>${esc(D.haushalt ? D.haushalt.name : "Haushalt")}</h2><div class="einst">`;
+    h += `<h2>${esc(D.haushalt ? (D.haushalt.name === "Unser Zuhause" ? "Doheem" : D.haushalt.name) : "Stot")}</h2><div class="einst">`;
     for (const m of D.mitglieder || []) {
       const selbst = D.ich && m.id === D.ich.id;
-      h += `<div class="ezeile"><div class="text"><b>${esc(m.name)}</b>${selbst ? " (du)" : ""}</div><button class="lknopf" data-act="geraetCode" data-id="${esc(m.id)}">Handy verbinden</button>${vonMir && !selbst ? `<button class="lknopf rot" data-act="entfernen" data-id="${esc(m.id)}">Entfernen</button>` : ""}</div>`;
+      h += `<div class="ezeile"><div class="text"><b>${esc(m.name)}</b>${selbst ? " (du)" : ""}</div><button class="lknopf" data-act="geraetCode" data-id="${esc(m.id)}">Handy verbannen</button>${vonMir && !selbst ? `<button class="lknopf rot" data-act="entfernen" data-id="${esc(m.id)}">Ewechhuelen</button>` : ""}</div>`;
     }
-    h += `<div class="ezeile"><div class="text">Jemanden einladen</div><button class="lknopf" data-act="einladen">Code erzeugen</button></div>
-      <div class="ezeile"><div class="text">Haushalt umbenennen</div><button class="lknopf" data-act="haushaltName">Ändern</button></div></div>
-      <div class="status" style="margin-top:6px">„Handy verbinden“ = neues oder zweites Handy (oder Safari ↔ Home-Bildschirm) für diese Person: 6 Ziffern, 5 Minuten gültig. Alles ist danach dort, auch die privaten Listen.</div>`;
-    h += `<h2>Ich</h2><div class="einst"><div class="ezeile"><div class="text">Name: <b>${esc(ich.name)}</b></div><button class="lknopf" data-act="meinName">Ändern</button></div>
-      <div class="ezeile"><div class="text">Einem anderen Haushalt beitreten</div><button class="lknopf" data-act="beitreten">Code eingeben</button></div>
-      ${(D.mitglieder || []).length > 1 ? `<div class="ezeile"><div class="text">Haushalt verlassen<div class="sub">Deine privaten Listen nimmst du mit.</div></div><button class="lknopf rot" data-act="verlassen">Verlassen</button></div>` : ""}</div>`;
-    h += `<h2>Mitteilungen</h2><div class="einst">${pushHtml()}</div>`;
+    h += `<div class="ezeile"><div class="text">Een invitéieren</div><button class="lknopf" data-act="einladen">Code maachen</button></div>
+      <div class="ezeile"><div class="text">Dem Stot en aneren Numm ginn</div><button class="lknopf" data-act="haushaltName">Änneren</button></div></div>
+      <div class="status" style="margin-top:6px">„Handy verbannen“ = neien oder zweeten Handy (oder Safari ↔ Home-Screen) fir dës Persoun: 6 Zifferen, 5 Minutte gëlteg. Alles ass duerno do, och déi privat Lëschten.</div>`;
+    h += `<h2>Ech</h2><div class="einst"><div class="ezeile"><div class="text">Numm: <b>${esc(ich.name)}</b></div><button class="lknopf" data-act="meinName">Änneren</button></div>
+      <div class="ezeile"><div class="text">An en anere Stot goen</div><button class="lknopf" data-act="beitreten">Code aginn</button></div>
+      ${(D.mitglieder || []).length > 1 ? `<div class="ezeile"><div class="text">Aus dem Stot erausgoen<div class="sub">Deng privat Lëschten hëls du mat.</div></div><button class="lknopf rot" data-act="verlassen">Erausgoen</button></div>` : ""}</div>`;
+    h += `<h2>Matdeelungen</h2><div class="einst">${pushHtml()}</div>`;
   }
   const laeden = laedenVon(D);
-  h += `<h2>Läden</h2><div class="wrapchips">${laeden.map(x => `<button class="chip" data-act="ladenWeg" data-w="${esc(x)}">${esc(x)}<span class="chipx" aria-label="entfernen">✕</span></button>`).join("")}<button class="chip" data-act="ladenPlus" aria-label="Laden dazu">＋</button></div><div class="status" style="margin-top:6px">Zur Auswahl am Artikel („Wo kaufen?“). ✕ nimmt einen Laden aus der Auswahl.</div>`;
-  h += `<h2>Sicherung</h2><div class="einst"><div class="ezeile"><div class="text">Alles als Datei sichern<div class="sub">Für den Fall, dass alle Handys weg sind.</div></div><button class="lknopf" data-act="sichern">Sichern</button></div>
-    <div class="ezeile"><div class="text">Aus Datei wiederherstellen<div class="sub">Kommt zu dem dazu, was schon da ist.</div></div><button class="lknopf" data-act="wiederherstellen">Laden</button></div></div>`;
-  if (!LOKAL) h += `<h2>Konto</h2><div class="einst"><div class="ezeile"><div class="text">Konto löschen<div class="sub">Deine privaten Listen und Karten sind dann weg. Gemeinsame bleiben für die anderen.</div></div><button class="lknopf rot" data-act="kontoLoeschen">Löschen</button></div></div>`;
-  h += `<h2>Weiterempfehlen</h2><div class="einst"><div class="ezeile"><div class="text">App teilen<div class="sub">Für Freunde: Sie bekommen eigene Listen und sehen eure nicht. Für die Familie oben „Jemanden einladen“.</div></div><button class="lknopf" data-act="appTeilen">Teilen</button></div></div>`;
-  if (!istApp()) h += `<div class="hinweis">Tipp: Auf den Home-Bildschirm legen (Teilen → „Zum Home-Bildschirm“). In Safari löscht das iPhone die Daten nach 7 Tagen ohne Besuch.</div>`;
-  h += `<div class="fuss">Listen · Fassung ${esc(FASSUNG)} · Katalog ${K.eintraege.length} Artikel</div>`;
+  h += `<h2>Geschäfter</h2><div class="wrapchips">${laeden.map(x => `<button class="chip" data-act="ladenWeg" data-w="${esc(x)}">${esc(x)}<span class="chipx" aria-label="ewechhuelen">✕</span></button>`).join("")}<button class="chip" data-act="ladenPlus" aria-label="Geschäft derbäi">＋</button></div><div class="status" style="margin-top:6px">Fir beim Artikel auszewielen („Wou kafen?“). Mat ✕ hëls du e Geschäft eraus.</div>`;
+  h += `<h2>Sécherung</h2><div class="einst"><div class="ezeile"><div class="text">Alles als Datei späicheren<div class="sub">Fir de Fall, datt all Handyen ewech sinn.</div></div><button class="lknopf" data-act="sichern">Späicheren</button></div>
+    <div class="ezeile"><div class="text">Aus enger Datei zeréckhuelen<div class="sub">Kënnt bei dat derbäi, wat schonn do ass.</div></div><button class="lknopf" data-act="wiederherstellen">Lueden</button></div></div>`;
+  if (!LOKAL) h += `<h2>Kont</h2><div class="einst"><div class="ezeile"><div class="text">Kont läschen<div class="sub">Deng privat Lëschten a Kaarte sinn dann ewech. Déi gemeinsam bleiwe fir déi aner.</div></div><button class="lknopf rot" data-act="kontoLoeschen">Läschen</button></div></div>`;
+  h += `<h2>Weidersoen</h2><div class="einst"><div class="ezeile"><div class="text">App deelen<div class="sub">Fir Frënn: Si kréien eege Lëschten a gesinn är net. Fir d'Famill uewen op „Een invitéieren“.</div></div><button class="lknopf" data-act="appTeilen">Deelen</button></div></div>`;
+  if (!istApp()) h += `<div class="hinweis">Tipp: Lee d'App op den Home-Screen (Teilen → „Zum Home-Bildschirm“). Am Safari läscht den iPhone d'Daten no 7 Deeg ouni Besuch.</div>`;
+  h += `<div class="fuss">Lëschten · Versioun ${esc(FASSUNG)} · Katalog ${K.eintraege.length} Artikelen</div>`;
   $("#koerper").innerHTML = h;
   $("#unten").classList.add("versteckt");
 }
 function pushHtml() {
-  if (!istApp()) return `<div class="ezeile"><div class="text">Nur aus der App auf dem Home-Bildschirm<div class="sub">Teilen → „Zum Home-Bildschirm“, dann von dort öffnen.</div></div></div>`;
-  if (!("PushManager" in window) || !("serviceWorker" in navigator)) return `<div class="ezeile"><div class="text">Dieses Gerät kann keine Mitteilungen<div class="sub">iPhone: iOS 16.4 oder neuer, App neu auf den Home-Bildschirm legen.</div></div></div>`;
-  if (window.Notification && Notification.permission === "denied") return `<div class="ezeile"><div class="text">Mitteilungen sind verboten<div class="sub">Einstellungen → Mitteilungen → Listen → erlauben.</div></div></div>`;
+  if (!istApp()) return `<div class="ezeile"><div class="text">Nëmmen an der App um Home-Screen<div class="sub">Teilen → „Zum Home-Bildschirm“, dann do opmaachen.</div></div></div>`;
+  if (!("PushManager" in window) || !("serviceWorker" in navigator)) return `<div class="ezeile"><div class="text">Dësen Apparat kann keng Matdeelungen<div class="sub">iPhone: iOS 16.4 oder méi nei, d'App nei op den Home-Screen leeën.</div></div></div>`;
+  if (window.Notification && Notification.permission === "denied") return `<div class="ezeile"><div class="text">Matdeelunge si verbueden<div class="sub">Einstellungen → Mitteilungen → dës App → erlauben.</div></div></div>`;
   return E.push
-    ? `<div class="ezeile"><div class="text">An: „geht einkaufen“, Dringendes, Erinnerungen</div><button class="lknopf" data-act="pushTest">Test</button><button class="lknopf rot" data-act="pushAus">Aus</button></div>`
-    : `<div class="ezeile"><div class="text">Bescheid bekommen, wenn jemand einkaufen geht, bei Dringendem und zum Datum einer Liste</div><button class="lknopf" data-act="pushAn">Erlauben</button></div>`;
+    ? `<div class="ezeile"><div class="text">Un: „geet akafen“, Dréngendes, Erënnerungen</div><button class="lknopf" data-act="pushTest">Test</button><button class="lknopf rot" data-act="pushAus">Aus</button></div>`
+    : `<div class="ezeile"><div class="text">Bescheed kréien, wann een akafe geet, bei Dréngendem an um Datum vun enger Lëscht</div><button class="lknopf" data-act="pushAn">Erlaben</button></div>`;
 }
 
 // ---------- Blätter ----------
@@ -1418,25 +1420,25 @@ function artikelBlatt(id) {
   if (!lebt(a)) return;
   const l = D.ents.liste[a.liste] || {};
   const art = l.art || "einkauf";
-  let h = `<div class="blattkopf"><input id="bName" value="${esc(a.name)}" autocomplete="off" aria-label="Name"><button class="knopf klein" data-act="blattZu">Fertig</button></div>`;
-  if (art !== "merken") h += `<div class="etikett">Menge</div><div class="menge"><button class="rund" data-act="menge" data-w="-1">−</button><input id="bMenge" class="textfeld" value="${esc(a.menge || "")}" placeholder="—" autocomplete="off"><button class="rund" data-act="menge" data-w="1">＋</button></div><div class="wrapchips" style="margin-top:8px" id="bEinheit"></div>`;
-  h += `<div class="etikett">${art === "merken" ? "Notiz" : "Sorte, Marke, Notiz"}</div><input id="bNotiz" class="textfeld" value="${esc(a.notiz || "")}" placeholder="${art === "merken" ? "z. B. Fisch am Hafen" : "z. B. Bio, die rote Packung"}" autocomplete="off">`;
+  let h = `<div class="blattkopf"><input id="bName" value="${esc(a.name)}" autocomplete="off" aria-label="Numm"><button class="knopf klein" data-act="blattZu">Fäerdeg</button></div>`;
+  if (art !== "merken") h += `<div class="etikett">Quantitéit</div><div class="menge"><button class="rund" data-act="menge" data-w="-1">−</button><input id="bMenge" class="textfeld" value="${esc(a.menge || "")}" placeholder="—" autocomplete="off"><button class="rund" data-act="menge" data-w="1">＋</button></div><div class="wrapchips" style="margin-top:8px" id="bEinheit"></div>`;
+  h += `<div class="etikett">${art === "merken" ? "Notiz" : "Zort, Mark, Notiz"}</div><input id="bNotiz" class="textfeld" value="${esc(a.notiz || "")}" placeholder="${art === "merken" ? "z. B. Fësch um Hafen" : "z. B. Bio, dee roude Pak"}" autocomplete="off">`;
   if (art === "merken") {
     h += `<div class="etikett">Telefon</div><input id="bTel" class="textfeld" type="tel" value="${esc(a.tel || "")}" autocomplete="off">
-      <div class="etikett">Adresse</div><input id="bAdresse" class="textfeld" value="${esc(a.adresse || "")}" autocomplete="off">
+      <div class="etikett">Adress</div><input id="bAdresse" class="textfeld" value="${esc(a.adresse || "")}" autocomplete="off">
       <div class="etikett">Link</div><input id="bLink" class="textfeld" type="url" inputmode="url" value="${esc(a.link || "")}" autocomplete="off" autocapitalize="off">`;
   }
   if (art === "einkauf") {
-    h += `<div class="etikett">Wo kaufen?</div><div class="wrapchips" id="bLaden"></div><div class="status" style="margin-top:4px">Die App merkt sich den Laden für dieses Produkt.</div>
-      <div class="etikett">Wie eilig?</div><div class="wrapchips" id="bEile"></div>
-      <div class="etikett">Gebraucht bis (optional)</div><input id="bBis" class="textfeld" type="date" value="${esc(a.bis || "")}"><div class="status" style="margin-top:4px">Ab dem Vortag steht es bei Dringend.</div>
+    h += `<div class="etikett">Wou kafen?</div><div class="wrapchips" id="bLaden"></div><div class="status" style="margin-top:4px">D'App mierkt sech d'Geschäft fir dëse Produit.</div>
+      <div class="etikett">Wéi presséiert?</div><div class="wrapchips" id="bEile"></div>
+      <div class="etikett">Gebraucht bis (optionell)</div><input id="bBis" class="textfeld" type="date" value="${esc(a.bis || "")}"><div class="status" style="margin-top:4px">Vum Dag virdrun u steet et bei Dréngend.</div>
       <div id="bMelden"></div>`;
   }
-  h += `<div class="etikett">Liste</div><select id="bListe" class="textfeld">${listenSortiert(D).filter(x => (x.art || "einkauf") === art || (art === "einkauf" && x.art === "einkauf")).map(x => `<option value="${esc(x.id)}" ${x.id === a.liste ? "selected" : ""}>${esc(x.name)}${x.privat ? " 🔒" : ""}</option>`).join("")}</select>`;
-  if (art === "einkauf" || art === "vorlage") h += `<div class="etikett">Abteilung</div><select id="bAbt" class="textfeld">${ABTEILUNGEN.map(([k, n]) => `<option value="${k}" ${k === abteilung(K, produkte(D), a.name, a.p) ? "selected" : ""}>${esc(n)}</option>`).join("")}</select><div class="status" style="margin-top:4px">Gilt dann für den ganzen Haushalt.</div>`;
-  if (art === "pack" || art === "vorlage") h += `<div class="reihe"><button class="knopf zwei" data-act="inEinkauf">→ In den Einkauf</button></div>`;
-  if (art === "einkauf" && a._von) h += `<div class="status" style="margin-top:12px">Eingetragen von ${esc(nameVon(D, a._von) || "dir")}${a._am ? ", " + tagLesbar(tagVon(a._am), tagVon(Date.now())) : ""}.</div>`;
-  h += `<div class="reihe"><button class="knopf rot" data-act="artikelWeg">Von der Liste nehmen</button></div>`;
+  h += `<div class="etikett">Lëscht</div><select id="bListe" class="textfeld">${listenSortiert(D).filter(x => (x.art || "einkauf") === art || (art === "einkauf" && x.art === "einkauf")).map(x => `<option value="${esc(x.id)}" ${x.id === a.liste ? "selected" : ""}>${esc(x.name)}${x.privat ? " 🔒" : ""}</option>`).join("")}</select>`;
+  if (art === "einkauf" || art === "vorlage") h += `<div class="etikett">Rayon</div><select id="bAbt" class="textfeld">${ABTEILUNGEN.map(([k, n]) => `<option value="${k}" ${k === abteilung(K, produkte(D), a.name, a.p) ? "selected" : ""}>${esc(n)}</option>`).join("")}</select><div class="status" style="margin-top:4px">Gëllt dann fir de ganze Stot.</div>`;
+  if (art === "pack" || art === "vorlage") h += `<div class="reihe"><button class="knopf zwei" data-act="inEinkauf">→ An den Akaf</button></div>`;
+  if (art === "einkauf" && a._von) h += `<div class="status" style="margin-top:12px">Opgeschriwwe vun ${esc(nameVon(D, a._von) || "dir")}${a._am ? ", " + tagLesbar(tagVon(a._am), tagVon(Date.now())) : ""}.</div>`;
+  h += `<div class="reihe"><button class="knopf rot" data-act="artikelWeg">Vun der Lëscht huelen</button></div>`;
   blattOeffnen(h, "artikel", id, () => artikelBlattChips(id));
   artikelBlattChips(id);
   // Gespeichert wird bei „change“ UND beim Schließen des Blatts (vom Nutzer, 16.12.2026: die Notiz fehlte danach in der
@@ -1462,32 +1464,32 @@ function artikelBlattChips(id) {
   if (mengeFeld && document.activeElement !== mengeFeld && mengeFeld.value !== (a.menge || "")) mengeFeld.value = a.menge || "";
   set("#bEinheit", EINHEITEN.map(u => `<button class="chip ${String(a.menge || "").endsWith(" " + u) || (u === "Stk" && /^\d+([.,]\d+)?$/.test(a.menge || "")) ? "an" : ""}" data-act="einheit" data-w="${u}">${u}</button>`).join(""));
   set("#bLaden", chipsHtml([["", "egal"], ...laedenVon(D).map(x => [x, x])], a.laden || "", "laden") + `<button class="chip" data-act="ladenNeu">＋</button>`);
-  set("#bEile", chipsHtml([["normal", "normal"], ["dringend", "dringend"], ["irgendwann", "bei Gelegenheit"]], a.eile || "normal", "eile"));
-  set("#bMelden", a.eile === "dringend" && !LOKAL && (D.mitglieder || []).length > 1 ? `<div class="reihe"><button class="knopf zwei" data-act="dringendMelden">🔔 Den anderen Bescheid geben</button></div>` : "");
+  set("#bEile", chipsHtml([["normal", "normal"], ["dringend", "dréngend"], ["irgendwann", "bei Geleeënheet"]], a.eile || "normal", "eile"));
+  set("#bMelden", a.eile === "dringend" && !LOKAL && (D.mitglieder || []).length > 1 ? `<div class="reihe"><button class="knopf zwei" data-act="dringendMelden">🔔 Deenen anere Bescheed soen</button></div>` : "");
 }
 function listeBlatt(id) {
   const neu = !id;
   const l = neu ? { name: "", art: "einkauf", farbe: FARBEN[listen(D).length % FARBEN.length], einkauf: true, privat: false, ico: "" } : D.ents.liste[id];
   const st = { art: l.art || "einkauf", farbe: l.farbe || "", einkauf: l.einkauf !== false, privat: !!l.privat, ico: listenIco(l, id) };
   const darfPrivat = neu || !l._von || !D.ich || l._von === D.ich.id;
-  let h = `<div class="blattkopf"><input id="lName" value="${esc(l.name || "")}" placeholder="Name, z. B. Westende" autocomplete="off"><button class="knopf klein" data-act="listeSpeichern">${neu ? "Anlegen" : "Fertig"}</button></div>
-    ${neu ? `<div class="etikett">Oder eine fertige nehmen</div><div class="wrapchips">${FERTIGE.map(f => `<button class="chip" data-act="fertigeNehmen" data-w="${f.id}">${f.ico} ${esc(f.name)} <span style="opacity:.55">· ${esc(LISTENARTEN.find(x => x[0] === f.art)[1])}</span></button>`).join("")}</div><div class="status" style="margin-top:4px">Danach kannst du alles ändern, streichen und dazuschreiben.</div>` : ""}
-    <div class="etikett">Art</div><div class="wrapchips" id="lArt"></div><div class="status" id="lArtText" style="margin-top:4px"></div>
-    <div class="etikett">Farbe</div><div class="gitter" id="lFarbe"></div>
-    <div class="etikett">Emoji (optional)</div><div class="gitter" id="lIco"></div>
+  let h = `<div class="blattkopf"><input id="lName" value="${esc(l.name || "")}" placeholder="Numm, z. B. Westende" autocomplete="off"><button class="knopf klein" data-act="listeSpeichern">${neu ? "Uleeën" : "Fäerdeg"}</button></div>
+    ${neu ? `<div class="etikett">Oder huel eng fäerdeg</div><div class="wrapchips">${FERTIGE.map(f => `<button class="chip" data-act="fertigeNehmen" data-w="${f.id}">${f.ico} ${esc(f.name)} <span style="opacity:.55">· ${esc(LISTENARTEN.find(x => x[0] === f.art)[1])}</span></button>`).join("")}</div><div class="status" style="margin-top:4px">Duerno kanns du alles änneren, läschen an nei Saachen derbäi schreiwen.</div>` : ""}
+    <div class="etikett">Aart</div><div class="wrapchips" id="lArt"></div><div class="status" id="lArtText" style="margin-top:4px"></div>
+    <div class="etikett">Faarf</div><div class="gitter" id="lFarbe"></div>
+    <div class="etikett">Emoji (optionell)</div><div class="gitter" id="lIco"></div>
     <div id="lEinkauf"></div>
-    ${!LOKAL && darfPrivat ? `<div class="schalter"><div>Nur für mich<div class="status">Die anderen sehen diese Liste nicht.</div></div><input type="checkbox" id="lPrivat" ${st.privat ? "checked" : ""}></div>` : ""}
-    <div class="etikett">Erinnern am (optional)</div><input id="lErinnern" class="textfeld" type="date" value="${esc(l.erinnern || "")}"><div class="status" style="margin-top:4px">${LOKAL ? "Mitteilungen gehen erst mit Server." : "Mitteilung am Morgen dieses Tages (installierte App, Mitteilungen erlaubt)."}</div>
-    ${!neu && id !== "haupt" ? `<div class="reihe"><button class="knopf rot" data-act="listeLoeschen">Liste löschen</button></div>` : ""}`;
+    ${!LOKAL && darfPrivat ? `<div class="schalter"><div>Nëmme fir mech<div class="status">Déi aner gesinn dës Lëscht net.</div></div><input type="checkbox" id="lPrivat" ${st.privat ? "checked" : ""}></div>` : ""}
+    <div class="etikett">Erënneren um (optionell)</div><input id="lErinnern" class="textfeld" type="date" value="${esc(l.erinnern || "")}"><div class="status" style="margin-top:4px">${LOKAL ? "Matdeelunge ginn eréischt mat Server." : "Matdeelung moies op deem Dag (App um Home-Screen, Matdeelungen erlaabt)."}</div>
+    ${!neu && id !== "haupt" ? `<div class="reihe"><button class="knopf rot" data-act="listeLoeschen">Lëscht läschen</button></div>` : ""}`;
   blattOeffnen(h, "liste", id, null);
   BLATT.st = st;
   const chips = () => {
-    $("#lArt").innerHTML = id === "haupt" ? `<span class="chip an">Einkauf</span>` : chipsHtml(LISTENARTEN.map(([k, t]) => [k, t]), st.art, "lArt");
+    $("#lArt").innerHTML = id === "haupt" ? `<span class="chip an">Akaf</span>` : chipsHtml(LISTENARTEN.map(([k, t]) => [k, t]), st.art, "lArt");
     $("#lArtText").textContent = LISTENARTEN.find(x => x[0] === st.art)[2];
-    $("#lFarbe").innerHTML = farbGitter(st.farbe, "lFarbe") + (id === "haupt" ? `<button class="wahl breit ${!st.farbe ? "an" : ""}" data-act="lFarbe" data-w="">ohne Farbe</button>` : "");
+    $("#lFarbe").innerHTML = farbGitter(st.farbe, "lFarbe") + (id === "haupt" ? `<button class="wahl breit ${!st.farbe ? "an" : ""}" data-act="lFarbe" data-w="">ouni Faarf</button>` : "");
     const eigen = st.ico && !LISTEN_ICO.includes(st.ico);
-    $("#lIco").innerHTML = `<button class="wahl ${!st.ico ? "an" : ""}" data-act="lIco" data-w="" aria-label="kein Emoji">–</button>` + LISTEN_ICO.map(x => `<button class="wahl emo ${x === st.ico ? "an" : ""}" data-act="lIco" data-w="${x}">${x}</button>`).join("") + `<button class="wahl emo ${eigen ? "an" : ""}" data-act="lIcoEigen" aria-label="eigenes Emoji">${eigen ? esc(st.ico) : "＋"}</button>`;
-    $("#lEinkauf").innerHTML = st.art === "einkauf" ? `<div class="schalter"><div>Beim Einkaufen dabei<div class="status">Aus = eigenständige Liste (z. B. Weihnachten), nur hier unter Listen.</div></div><input type="checkbox" id="lEink" ${st.einkauf ? "checked" : ""}></div>` : "";
+    $("#lIco").innerHTML = `<button class="wahl ${!st.ico ? "an" : ""}" data-act="lIco" data-w="" aria-label="keen Emoji">–</button>` + LISTEN_ICO.map(x => `<button class="wahl emo ${x === st.ico ? "an" : ""}" data-act="lIco" data-w="${x}">${x}</button>`).join("") + `<button class="wahl emo ${eigen ? "an" : ""}" data-act="lIcoEigen" aria-label="eegenen Emoji">${eigen ? esc(st.ico) : "＋"}</button>`;
+    $("#lEinkauf").innerHTML = st.art === "einkauf" ? `<div class="schalter"><div>Beim Akafen derbäi<div class="status">Aus = Lëscht fir sech eleng (z. B. Chrëschtdag), nëmmen hei ënner Lëschten.</div></div><input type="checkbox" id="lEink" ${st.einkauf ? "checked" : ""}></div>` : "";
     const ek = $("#lEink"); ek && ek.addEventListener("change", () => { st.einkauf = ek.checked; });
   };
   BLATT.chips = chips;
@@ -1508,12 +1510,12 @@ function fertigeNehmen(fid) {
   speichern(); baldAbgleichen();
   blattZu();
   E.tab = "listen"; E.liste = id; render(); window.scrollTo(0, 0);
-  meldung(`„${name}“ mit ${plan.neu.length} Einträgen angelegt`);
+  meldung(`„${name}“ mat ${plan.neu.length} Saachen ugeluecht`);
 }
 function listeSpeichern() {
   const st = BLATT.st, id = BLATT.id || neueId();
   const name = $("#lName").value.trim();
-  if (!name) { meldung("Bitte einen Namen eintippen."); return; }
+  if (!name) { meldung("Tipp wannechgelift en Numm an."); return; }
   const felder = { name, art: id === "haupt" ? "einkauf" : st.art, farbe: st.farbe, ico: st.ico, einkauf: st.einkauf, erinnern: $("#lErinnern").value || "" };
   if ($("#lPrivat")) felder.privat = st.privat;
   aendern("liste", id, felder);
@@ -1524,17 +1526,17 @@ function listeSpeichern() {
 function karteBlatt(id) {
   const k = id ? D.ents.karte[id] : { laden: "", bez: "", nummer: "", format: "", privat: false };
   const st = { format: k.format || "", privat: !!k.privat, farbe: k.farbe || (id ? (kartenSortiert(D).find(x => x.id === id) || {}).farbeZeigen : "") || FARBEN[0] };
-  const h = `<div class="blattkopf"><input id="kLaden" value="${esc(k.laden || "")}" placeholder="Laden, z. B. Cactus" autocomplete="off"><button class="knopf klein" data-act="karteSpeichern">${id ? "Fertig" : "Anlegen"}</button></div>
-    <div class="etikett">Bezeichnung (optional)</div><input id="kBez" class="textfeld" value="${esc(k.bez || "")}" placeholder="z. B. Laurents Karte" autocomplete="off">
-    <div class="etikett">Kartennummer</div><div class="leiste" style="margin-top:0"><input id="kNummer" class="textfeld" value="${esc(k.nummer || "")}" inputmode="text" autocomplete="off" autocapitalize="characters"><button class="qknopf" data-act="scanKarte" aria-label="Scannen">⌁</button></div>
-    <div class="etikett">Farbe</div><div class="gitter" id="kFarbe"></div>
-    <div class="etikett">Strichcode</div><div class="wrapchips" id="kFormat"></div><div class="status" style="margin-top:4px">„Automatisch“ passt fast immer. Liest die Kasse nicht, die andere Art probieren.</div>
-    ${!LOKAL ? `<div class="schalter"><div>Nur für mich<div class="status">Die anderen sehen die Karte nicht.</div></div><input type="checkbox" id="kPrivat" ${st.privat ? "checked" : ""}></div>` : ""}
-    ${id ? `<div class="reihe"><button class="knopf rot" data-act="karteLoeschen">Karte löschen</button></div>` : ""}`;
+  const h = `<div class="blattkopf"><input id="kLaden" value="${esc(k.laden || "")}" placeholder="Geschäft, z. B. Cactus" autocomplete="off"><button class="knopf klein" data-act="karteSpeichern">${id ? "Fäerdeg" : "Uleeën"}</button></div>
+    <div class="etikett">Bezeechnung (optionell)</div><input id="kBez" class="textfeld" value="${esc(k.bez || "")}" placeholder="z. B. dem Laurent seng Kaart" autocomplete="off">
+    <div class="etikett">Kaartennummer</div><div class="leiste" style="margin-top:0"><input id="kNummer" class="textfeld" value="${esc(k.nummer || "")}" inputmode="text" autocomplete="off" autocapitalize="characters"><button class="qknopf" data-act="scanKarte" aria-label="Scannen">⌁</button></div>
+    <div class="etikett">Faarf</div><div class="gitter" id="kFarbe"></div>
+    <div class="etikett">Barcode</div><div class="wrapchips" id="kFormat"></div><div class="status" style="margin-top:4px">„Automatesch“ passt bal ëmmer. Wann d'Keess en net liest, probéier déi aner Aart.</div>
+    ${!LOKAL ? `<div class="schalter"><div>Nëmme fir mech<div class="status">Déi aner gesinn d'Kaart net.</div></div><input type="checkbox" id="kPrivat" ${st.privat ? "checked" : ""}></div>` : ""}
+    ${id ? `<div class="reihe"><button class="knopf rot" data-act="karteLoeschen">Kaart läschen</button></div>` : ""}`;
   blattOeffnen(h, "karte", id, null);
   BLATT.st = st;
   BLATT.chips = () => {
-    $("#kFormat").innerHTML = chipsHtml([["", "Automatisch"], ["ean13", "EAN-13"], ["code128", "Code 128"], ["qr", "QR-Code"], ["text", "nur Nummer"]], st.format, "kFormat");
+    $("#kFormat").innerHTML = chipsHtml([["", "Automatesch"], ["ean13", "EAN-13"], ["code128", "Code 128"], ["qr", "QR-Code"], ["text", "nëmmen Nummer"]], st.format, "kFormat");
     $("#kFarbe").innerHTML = farbGitter(st.farbe, "kFarbe");
   };
   BLATT.chips();
@@ -1542,7 +1544,7 @@ function karteBlatt(id) {
 }
 function karteSpeichern() {
   const laden = $("#kLaden").value.trim(), nummer = $("#kNummer").value.trim();
-  if (!laden || !nummer) { meldung("Laden und Nummer bitte."); return; }
+  if (!laden || !nummer) { meldung("Geschäft an Nummer, wannechgelift."); return; }
   const felder = { laden, bez: $("#kBez").value.trim(), nummer, format: BLATT.st.format, farbe: BLATT.st.farbe };
   if ($("#kPrivat")) felder.privat = BLATT.st.privat;
   aendern("karte", BLATT.id || neueId(), felder);
@@ -1555,12 +1557,12 @@ async function karteZeigen(id) {
   $("#grossLaden").textContent = k.laden;
   $("#grossBez").textContent = k.bez || "";
   const svg = strichcodeSvg(k.nummer, k.format);
-  $("#grossCode").innerHTML = svg || `<div class="hinweis" style="margin:20px 0">Diese Nummer kann die App nicht als Strichcode zeichnen — an der Kasse die Nummer zeigen.</div>`;
+  $("#grossCode").innerHTML = svg || `<div class="hinweis" style="margin:20px 0">Dës Nummer kann d'App net als Barcode zeechnen — weis op der Keess d'Nummer.</div>`;
   $("#grossCode").style.width = kartenFormat(k.nummer, k.format) === "qr" ? "min(100%, 320px)" : "100%";
   $("#grossNummer").textContent = k.nummer;
   $("#gross").dataset.id = id;
   $("#gross").classList.add("da");
-  if (!$("#grossBearb")) { const b = document.createElement("button"); b.id = "grossBearb"; b.className = "lknopf"; b.style.marginTop = "18px"; b.dataset.act = "karteBearbeiten"; b.textContent = "Bearbeiten"; $("#gross").appendChild(b); }
+  if (!$("#grossBearb")) { const b = document.createElement("button"); b.id = "grossBearb"; b.className = "lknopf"; b.style.marginTop = "18px"; b.dataset.act = "karteBearbeiten"; b.textContent = "Änneren"; $("#gross").appendChild(b); }
   try { WAKE = await navigator.wakeLock.request("screen"); } catch (e) { WAKE = null; }
 }
 function grossZu() { $("#gross").classList.remove("da"); try { WAKE && WAKE.release(); } catch (e) { /* egal */ } WAKE = null; }
@@ -1584,7 +1586,7 @@ function leserLaden() {
       window.ZXingWASM.prepareZXingModule({ overrides: { locateFile: (pfad, vorne) => pfad.endsWith(".wasm") ? new URL("vendor/" + pfad, location.href).href : vorne + pfad }, fireImmediately: true });
       ok(window.ZXingWASM);
     };
-    s.onerror = () => { LESER = null; nein(new Error("Lesemodul fehlt (offline?)")); };
+    s.onerror = () => { LESER = null; nein(new Error("De Scanner konnt net geluede ginn (offline?)")); };
     document.head.appendChild(s);
   });
   return LESER;
@@ -1601,7 +1603,7 @@ function scanAusschnitt(video, rahmen) {
 }
 function scannen(art = "artikel") {
   scanStopp();
-  $("#scanText").textContent = "Strichcode in den Rahmen halten";
+  $("#scanText").textContent = "Hal de Barcode an de Kader";
   $("#scanner").classList.remove("got");
   $("#scanner").classList.add("da");
   const video = $("#scanVideo");
@@ -1609,7 +1611,7 @@ function scannen(art = "artikel") {
     const me = { art, aus: false, stream: null };
     me.ende = (wert) => { if (me.aus) return; scanStopp(); fertig(wert); };
     SCAN = me;
-    me.langsam = setTimeout(() => { if (!me.aus) $("#scanText").textContent = "Klappt nicht? Etwas weiter weg und ruhig halten — oder Nummer tippen."; }, 12000);
+    me.langsam = setTimeout(() => { if (!me.aus) $("#scanText").textContent = "Klappt net? Géi e bësse méi wäit ewech an hal roueg — oder tipp d'Nummer."; }, 12000);
     try {
       clearTimeout(KAMERA_UHR);
       if (kameraLebt(KAMERA)) { me.stream = KAMERA; KAMERA = null; }
@@ -1646,7 +1648,7 @@ function scannen(art = "artikel") {
       };
       takt();
     } catch (e) {
-      if (!me.aus) $("#scanText").textContent = /Permission|NotAllowed/i.test(e && e.name + e.message) ? "Kein Zugriff auf die Kamera. Einstellungen → Safari → Kamera erlauben." : "Kamera geht nicht: " + (e && e.message || e);
+      if (!me.aus) $("#scanText").textContent = /Permission|NotAllowed/i.test(e && e.name + e.message) ? "Keen Zougrëff op d'Kamera. Einstellungen → Safari → Kamera erlauben." : "D'Kamera geet net: " + (e && e.message || e);
     }
   });
 }
@@ -1659,7 +1661,7 @@ function scanStopp() {
 function scanTippen() {
   const me = SCAN;
   if (!me) return;
-  const t = prompt(me.art === "artikel" ? "Nummer unter dem Strichcode:" : "Kartennummer:");
+  const t = prompt(me.art === "artikel" ? "Nummer ënnert dem Barcode:" : "Kaartennummer:");
   if (t == null || !t.trim() || SCAN !== me) return;
   me.ende({ text: me.art === "artikel" ? t.replace(/\s/g, "") : t.trim(), format: "getippt" });
 }
@@ -1669,9 +1671,9 @@ async function scanArtikel() {
   const code = r.text.trim();
   const P = produkte(D);
   const bekannt = Object.entries(P).find(([, p]) => lebt(p) && Array.isArray(p.codes) && p.codes.includes(code));
-  if (bekannt) { eintragen(bekannt[1].name); meldung(bekannt[1].name + " eingetragen"); return; }
+  if (bekannt) { eintragen(bekannt[1].name); meldung(bekannt[1].name + " opgeschriwwen"); return; }
   let name = "", abt = "", notiz = "", quelle = "", voll = "";
-  meldung("Suche " + code + " …", "", null, 9000);
+  meldung("Ech sichen " + code + " …", "", null, 9000);
   const ctl = new AbortController(); setTimeout(() => ctl.abort(), 8000);
   const holen = async ([host, label]) => {
     const j = await (await fetch(`https://${host}/api/v2/product/${encodeURIComponent(code)}.json?fields=${OFF_FELDER}`, { signal: ctl.signal })).json();
@@ -1689,16 +1691,16 @@ async function scanArtikel() {
     notiz = e ? mitMarke : (marke && marke !== voll ? marke : "");
   }
   $("#toast").style.display = "none";
-  const h = `<div class="blattkopf"><input id="sName" value="${esc(name)}" placeholder="Wie heißt das?" autocomplete="off"><button class="knopf klein" data-act="scanEintragen">Eintragen</button></div>
-    <div class="status">${gef ? "Gefunden bei " + esc(quelle) + ": " + esc(voll) + "." : "Unbekannter Code " + esc(code) + " — einmal benennen, die App merkt ihn sich."}</div>
-    <div class="etikett">Sorte, Marke</div><input id="sNotiz" class="textfeld" value="${esc(notiz)}" autocomplete="off">`;
+  const h = `<div class="blattkopf"><input id="sName" value="${esc(name)}" placeholder="Wéi heescht dat?" autocomplete="off"><button class="knopf klein" data-act="scanEintragen">Opschreiwen</button></div>
+    <div class="status">${gef ? "Fonnt bei " + esc(quelle) + ": " + esc(voll) + "." : "Onbekannte Code " + esc(code) + " — gëff him eemol en Numm, d'App mierkt e sech."}</div>
+    <div class="etikett">Zort, Mark</div><input id="sNotiz" class="textfeld" value="${esc(notiz)}" autocomplete="off">`;
   blattOeffnen(h, "scan", code, null);
   BLATT.abt = abt;
   if (!name) setTimeout(() => $("#sName").focus(), 50);
 }
 function scanEintragen() {
   const name = $("#sName").value.trim();
-  if (!name) { meldung("Bitte einen Namen."); return; }
+  if (!name) { meldung("En Numm, wannechgelift."); return; }
   const code = BLATT.id, notiz = $("#sNotiz").value.trim(), abt = BLATT.abt;
   const key = produktSchluessel(K, name);
   const p = D.ents.produkt[key];
@@ -1718,14 +1720,14 @@ const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")
 async function pushAn() {
   try {
     const erl = await Notification.requestPermission();   // zuerst, direkt im Tippen (iOS)
-    if (erl !== "granted") { meldung("Nicht erlaubt."); render(); return; }
+    if (erl !== "granted") { meldung("Net erlaabt."); render(); return; }
     const reg = await navigator.serviceWorker.register("sw.js");
     await navigator.serviceWorker.ready;
     const { schluessel } = await api("push_schluessel");
     const abo = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: unb64u(schluessel) });
     await api("push_an", { abo: abo.toJSON() });
-    E.push = true; speichern(); meldung("Mitteilungen sind an.");
-  } catch (e) { meldung("Ging nicht: " + (e.message || e)); }
+    E.push = true; speichern(); meldung("Matdeelunge sinn un.");
+  } catch (e) { meldung("Ass net gaangen: " + (e.message || e)); }
   render();
 }
 async function pushAus() {
@@ -1742,8 +1744,8 @@ function zeigeStartFehler(t) { const f = $("#startFehler"); f.textContent = t; f
 async function startLos() {
   const name = $("#startName").value.trim(), code = $("#startCode").value.trim();
   const ca = codeArt(code);
-  if (ca === "falsch") { zeigeStartFehler("Der Code hat 8 Zeichen (Einladung) oder 6 Ziffern (Handy verbinden)."); return; }
-  if (ca !== "geraet" && !name) { zeigeStartFehler("Bitte deinen Vornamen eintippen."); return; }
+  if (ca === "falsch") { zeigeStartFehler("De Code huet 8 Zeechen (Invitatioun) oder 6 Zifferen (Handy verbannen)."); return; }
+  if (ca !== "geraet" && !name) { zeigeStartFehler("Tipp wannechgelift däi Virnumm an."); return; }
   zeigeStartFehler("");
   try {
     const r = ca === "geraet" ? await api("verbinden", { code }) : await api("start", { name, code });
@@ -1753,7 +1755,7 @@ async function startLos() {
     history.replaceState(null, "", location.pathname);
     render();
     await abgleichen();
-    if (ca === "geraet") meldung("Verbunden — hallo " + r.ich.name + "!");
+    if (ca === "geraet") meldung("Verbonnen — moien " + r.ich.name + "!");
   } catch (e) { zeigeStartFehler(fehlerText(e)); }
 }
 async function haushaltWechsel(fn) {
@@ -1783,14 +1785,14 @@ const AKTION = {
     if (!plan.ids.length) return;
     for (const [art, id, f] of plan.aend) lokalAendern(D, art, id, f, Date.now());
     speichern(); baldAbgleichen(); render();
-    const text = `${plan.ids.length} weggeräumt` + (plan.gruppen.length ? ` · durchgestrichen in ${plan.gruppen.map(g => g.liste).join(", ")}` : "");
-    meldung(text, "Rückgängig", () => { for (const id of plan.ids) lokalAendern(D, "artikel", id, { geloescht: false, geraeumt: null }, Date.now()); speichern(); baldAbgleichen(); render(); }, plan.gruppen.length ? 8000 : 5000);
+    const text = `${plan.ids.length} ewechgeraumt` + (plan.gruppen.length ? ` · duerchgestrach op ${plan.gruppen.map(g => g.liste).join(", ")}` : "");
+    meldung(text, "Réckgängeg", () => { for (const id of plan.ids) lokalAendern(D, "artikel", id, { geloescht: false, geraeumt: null }, Date.now()); speichern(); baldAbgleichen(); render(); }, plan.gruppen.length ? 8000 : 5000);
   },
   fertigListe() {
     const plan = fertigPlan(D, {}, Date.now(), E.liste);
     for (const [art, id, f] of plan.aend) lokalAendern(D, art, id, f, Date.now());
     speichern(); baldAbgleichen(); render();
-    meldung(plan.ids.length + " weggeräumt", "Rückgängig", () => { for (const id of plan.ids) lokalAendern(D, "artikel", id, { geloescht: false }, Date.now()); speichern(); baldAbgleichen(); render(); });
+    meldung(plan.ids.length + " ewechgeraumt", "Réckgängeg", () => { for (const id of plan.ids) lokalAendern(D, "artikel", id, { geloescht: false }, Date.now()); speichern(); baldAbgleichen(); render(); });
   },
   ziel(el) { E.ziel = el.dataset.id; speichern(); renderVorschlag(); $("#neu").focus(); },
   eintragen() { const i = $("#neu"); eintragen(i.value); i.value = ""; i.focus(); renderVorschlag(); },
@@ -1809,12 +1811,12 @@ const AKTION = {
   scanEintragen() { scanEintragen(); },
   async gehe() {
     if (LOKAL) return;
-    try { const r = await api("melden", { was: "einkaufen" }); meldung(r.gesperrt ? "Schon Bescheid gegeben." : r.nacht ? "Nachts geht keine Mitteilung raus." : r.gesendet ? "Die anderen wissen Bescheid." : "Bei den anderen sind keine Mitteilungen an."); }
+    try { const r = await api("melden", { was: "einkaufen" }); meldung(r.gesperrt ? "Scho Bescheed gesot." : r.nacht ? "Nuets geet keng Matdeelung eraus." : r.gesendet ? "Déi aner wësse Bescheed." : "Bei deenen anere si keng Matdeelungen un."); }
     catch (e) { meldung(fehlerText(e)); }
   },
   async dringendMelden() {
     const a = D.ents.artikel[BLATT.id];
-    try { const r = await api("melden", { was: "dringend", text: a.name + (a.menge ? " (" + a.menge + ")" : "") }); meldung(r.gesperrt ? "Schon gemeldet." : r.nacht ? "Nachts geht keine Mitteilung raus." : r.gesendet ? "Gemeldet." : "Bei den anderen sind keine Mitteilungen an."); }
+    try { const r = await api("melden", { was: "dringend", text: a.name + (a.menge ? " (" + a.menge + ")" : "") }); meldung(r.gesperrt ? "Scho gemellt." : r.nacht ? "Nuets geet keng Matdeelung eraus." : r.gesendet ? "Gemellt." : "Bei deenen anere si keng Matdeelungen un."); }
     catch (e) { meldung(fehlerText(e)); }
   },
   menge(el) { const id = artikelId(el), a = D.ents.artikel[id]; aendern("artikel", id, { menge: mengePlus(a.menge, Number(el.dataset.w)) }); nachChip(); },
@@ -1827,7 +1829,7 @@ const AKTION = {
   },
   schnellMehr(el) { artikelBlatt(el.dataset.id); },
   ladenNeu() {
-    const n = (prompt("Neuer Laden:") || "").trim();
+    const n = (prompt("Neit Geschäft:") || "").trim();
     if (!n) return;
     const l = laedenVon(D);
     if (!l.includes(n)) aendern("haushalt", "laeden", { liste: [...l, n] });
@@ -1838,7 +1840,7 @@ const AKTION = {
     const id = BLATT.id;
     aendern("artikel", id, { geloescht: true });
     blattZu();
-    meldung("Weggenommen", "Rückgängig", () => { aendern("artikel", id, { geloescht: false }); render(); });
+    meldung("Ewechgeholl", "Réckgängeg", () => { aendern("artikel", id, { geloescht: false }); render(); });
   },
   inEinkauf() {
     const a = D.ents.artikel[BLATT.id];
@@ -1846,7 +1848,7 @@ const AKTION = {
     const vorher = E.tab; E.tab = "einkaufen";
     eintragen((a.menge ? a.menge + " " : "") + a.name);
     E.tab = vorher; render();
-    meldung(a.name + " → Einkauf");
+    meldung(a.name + " → Akaf");
   },
   blattZu() { blattZu(); },
   listeNeu() { listeBlatt(null); },
@@ -1857,10 +1859,10 @@ const AKTION = {
   lFarbe(el) { BLATT.st.farbe = el.dataset.w; BLATT.chips(); },
   lIco(el) { BLATT.st.ico = el.dataset.w; BLATT.chips(); },
   lIcoEigen() {
-    const t = prompt("Eigenes Emoji (Emoji-Tastatur):", "");
+    const t = prompt("Eegenen Emoji (Emoji-Tastatur):", "");
     if (t === null || !t.trim()) return;
     const x = einEmoji(t);
-    if (!x) { meldung("Das ist kein Emoji."); return; }
+    if (!x) { meldung("Dat ass keen Emoji."); return; }
     BLATT.st.ico = x; BLATT.chips();
   },
   kFarbe(el) { BLATT.st.farbe = el.dataset.w; BLATT.chips(); },
@@ -1870,13 +1872,13 @@ const AKTION = {
   fertigeNehmen(el) { fertigeNehmen(el.dataset.w); },
   listeLoeschen() {
     const id = BLATT.id, l = D.ents.liste[id];
-    if (!confirm(`„${l.name}“ mit allen Einträgen löschen?`)) return;
+    if (!confirm(`„${l.name}“ mat allem drop läschen?`)) return;
     aendern("liste", id, { geloescht: true });
     for (const a of artikelAlle(D)) if (a.liste === id) lokalAendern(D, "artikel", a.id, { geloescht: true }, Date.now());
     speichern(); E.liste = null; blattZu();
   },
   packNeu() {
-    if (!confirm("Alle Häkchen entfernen und neu packen?")) return;
+    if (!confirm("All Kreepercher ewechhuelen an nei apaken?")) return;
     for (const a of artikelAlle(D)) if (a.liste === E.liste && a.erledigt) lokalAendern(D, "artikel", a.id, { erledigt: null }, Date.now());
     speichern(); baldAbgleichen(); render();
   },
@@ -1893,7 +1895,7 @@ const AKTION = {
       for (const x of plan.neu) { lokalAendern(D, "artikel", x.id, { ...x.felder, name: a.name, ...(a.notiz ? { notiz: a.notiz } : {}) }, jetzt); n++; }
     }
     speichern(); baldAbgleichen();
-    meldung(`${n} in den Einkauf${schon ? ` · ${schon} stand${schon === 1 ? "" : "en"} schon drauf` : ""}`);
+    meldung(`${n} an den Akaf${schon ? ` · ${schon} ${schon === 1 ? "stoung" : "stoungen"} schonn drop` : ""}`);
     VORLAGE_WAHL = new Set(); render();
   },
   karteNeu() { karteBlatt(null); },
@@ -1902,7 +1904,7 @@ const AKTION = {
   grossZu() { grossZu(); },
   kFormat(el) { BLATT.st.format = el.dataset.w; BLATT.chips(); },
   karteSpeichern() { karteSpeichern(); },
-  karteLoeschen() { if (!confirm("Karte löschen?")) return; aendern("karte", BLATT.id, { geloescht: true }); blattZu(); },
+  karteLoeschen() { if (!confirm("Kaart läschen?")) return; aendern("karte", BLATT.id, { geloescht: true }); blattZu(); },
   async scanKarte() {
     const merk = { laden: $("#kLaden").value, bez: $("#kBez").value, st: BLATT.st, id: BLATT.id };
     $("#blatt").style.visibility = "hidden";
@@ -1913,7 +1915,7 @@ const AKTION = {
       $("#kNummer").value = nummer;
       BLATT.st.format = a.format; BLATT.chips();
       const NAME = { qr: "QR-Code", ean13: "EAN-13", code128: "Code 128", "": "EAN-8" };
-      meldung(a.fremd ? `Diese Strichcode-Art (${a.fremd}) kann die App nicht genauso zeichnen — sie zeigt dieselbe Nummer als Code 128. Liest die Kasse nicht: „nur Nummer“.` : `${NAME[a.format]} erkannt — die App zeigt ihn an der Kasse genauso.`);
+      meldung(a.fremd ? `Dës Zort Barcode (${a.fremd}) kann d'App net genee sou zeechnen — si weist déi selwecht Nummer als Code 128. Wann d'Keess en net liest: „nëmmen Nummer“.` : `${NAME[a.format]} erkannt — d'App weist en op der Keess genee sou.`);
     }
     void merk;
   },
@@ -1921,68 +1923,68 @@ const AKTION = {
     try {
       const m = (D.mitglieder || []).find(x => x.id === el.dataset.id);
       const r = await api("geraet", { fuer: el.dataset.id });
-      blattOeffnen(`<div class="etikett">Handy für ${esc(m ? m.name : "")} verbinden</div><div class="code">${r.code.slice(0, 3)} ${r.code.slice(3)}</div>
-        <div class="status">Auf dem anderen Handy (oder in Safari ↔ Home-Bildschirm) die App öffnen und beim Start diese 6 Ziffern eingeben. Gilt 5 Minuten und nur einmal.</div>
-        <div class="reihe"><button class="knopf zwei" data-act="blattZu">Schließen</button></div>`, "code", null, null);
+      blattOeffnen(`<div class="etikett">Handy fir ${esc(m ? m.name : "")} verbannen</div><div class="code">${r.code.slice(0, 3)} ${r.code.slice(3)}</div>
+        <div class="status">Maach d'App um aneren Handy op (oder am Safari ↔ Home-Screen) a gëff beim Start dës 6 Zifferen an. Gëllt 5 Minutten an nëmmen eemol.</div>
+        <div class="reihe"><button class="knopf zwei" data-act="blattZu">Zoumaachen</button></div>`, "code", null, null);
     } catch (e) { meldung(fehlerText(e)); }
   },
   async einladen() {
     try {
       const r = await api("einladen");
       const link = location.origin + location.pathname + "?code=" + r.code;
-      const text = `Komm in unseren Haushalt in der Listen-App: ${link}\nOder beim Start den Code ${r.code.slice(0, 4)}-${r.code.slice(4)} eingeben (48 h gültig).`;
-      blattOeffnen(`<div class="etikett">Einladung (48 Stunden gültig)</div><div class="code">${r.code.slice(0, 4)}-${r.code.slice(4)}</div>
-        <div class="status">Die andere Person öffnet den Link oder tippt den Code beim ersten Start ein.</div>
-        <div class="reihe"><button class="knopf" data-act="teilen">Einladung schicken</button></div><div class="reihe"><button class="knopf zwei" data-act="blattZu">Schließen</button></div>`, "einladung", null, null);
+      const text = `Komm an eise Stot an der Lëschten-App: ${link}\nOder gëff beim Start de Code ${r.code.slice(0, 4)}-${r.code.slice(4)} an (48 Stonne gëlteg).`;
+      blattOeffnen(`<div class="etikett">Invitatioun (48 Stonne gëlteg)</div><div class="code">${r.code.slice(0, 4)}-${r.code.slice(4)}</div>
+        <div class="status">Déi aner Persoun mécht de Link op oder tippt de Code beim éischte Start an.</div>
+        <div class="reihe"><button class="knopf" data-act="teilen">Invitatioun schécken</button></div><div class="reihe"><button class="knopf zwei" data-act="blattZu">Zoumaachen</button></div>`, "einladung", null, null);
       BLATT.text = text;
     } catch (e) { meldung(fehlerText(e)); }
   },
   // Nur `text`, kein `url`: mit url ließ iMessage in der Fußball-App den Text weg. Kein Einladungscode — Freunde bleiben für sich.
   async appTeilen() {
-    const text = `Unsere Einkaufs- und Listen-App: ${location.origin + location.pathname}\nAm iPhone in Safari öffnen, dann Teilen → „Zum Home-Bildschirm“.`;
-    try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); meldung("Text mit Link kopiert."); } }
-    catch (e) { if (!(e && e.name === "AbortError")) meldung("Teilen ging nicht."); }
+    const text = `Eis Akafs- a Lëschten-App: ${location.origin + location.pathname}\nUm iPhone am Safari opmaachen, dann Teilen → „Zum Home-Bildschirm“.`;
+    try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); meldung("Text mam Link kopéiert."); } }
+    catch (e) { if (!(e && e.name === "AbortError")) meldung("Deelen ass net gaangen."); }
   },
   async teilen() {
     const text = BLATT.text;
-    try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); meldung("Kopiert."); } } catch (e) { /* abgebrochen */ }
+    try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); meldung("Kopéiert."); } } catch (e) { /* abgebrochen */ }
   },
   async haushaltName() {
-    const n = (prompt("Name des Haushalts:", D.haushalt ? D.haushalt.name : "") || "").trim();
+    const n = (prompt("Numm vum Stot:", D.haushalt ? D.haushalt.name : "") || "").trim();
     if (!n) return;
     try { const r = await api("haushaltname", { name: n }); D.haushalt = r.haushalt; speichern(); render(); } catch (e) { meldung(fehlerText(e)); }
   },
   async meinName() {
-    const n = (prompt("Dein Name:", D.ich ? D.ich.name : "") || "").trim();
+    const n = (prompt("Däin Numm:", D.ich ? D.ich.name : "") || "").trim();
     if (!n) return;
     try { const r = await api("name", { name: n }); D.ich = r.ich; D.mitglieder = r.mitglieder; speichern(); render(); } catch (e) { meldung(fehlerText(e)); }
   },
   async beitreten(el, vorgabe) {
-    const code = (vorgabe || prompt("Einladungscode (8 Zeichen):") || "").trim();
+    const code = (vorgabe || prompt("Invitatiounscode (8 Zeechen):") || "").trim();
     if (!code) return;
     const allein = (D.mitglieder || []).length <= 1;
-    if (!confirm(allein ? "Diesem Haushalt beitreten? Deine Listen nimmst du mit; die Hauptliste geht in der gemeinsamen auf." : "Du bist schon mit anderen in einem Haushalt. Wechseln? Nur deine privaten Listen nimmst du mit.")) return;
-    if (await haushaltWechsel(() => api("beitreten", { code, trotzdem: !allein }))) meldung("Willkommen im Haushalt " + (D.haushalt ? D.haushalt.name : "") + "!");
+    if (!confirm(allein ? "An dëse Stot goen? Deng Lëschten hëls du mat; d'Haaptlëscht kënnt an déi gemeinsam eran." : "Du bass scho mat aneren an engem Stot. Wiesselen? Du hëls nëmmen deng privat Lëschte mat.")) return;
+    if (await haushaltWechsel(() => api("beitreten", { code, trotzdem: !allein }))) meldung("Wëllkomm am Stot " + (D.haushalt ? D.haushalt.name : "") + "!");
   },
   async verlassen() {
-    if (!confirm("Haushalt verlassen? Gemeinsame Listen bleiben bei den anderen, deine privaten nimmst du mit.")) return;
+    if (!confirm("Aus dem Stot erausgoen? Gemeinsam Lëschte bleiwe bei deenen aneren, deng privat hëls du mat.")) return;
     await haushaltWechsel(() => api("verlassen"));
   },
   async entfernen(el) {
     const m = (D.mitglieder || []).find(x => x.id === el.dataset.id);
-    if (!m || !confirm(m.name + " aus dem Haushalt entfernen? Die privaten Listen nimmt " + m.name + " mit.")) return;
+    if (!m || !confirm(m.name + " aus dem Stot ewechhuelen? Déi privat Lëschten hëlt " + m.name + " mat.")) return;
     try { const r = await api("entfernen", { wen: m.id }); D.mitglieder = r.mitglieder; speichern(); render(); } catch (e) { meldung(fehlerText(e)); }
   },
   // Läden einzeln dazu (＋) und weg (✕) — vom Nutzer, 16.12.2026, statt einer Liste mit Kommas
   ladenPlus() {
-    const n = (prompt("Neuer Laden:") || "").trim().slice(0, 30);
+    const n = (prompt("Neit Geschäft:") || "").trim().slice(0, 30);
     const l = laedenVon(D);
     if (!n || l.some(x => norm(x) === norm(n)) || l.length >= 30) return;
     aendern("haushalt", "laeden", { liste: [...l, n] }); render();
   },
   ladenWeg(el) {
     const n = el.dataset.w;
-    if (!confirm(`„${n}“ aus der Auswahl nehmen? Artikel, die dort gekauft werden sollen, behalten den Laden.`)) return;
+    if (!confirm(`„${n}“ aus der Auswiel huelen? Artikelen, déi do kaaft solle ginn, behalen d'Geschäft.`)) return;
     aendern("haushalt", "laeden", { liste: laedenVon(D).filter(x => x !== n) }); render();
   },
   async sichern() {
@@ -1997,20 +1999,20 @@ const AKTION = {
   wiederherstellen() {
     const i = document.createElement("input"); i.type = "file"; i.accept = ".json,application/json";
     i.onchange = async () => {
-      try { const n = sicherungEinspielen(D, JSON.parse(await i.files[0].text()), Date.now()); speichern(); baldAbgleichen(); render(); meldung(n + " Einträge wiederhergestellt."); }
-      catch (e) { meldung(e.message || "Datei nicht lesbar."); }
+      try { const n = sicherungEinspielen(D, JSON.parse(await i.files[0].text()), Date.now()); speichern(); baldAbgleichen(); render(); meldung(n + " Saachen zeréckgeholl."); }
+      catch (e) { meldung(e.message || "D'Datei ass net liesbar."); }
     };
     i.click();
   },
   async kontoLoeschen() {
-    if (!confirm("Konto wirklich löschen? Deine privaten Listen und Karten sind dann weg.")) return;
-    if ((prompt("Zur Sicherheit „LÖSCHEN“ eintippen:") || "").trim().toUpperCase() !== "LÖSCHEN") return;
+    if (!confirm("Kont wierklech läschen? Deng privat Lëschten a Kaarte sinn dann ewech.")) return;
+    if ((prompt("Tipp „LÄSCHEN“ an, fir sécher ze goen:") || "").trim().toUpperCase() !== "LÄSCHEN") return;
     try { await api("loeschen"); } catch (e) { meldung(fehlerText(e)); return; }
     TOKEN = ""; D = leererStand(); speichern(); document.body.classList.add("startseite");
   },
   pushAn() { pushAn(); },
   pushAus() { pushAus(); },
-  async pushTest() { try { const r = await api("melden", { was: "test" }); meldung(r.gesendet ? "Test geschickt." : "Kein Abo gefunden — bitte aus und wieder an."); } catch (e) { meldung(fehlerText(e)); } },
+  async pushTest() { try { const r = await api("melden", { was: "test" }); meldung(r.gesendet ? "Test geschéckt." : "Keen Abo fonnt — maach et wannechgelift aus an erëm un."); } catch (e) { meldung(fehlerText(e)); } },
   startLos() { startLos(); },
   syncInfo() { meldung(syncZustand(LOKAL, SYNC, D.queue.length, Date.now()).text); abgleichen(); },
   link() { /* Links laufen selbst */ },
@@ -2033,7 +2035,7 @@ const AKTION = {
       if (Math.abs(my) > 10 && Math.abs(my) > Math.abs(mx)) { z = null; return; }   // senkrecht: scrollen
       if (mx > -12) return;
       an = true; z.classList.add("wischt");
-      grund = document.createElement("div"); grund.className = "wischgrund"; grund.textContent = "Löschen";
+      grund = document.createElement("div"); grund.className = "wischgrund"; grund.textContent = "Läschen";
       grund.style.top = z.offsetTop + "px"; grund.style.height = z.offsetHeight + "px";
       k.insertBefore(grund, z);
     }
@@ -2051,7 +2053,7 @@ const AKTION = {
       setTimeout(() => {
         g && g.remove();
         aendern("artikel", id, { geloescht: true }); render();
-        meldung("Weggenommen", "Rückgängig", () => { aendern("artikel", id, { geloescht: false }); render(); });
+        meldung("Ewechgeholl", "Réckgängeg", () => { aendern("artikel", id, { geloescht: false }); render(); });
       }, 180);
     } else zurueck();
   });
@@ -2094,7 +2096,7 @@ $("#startCode").addEventListener("keydown", e => { if (e.key === "Enter") startL
 
 // ---------- Los ----------
 laden();
-if (LOKAL) { if (!D.ich) D.ich = { id: "lokal", name: "Ich" }; grundausstattung(); speichern(); }
+if (LOKAL) { if (!D.ich) D.ich = { id: "lokal", name: "Ech" }; grundausstattung(); speichern(); }
 const startCode = new URLSearchParams(location.search).get("code");
 if (!LOKAL && !TOKEN) {
   document.body.classList.add("startseite");

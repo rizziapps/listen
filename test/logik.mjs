@@ -295,7 +295,7 @@ ok(!L.strichcodeSvg("6275980123456789").includes("data-qr"), "ohne Wunsch kein Q
 { const J = 1e12, f = (lokal, sync, w, t = J) => L.syncZustand(lokal, sync, w, t).farbe;
   gleich([f(true, {}, 0), f(false, { fehler: "offline" }, 2), f(false, { fehler: "Der Server …" }, 0), f(false, { zuletzt: J - 5000 }, 1), f(false, { zuletzt: J - 5000 }, 0), f(false, { zuletzt: J - 300000 }, 0), f(false, {}, 0)],
     ["grau", "rot", "rot", "gelb", "gruen", "gelb", "gelb"], "Punkt: ohne Server, offline, Fehler, wartet, abgeglichen, lange her, noch nie");
-  ok(L.syncZustand(false, { fehler: "offline" }, 2, J).text.includes("2 Änderungen warten"), "rot nennt, was wartet"); }
+  ok(L.syncZustand(false, { fehler: "offline" }, 2, J).text.includes("2 Ännerunge waarden"), "rot nennt, was wartet"); }
 
 // Sicherung holt auch zurück, was seither gelöscht wurde (23.12.2026: Meldung kam, Liste blieb weg)
 { const D = L.leererStand(); D.ich = { id: "u", name: "U" };
@@ -384,6 +384,11 @@ gleich(L.strichcodeSvg("ä"), "", "nicht zeichenbar → leer");
   L.lokalAendern(Dk, "karte", "k1", { farbe: "#16A34A" }, 4);
   gleich(L.kartenSortiert(Dk).find(k => k.id === "k1").farbeZeigen, "#16A34A", "eigene Farbe"); }
 
+// Beim Übersetzen (24.12.2026) wurden Befehle mitübersetzt (api("verbannen")): jeder Aufruf muss im Worker existieren, jeder Reiter in der Leiste
+{ const w = readFileSync(new URL("../worker/worker.js", import.meta.url), "utf8"), einzeln = r => [...new Set([...html.matchAll(r)].map(m => m[1]))];
+  gleich(einzeln(/\bapi\("([^"]+)"/g).filter(x => !w.includes(`case "${x}"`)), [], "api-Befehl fehlt im Worker");
+  const reiter = einzeln(/data-tab="([^"]+)"/g);
+  gleich(einzeln(/E\.tab ={1,3} "([^"]+)"/g).filter(x => !reiter.includes(x)), [], "Reiter gibt es nicht"); }
 console.log(`${n - fehler}/${n} in Ordnung · Katalog ${K.eintraege.length} Artikel, ${K.eintraege.reduce((s, e) => s + e.unsicher.length, 0)} unsichere luxemburgische Wörter`);
 if (GEGEN) { console.log(fehler ? "Gegenprobe: schlägt an ✓" : "Gegenprobe: schlägt NICHT an ✗"); process.exit(fehler ? 0 : 1); }
 process.exit(fehler ? 1 : 0);
