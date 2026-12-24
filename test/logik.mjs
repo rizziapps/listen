@@ -14,7 +14,7 @@ const ctx = { window: {}, crypto: globalThis.crypto, btoa, atob, Intl, console }
 vm.createContext(ctx);
 vm.runInContext(readFileSync(new URL("../vendor/qrcode.js", import.meta.url), "utf8"), ctx);
 vm.runInContext(readFileSync(new URL("../katalog.js", import.meta.url), "utf8"), ctx);
-vm.runInContext(code + "\n;globalThis.__L = { norm, katalogBauen, katalogTreffer, produktSchluessel, abteilung, parseEingabe, parseMenge, mengePlus, mengeEinheit, leererStand, mischen, lokalAendern, antwortAnwenden, einkaufsAnsicht, fertigPlan, eintragPlan, vorschlaege, oftGekauft, sicherungBauen, sicherungEinspielen, ean13Muster, ean8Muster, code128Muster, eanGueltig, kartenFormat, strichcodeSvg, offAbteilung, istDringend, tagPlus, tagVon, codeArt, C128, ABTEILUNGEN, ABT_ICO, symbol, FERTIGE, LISTENARTEN, merkEintrag, fertigeAnlegen, fertigeUmstellen, fertigeText, scanGueltig, katalogAusProdukt, offName, SCAN_FORMATE, kartenSortiert, karteVerschieben, FARBEN, karteFormatAusScan, syncZustand, zeilenText, FARBWAHL, LISTEN_ICO, listenIco, einEmoji };", ctx);
+vm.runInContext(code + "\n;globalThis.__L = { norm, katalogBauen, katalogTreffer, produktSchluessel, abteilung, parseEingabe, parseMenge, mengePlus, mengeEinheit, leererStand, mischen, lokalAendern, antwortAnwenden, einkaufsAnsicht, fertigPlan, eintragPlan, vorschlaege, oftGekauft, sicherungBauen, sicherungEinspielen, ean13Muster, ean8Muster, code128Muster, eanGueltig, kartenFormat, strichcodeSvg, offAbteilung, istDringend, tagPlus, tagVon, codeArt, C128, ABTEILUNGEN, ABT_ICO, symbol, FERTIGE, LISTENARTEN, merkEintrag, fertigeAnlegen, fertigeUmstellen, fertigeText, scanGueltig, katalogAusProdukt, offName, SCAN_FORMATE, kartenSortiert, karteVerschieben, FARBEN, karteFormatAusScan, syncZustand, zeilenText, FARBWAHL, schriftAuf, kontrastWeiss, LISTEN_ICO, listenIco, einEmoji };", ctx);
 const L = ctx.__L;
 
 let fehler = 0, n = 0;
@@ -306,9 +306,10 @@ ok(!L.strichcodeSvg("6275980123456789").includes("data-qr"), "ohne Wunsch kein Q
   ok(!D.ents.liste.s1.geloescht && !D.ents.artikel.s1a.geloescht, "Sicherung holt Gelöschtes zurück"); }
 
 // Farben und Emoji der Listen (vom Nutzer, 24.12.2026)
-{ const hell = h => { const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(c => c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4); return 1.05 / (.2126 * r + .7152 * g + .0722 * b + .05); };
-  ok(L.FARBWAHL.length === 24 && new Set(L.FARBWAHL).size === 24 && L.FARBEN.every(f => L.FARBWAHL.includes(f)), "24 Farben, die alten neun dabei");
-  gleich(L.FARBWAHL.filter(f => hell(f) < 2.9), [], "weiße Schrift lesbar");
+{
+  ok(L.FARBWAHL.length === 32 && new Set(L.FARBWAHL).size === 32 && L.FARBWAHL.includes("#FACC15") && L.FARBEN.every(f => L.FARBWAHL.includes(f)), "32 Farben mit Gelb, die alten neun dabei");
+  gleich(L.FARBWAHL.filter(f => (L.schriftAuf(f) === "#fff" ? L.kontrastWeiss(f) : 18 / L.kontrastWeiss(f)) < 2.9), [], "Schrift auf jeder Farbe lesbar");
+  gleich([L.schriftAuf("#FACC15"), L.schriftAuf("#CA8A04")], ["#14171A", "#fff"], "dunkle Schrift auf Gelb, Gold bleibt weiß");
   ok(new Set(L.LISTEN_ICO).size === 30 && L.LISTEN_ICO.every(x => L.einEmoji(x) === x), "30 Emojis, jedes erkannt");
   gleich(["🏖️ Meer", "a👨‍👩‍👧b", "🇱🇺", "abc", "  "].map(L.einEmoji), ["🏖️", "👨‍👩‍👧", "🇱🇺", "", ""], "erstes Emoji");
   gleich([L.listenIco({}, "f-ferien"), L.listenIco({ ico: "" }, "f-ferien"), L.listenIco({ ico: "🐱" }, "x"), L.listenIco({}, "x")], ["🧳", "", "🐱", ""], "fertige Listen haben ihr Emoji, abwählbar"); }

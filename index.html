@@ -141,7 +141,7 @@ nav.tabs svg{width:24px;height:24px}
 .kkachel small{font-weight:500;font-size:13px;opacity:.85}
 .kkachel{position:relative;cursor:pointer}
 .kpfeile{display:flex;gap:8px;margin-top:8px}
-.kpfeile button{flex:1;height:38px;border:0;border-radius:10px;background:rgba(255,255,255,.3);color:#fff;font-size:24px;font-weight:700;line-height:1;padding:0}
+.kpfeile button{flex:1;height:38px;border:0;border-radius:10px;background:rgba(255,255,255,.3);color:inherit;font-size:24px;font-weight:700;line-height:1;padding:0}
 .kpfeile button:disabled{opacity:.3}
 .zurueck{border:0;background:none;color:var(--a);font-weight:600;padding:8px 0;display:flex;align-items:center;gap:2px;font-size:16px}
 .einst{border:1px solid var(--l);border-radius:14px;padding:4px 14px;margin-top:8px}
@@ -266,7 +266,7 @@ select.textfeld{appearance:none;-webkit-appearance:none}
 <script>
 "use strict";
 /* ===================== Logik ===================== (kein DOM bis „Oberfläche“; Test: node test/logik.mjs) */
-const FASSUNG = "24.12.2026 b";
+const FASSUNG = "24.12.2026 c";
 // Adresse des Cloudflare-Workers (worker/ANLEITUNG.md). Leer = alles nur auf diesem Handy.
 const WORKER_URL = "https://listen.rjtp6r9s9h.workers.dev";
 
@@ -279,10 +279,17 @@ const ABT_ICO = { obst: "🥕", brot: "🍞", milch: "🥛", fleisch: "🥩", fi
 const LAEDEN_START = ["Cactus", "Delhaize", "Aldi", "Lidl", "Leclerc", "DM"];
 const FARBEN = ["#DC2626", "#EA580C", "#CA8A04", "#16A34A", "#0891B2", "#2563EB", "#9333EA", "#DB2777", "#6B7280"];
 // Zur Auswahl (vom Nutzer, 24.12.2026: mehr als die neun): 3 Reihen zu 8. FARBEN bleibt für die automatisch vergebene
-// Farbe — sonst sprängen Karten ohne eigene Farbe um. Alle dunkel genug für weiße Schrift (Kundenkarten, Zahlen).
+// Farbe — sonst sprängen Karten ohne eigene Farbe um. Vierte Reihe hell (vom Nutzer: „Gelb fehlt mir“), dort dunkle
+// Schrift statt weißer (`schriftAuf`: Kundenkarten, Zahlen).
 const FARBWAHL = ["#DC2626", "#991B1B", "#EA580C", "#B4532A", "#CA8A04", "#854D0E", "#5B8C0A", "#16A34A",
   "#166534", "#0D9488", "#134E4A", "#0891B2", "#0369A1", "#2563EB", "#1E3A8A", "#4F46E5",
-  "#9333EA", "#581C87", "#C026D3", "#DB2777", "#9D174D", "#E8506F", "#6B7280", "#1F2937"];
+  "#9333EA", "#581C87", "#C026D3", "#DB2777", "#9D174D", "#E8506F", "#6B7280", "#1F2937",
+  "#FACC15", "#FDBA74", "#A3E635", "#6EE7B7", "#7DD3FC", "#C4B5FD", "#F9A8D4", "#D6C3A5"];
+function kontrastWeiss(hex) {
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(String(hex).slice(i, i + 2), 16) / 255).map(c => c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4);
+  return 1.05 / (.2126 * r + .7152 * g + .0722 * b + .05);
+}
+const schriftAuf = hex => kontrastWeiss(hex) < 2.5 ? "#14171A" : "#fff";
 // Emoji je Liste (vom Nutzer, 24.12.2026), freiwillig; dazu „＋“ für ein eigenes. Nur bis Emoji-Version 14.
 const LISTEN_ICO = ["🏠", "🛒", "🧺", "🏖️", "🧳", "✈️", "⛺", "🎁", "🎄", "🎂", "🎉", "🔥", "🍷", "🍕", "🥖", "🧹", "🛠️", "🌱", "🚗", "🐱", "🐶", "🐰", "👶", "🎒", "⚽", "💊", "📚", "💼", "⭐", "❤️"];
 const LISTENARTEN = [["einkauf", "Einkauf", "Erscheint beim Einkaufen, nach Abteilungen"], ["pack", "Packliste", "Abhaken, später neu starten"], ["vorlage", "Vorlage", "Immer wieder dasselbe: auswählen → in den Einkauf"], ["merken", "Merkliste", "Restaurants, Telefonnummern, Ideen"]];
@@ -1271,7 +1278,7 @@ function renderListen() {
       else if (l._von && D.ich && l._von !== D.ich.id) sub.push("von " + esc(nameVon(D, l._von) || "jemandem"));
       if (l.erinnern) sub.push("🔔 " + tagLesbar(l.erinnern));
       const farbe = l.farbe || "#0F766E";
-      h += `<div class="lkarte listzeile" data-act="listeAuf" data-id="${esc(l.id)}"><span class="streifen" style="background:${farbe}"></span>${listenIco(l) ? `<span class="lico gross" aria-hidden="true" style="background:${farbe}2E">${esc(listenIco(l))}</span>` : ""}<div class="text"><div class="name">${esc(l.name)}</div><div class="sub">${sub.join(" · ")}</div></div>${offen ? `<span class="anz" style="background:${farbe}">${offen}</span>` : ""}<span style="color:var(--t3)">›</span></div>`;
+      h += `<div class="lkarte listzeile" data-act="listeAuf" data-id="${esc(l.id)}"><span class="streifen" style="background:${farbe}"></span>${listenIco(l) ? `<span class="lico gross" aria-hidden="true" style="background:${farbe}2E">${esc(listenIco(l))}</span>` : ""}<div class="text"><div class="name">${esc(l.name)}</div><div class="sub">${sub.join(" · ")}</div></div>${offen ? `<span class="anz" style="background:${farbe};color:${schriftAuf(farbe)}">${offen}</span>` : ""}<span style="color:var(--t3)">›</span></div>`;
     }
   }
   if (!listen(D).length) h = `<div class="leer">Noch keine Liste.</div>`;
@@ -1321,7 +1328,7 @@ function renderKarten() {
   const an = !!E.anordnen;
   $("#kopf").innerHTML = `<div class="kopfzeile"><h1>Karten${syncPunkt()}</h1><span style="display:flex;align-items:center;gap:12px">${ks.length > 1 ? `<button class="lknopf" data-act="kartenAnordnen">${an ? "Fertig" : "Anordnen"}</button>` : ""}${an ? "" : `<button class="knopf klein" data-act="karteNeu">＋ Karte</button>`}</span></div>`;
   const pfeile = (k, i) => `<span class="kpfeile"><button data-act="karteSchieben" data-id="${esc(k.id)}" data-w="-1" aria-label="nach vorn" ${i === 0 ? "disabled" : ""}>‹</button><button data-act="karteSchieben" data-id="${esc(k.id)}" data-w="1" aria-label="nach hinten" ${i === ks.length - 1 ? "disabled" : ""}>›</button></span>`;
-  let h = ks.length ? `<div class="kartengitter ${an ? "ordnen" : ""}">${ks.map((k, i) => `<div class="kkachel" role="button" style="background:${k.farbeZeigen}" ${an ? "" : `data-act="karteZeigen"`} data-id="${esc(k.id)}"><span>${esc(k.laden)}</span><small>${esc(k.bez || "")}${k.privat ? " 🔒" : ""}</small>${an ? pfeile(k, i) : ""}</div>`).join("")}</div>`
+  let h = ks.length ? `<div class="kartengitter ${an ? "ordnen" : ""}">${ks.map((k, i) => `<div class="kkachel" role="button" style="background:${k.farbeZeigen};color:${schriftAuf(k.farbeZeigen)}" ${an ? "" : `data-act="karteZeigen"`} data-id="${esc(k.id)}"><span>${esc(k.laden)}</span><small>${esc(k.bez || "")}${k.privat ? " 🔒" : ""}</small>${an ? pfeile(k, i) : ""}</div>`).join("")}</div>`
     : `<div class="leer">Noch keine Karte.<br><span style="font-size:14px">Nummer abtippen oder den Strichcode der Karte scannen.</span></div>`;
   if (an) h += `<div class="status" style="margin-top:14px">Mit ‹ und › eine Karte nach vorn oder hinten schieben. Die Reihenfolge gilt für alle Handys.</div>`;
   else if (ks.length) h += `<div class="status" style="margin-top:14px">Antippen zeigt die Karte groß. Farbe, Name und Nummer ändern: dort unten „Bearbeiten“.</div>`;
