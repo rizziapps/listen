@@ -444,6 +444,12 @@ await A.click("nav [data-tab=einkaufen]");
   if (BILDER) await A.screenshot({ path: BILDER + "/24-einkaufen.png" });
   ok(await A.evaluate(() => { E.tab = "karten"; const id = Object.keys(D.ents.karte).find(k => lebt(D.ents.karte[k])); aendern("karte", id, { farbe: "#FACC15" }); render(); return getComputedStyle(document.querySelector(`.kkachel[data-id="${id}"]`)).color; }) === "rgb(20, 23, 26)", "gelbe Karte: dunkle Schrift");
   if (BILDER) await A.screenshot({ path: BILDER + "/25-karten.png" });
+// App teilen (vom Nutzer, 24.12.2026)
+  await A.click("nav [data-tab=mehr]");
+  await A.evaluate(() => { window.__t = null; Object.defineProperty(navigator, "share", { configurable: true, value: async x => { window.__t = x; } }); });
+  await A.click("[data-act=appTeilen]");
+  ok(await A.evaluate(() => Object.keys(__t).join() === "text" && __t.text.includes(location.origin + "/") && !__t.text.includes("code=")), "App teilen: Link ohne Einladungscode");
+  if (BILDER) { await A.locator("[data-act=appTeilen]").scrollIntoViewIfNeeded(); await A.evaluate(() => { document.querySelector("#toast").style.display = "none"; scrollTo(0, 1e6); }); await A.screenshot({ path: BILDER + "/26-teilen.png" }); }
   const lid = await A.evaluate(() => listen(D).find(l => l.art === "pack").id);
   await A.goto(BASIS + "?liste=" + lid); await A.waitForSelector("#app h1");
   ok(await A.evaluate(() => E.tab + E.liste) === "listen" + lid && !A.url().includes("liste="), "Mitteilung öffnet die Liste (App war zu)");

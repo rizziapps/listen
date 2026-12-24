@@ -266,7 +266,7 @@ select.textfeld{appearance:none;-webkit-appearance:none}
 <script>
 "use strict";
 /* ===================== Logik ===================== (kein DOM bis „Oberfläche“; Test: node test/logik.mjs) */
-const FASSUNG = "24.12.2026 c";
+const FASSUNG = "24.12.2026 d";
 // Adresse des Cloudflare-Workers (worker/ANLEITUNG.md). Leer = alles nur auf diesem Handy.
 const WORKER_URL = "https://listen.rjtp6r9s9h.workers.dev";
 
@@ -1359,6 +1359,7 @@ function renderMehr() {
   h += `<h2>Sicherung</h2><div class="einst"><div class="ezeile"><div class="text">Alles als Datei sichern<div class="sub">Für den Fall, dass alle Handys weg sind.</div></div><button class="lknopf" data-act="sichern">Sichern</button></div>
     <div class="ezeile"><div class="text">Aus Datei wiederherstellen<div class="sub">Kommt zu dem dazu, was schon da ist.</div></div><button class="lknopf" data-act="wiederherstellen">Laden</button></div></div>`;
   if (!LOKAL) h += `<h2>Konto</h2><div class="einst"><div class="ezeile"><div class="text">Konto löschen<div class="sub">Deine privaten Listen und Karten sind dann weg. Gemeinsame bleiben für die anderen.</div></div><button class="lknopf rot" data-act="kontoLoeschen">Löschen</button></div></div>`;
+  h += `<h2>Weiterempfehlen</h2><div class="einst"><div class="ezeile"><div class="text">App teilen<div class="sub">Für Freunde: Sie bekommen eigene Listen und sehen eure nicht. Für die Familie oben „Jemanden einladen“.</div></div><button class="lknopf" data-act="appTeilen">Teilen</button></div></div>`;
   if (!istApp()) h += `<div class="hinweis">Tipp: Auf den Home-Bildschirm legen (Teilen → „Zum Home-Bildschirm“). In Safari löscht das iPhone die Daten nach 7 Tagen ohne Besuch.</div>`;
   h += `<div class="fuss">Listen · Fassung ${esc(FASSUNG)} · Katalog ${K.eintraege.length} Artikel</div>`;
   $("#koerper").innerHTML = h;
@@ -1935,6 +1936,12 @@ const AKTION = {
         <div class="reihe"><button class="knopf" data-act="teilen">Einladung schicken</button></div><div class="reihe"><button class="knopf zwei" data-act="blattZu">Schließen</button></div>`, "einladung", null, null);
       BLATT.text = text;
     } catch (e) { meldung(fehlerText(e)); }
+  },
+  // Nur `text`, kein `url`: mit url ließ iMessage in der Fußball-App den Text weg. Kein Einladungscode — Freunde bleiben für sich.
+  async appTeilen() {
+    const text = `Unsere Einkaufs- und Listen-App: ${location.origin + location.pathname}\nAm iPhone in Safari öffnen, dann Teilen → „Zum Home-Bildschirm“.`;
+    try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); meldung("Text mit Link kopiert."); } }
+    catch (e) { if (!(e && e.name === "AbortError")) meldung("Teilen ging nicht."); }
   },
   async teilen() {
     const text = BLATT.text;
