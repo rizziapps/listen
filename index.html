@@ -78,9 +78,13 @@ h2{margin:22px 0 6px;font-size:13px;font-weight:600;color:var(--t2);text-transfo
 .block>summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:50px;padding:0 14px;font-weight:600;cursor:pointer}
 .block>summary::-webkit-details-marker{display:none}
 .block>summary .zahl{color:var(--t2);font-weight:500}
-.block>summary .zahl b{color:var(--rot)}
 .block>summary::after{content:"▾";margin-left:auto;color:var(--t2)}
 .block[open]>summary::after{content:"▴"}
+.block.laden{margin-top:16px;border:1.5px solid var(--a)}
+.block.laden>summary{background:var(--a2);color:#8A3A1B;font-weight:700;font-size:17px;min-height:54px}
+.block.laden>summary .zahl{background:var(--a);color:#fff;font-weight:700;font-size:14px;min-width:26px;text-align:center;padding:3px 9px;border-radius:13px}
+.block.laden>summary .eilig{color:#B91C1C;font-size:14px}
+.block.laden>summary::after{color:var(--a);font-size:18px}
 .block .innen{padding:0 14px 6px}
 .leer{color:var(--t2);text-align:center;padding:40px 10px;font-size:15px}
 .leer .gross{font-size:56px;line-height:1.1;margin-bottom:8px}
@@ -252,7 +256,7 @@ select.textfeld{appearance:none;-webkit-appearance:none}
 <script>
 "use strict";
 /* ===================== Logik ===================== (kein DOM bis „Oberfläche“; Test: node test/logik.mjs) */
-const FASSUNG = "23.12.2026 c";
+const FASSUNG = "24.12.2026 a";
 // Adresse des Cloudflare-Workers (worker/ANLEITUNG.md). Leer = alles nur auf diesem Handy.
 const WORKER_URL = "https://listen.rjtp6r9s9h.workers.dev";
 
@@ -1120,7 +1124,7 @@ function renderEinkaufen() {
   if (v.dringend.length) h += `<div class="abtkopf abschnitt rot" style="background:var(--rotH);color:#991B1B"><span aria-hidden="true">❗</span>Dringend<span class="n">${v.dringend.filter(a => !a.erledigt).length}</span></div>` + v.dringend.map(a => zeileHtml(a, { laden: true, liste: true, ico: true })).join("");
   for (const g of v.abteilungen) h += abtKopf(g.abt, g.artikel.filter(a => !a.erledigt).length) + g.artikel.map(a => zeileHtml(a, { liste: true, ico: true })).join("");
   for (const b of v.laeden) {
-    h += `<details class="block" data-block="laden:${esc(b.laden)}" ${blockOffen("laden:" + b.laden, b.offen) ? "open" : ""}><summary>Bei ${esc(b.laden)} <span class="zahl">${b.offen}${b.dringend ? ` · <b>${b.dringend} dringend</b>` : ""}</span></summary><div class="innen">${nachAbteilung(b.artikel, { liste: true, dringendTag: true, ico: true })}</div></details>`;
+    h += `<details class="block ${b.offen ? "laden" : ""}" data-block="laden:${esc(b.laden)}" ${blockOffen("laden:" + b.laden, b.offen) ? "open" : ""}><summary><span aria-hidden="true">🏪</span>Bei ${esc(b.laden)} <span class="zahl">${b.offen}</span>${b.dringend ? `<span class="eilig">${b.dringend} dringend</span>` : ""}</summary><div class="innen">${nachAbteilung(b.artikel, { liste: true, dringendTag: true, ico: true })}</div></details>`;
   }
   if (v.gelegenheit.length) h += `<details class="block" data-block="gelegenheit" ${blockOffen("gelegenheit", v.gelegenheit.filter(a => !a.erledigt).length) ? "open" : ""}><summary>Bei Gelegenheit <span class="zahl">${v.gelegenheit.filter(a => !a.erledigt).length}</span></summary><div class="innen">${nachAbteilung(v.gelegenheit, { liste: true, ico: true })}</div></details>`;
   if (v.leer) h += `<div class="leer"><div class="gross">🎉</div><b>Alles da!</b><span style="font-size:14px">Oben eintippen, was fehlt — auch mehrere mit Komma: „Milch, 6 Eier, Brot“.</span></div>`;

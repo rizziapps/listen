@@ -131,7 +131,7 @@ Vorbild von akaf.lu (eigener Code, nichts kopiert):
 
 ## Laden-Blöcke auf „Einkaufen“ (Fassung 16.12.2026 x, vom Nutzer)
 „Bei DM“, „Bei Cactus“ … und „Bei Gelegenheit“ sind nach Abteilung unterteilt (`nachAbteilung`), zeigen „dringend“ rot und
-„bei Gelegenheit“ grau. Auf-/Zugeklappt merkt sich jedes Handy (`E.offen[block]` = Zeitpunkt des Aufklappens), aber nur
+„bei Gelegenheit“ grau. **Laden-Blöcke farbig** (vom Nutzer, 24.12.2026, Fassung a: sichtbarer): Terrakotta-Rand, 🏪, Zahl als gefülltes Schild (`.block.laden`), nur solange dort etwas offen ist; „Bei Gelegenheit“ bleibt absichtlich blass. Auf-/Zugeklappt merkt sich jedes Handy (`E.offen[block]` = Zeitpunkt des Aufklappens), aber nur
 **6 h** (`BLOCK_OFFEN_MS`), und der Block klappt zu, **sobald der letzte offene Artikel darin abgehakt wird** (`blockOffen`,
 `BLOCK_ZAHL` = Zahl beim letzten Aufbau) — danach lässt er sich wieder öffnen, um einen Haken zurückzunehmen. Der Neuaufbau
 mit `open` löst auch `toggle` aus; der Zeitpunkt wird dann nicht neu gesetzt. Alte gespeicherte `true` gelten als abgelaufen.
