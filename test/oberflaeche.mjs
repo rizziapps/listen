@@ -466,6 +466,15 @@ await A.click("nav [data-tab=einkaufen]");
   ok(await um("Supermarché") === "Supermarché", "eigener Name der Hauptliste bleibt");
   ok(await A.evaluate(() => mengeEinheit("2 Pkg", "Pak") === "2 Pak" && parseMenge("2 Pak Kaffi").menge === "2 Pak" && parseMenge("3 Fläschen Wäin").name === "Wäin"), "luxemburgische Einheiten"); }
 
+// Nichts seitlich verschiebbar (Video vom Nutzer, 25.12.2026): Datumsfeld im Blatt, langer Listenname, schmales Handy
+{ const b = await A.evaluate(() => { E.tab = "listen"; aendern("liste", "breit", { name: "Chrëschtdagsgeschenker", art: "einkauf", ico: "🎁" }); E.liste = "breit"; render(); listeBlatt("breit");
+    const c = getComputedStyle(document.querySelector("#lErinnern")); return [c.appearance, c.boxSizing, getComputedStyle(document.querySelector("#blatt")).overflowX]; });
+  ok(b.join() === "none,border-box,hidden", "Datumsfeld nicht breiter als das Blatt: " + b);
+  await A.evaluate(() => blattZu()); const alt = A.viewportSize(); await A.setViewportSize({ width: 320, height: 700 });
+  const w = await A.evaluate(() => { const r = [document.documentElement.scrollWidth]; for (const t of ["einkaufen", "listen", "karten", "mehr"]) { E.liste = null; E.tab = t; render(); r.push(document.documentElement.scrollWidth); } return r; });
+  ok(w.every(x => x <= 320), "Seite bei 320 px nicht zu breit: " + w);
+  await A.evaluate(() => { aendern("liste", "breit", { geloescht: true }); E.tab = "einkaufen"; render(); }); await A.setViewportSize(alt); }
+
 // ---------- Ohne Server ----------
 mitServer = false;
 const L = await handy("L");

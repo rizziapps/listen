@@ -24,6 +24,8 @@ input,select,textarea{font:inherit;font-size:16px;color:inherit}
 .chipx{font-size:11px;color:var(--t3);margin-left:2px}
 h1{margin:0;font-size:28px;font-weight:700;letter-spacing:-.02em}
 h2{margin:22px 0 6px;font-size:13px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:.04em}
+.kopfzeile h1{min-width:0;overflow-wrap:anywhere}
+.kopfzeile>.knopf{flex:none}
 .kopfzeile{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
 .status{font-size:13px;color:var(--t2);margin-top:2px}
 .status.off{color:#B45309}
@@ -45,7 +47,7 @@ h2{margin:22px 0 6px;font-size:13px;font-weight:600;color:var(--t2);text-transfo
 .chip.akz{background:var(--a);color:#fff;border-color:var(--a)}
 .punkt{width:9px;height:9px;border-radius:50%;flex:none;display:inline-block}
 .leiste{display:flex;gap:8px;margin-top:12px}
-.feld{flex:1;display:flex;align-items:center;gap:8px;height:46px;padding:0 12px;border-radius:12px;background:var(--g)}
+.feld{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:46px;padding:0 12px;border-radius:12px;background:var(--g)}
 .feld input{flex:1;min-width:0;border:0;background:transparent;outline:none;height:100%}
 .qknopf{width:46px;height:46px;border-radius:12px;border:0;background:var(--g);display:flex;align-items:center;justify-content:center;flex:none}
 .vorschlag{margin-top:6px}
@@ -157,7 +159,7 @@ nav.tabs svg{width:24px;height:24px}
 .fuss{margin-top:28px;font-size:12px;color:var(--t3);text-align:center}
 /* Blatt */
 #schleier{position:fixed;inset:0;background:rgba(20,23,26,.35);z-index:20;display:none}
-#blatt{position:fixed;left:0;right:0;bottom:0;max-height:92vh;overflow-y:auto;background:var(--bg);border-radius:18px 18px 0 0;z-index:21;padding:8px 16px 36px;display:none;-webkit-overflow-scrolling:touch}
+#blatt{position:fixed;left:0;right:0;bottom:0;max-height:92vh;overflow-x:hidden;overflow-y:auto;background:var(--bg);border-radius:18px 18px 0 0;z-index:21;padding:8px 16px 36px;display:none;-webkit-overflow-scrolling:touch}
 #blatt .griff{width:40px;height:5px;border-radius:3px;background:var(--l);margin:4px auto 8px}
 #blatt .blattx{position:absolute;top:6px;right:10px;width:32px;height:32px;border-radius:50%;border:0;background:var(--g);color:var(--t2);font-size:15px;line-height:1;padding:0;z-index:1}
 #blatt .innen{padding-top:22px}
@@ -186,6 +188,9 @@ textarea.textfeld{height:auto;min-height:70px;padding:10px 12px;resize:vertical}
 .menge .rund{width:46px;height:46px;border-radius:12px;border:0;background:var(--g);font-size:22px;font-weight:600}
 .menge input{width:110px;text-align:center}
 select.textfeld{appearance:none;-webkit-appearance:none}
+/* iPhone: Datumsfeld ist sonst um seinen Innenabstand breiter als der Kasten → Blatt seitlich verschiebbar (Video vom Nutzer, 25.12.2026) */
+input[type=date]{appearance:none;-webkit-appearance:none;box-sizing:border-box;display:block;min-width:0;max-width:100%}
+input[type=date]::-webkit-date-and-time-value{text-align:left}
 .schalter{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px}
 .schalter input{width:48px;height:28px;accent-color:var(--a)}
 /* Toast */
@@ -266,7 +271,7 @@ select.textfeld{appearance:none;-webkit-appearance:none}
 <script>
 "use strict";
 /* ===================== Logik ===================== (kein DOM bis „Oberfläche“; Test: node test/logik.mjs) */
-const FASSUNG = "24.12.2026 e";
+const FASSUNG = "25.12.2026 a";
 // Adresse des Cloudflare-Workers (worker/ANLEITUNG.md). Leer = alles nur auf diesem Handy.
 const WORKER_URL = "https://listen.rjtp6r9s9h.workers.dev";
 
@@ -1292,7 +1297,7 @@ function renderListe() {
   const art = l.art || "einkauf";
   const items = artikelAlle(D).filter(a => a.liste === l.id);
   $("#kopf").innerHTML = `<button class="zurueck" data-act="listenZurueck">‹ Lëschten</button>
-    <div class="kopfzeile"><h1 style="display:flex;align-items:center;gap:10px">${listePunkt(l)}${esc(l.name)}${syncPunkt()}</h1><button class="knopf klein zwei" data-act="listeBearbeiten" data-id="${esc(l.id)}">Änneren</button></div>
+    <div class="kopfzeile"><h1 style="display:flex;align-items:center;gap:10px">${listePunkt(l)}<span style="min-width:0">${esc(l.name)}</span>${syncPunkt()}</h1><button class="knopf klein zwei" data-act="listeBearbeiten" data-id="${esc(l.id)}">Änneren</button></div>
     <div class="status">${esc(LISTENARTEN.find(x => x[0] === art)[1])}${l.privat ? " · 🔒 nëmme fir mech" : ""}${l.erinnern ? " · 🔔 " + tagLesbar(l.erinnern) : ""}</div>`;
   $("#neu").placeholder = art === "merken" ? "Notiz, Telefon, Adress …" : art === "pack" ? "Wat mathuelen?" : "Derbäimaachen";
   let h = "";

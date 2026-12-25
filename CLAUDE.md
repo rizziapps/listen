@@ -164,3 +164,5 @@ mit `open` löst auch `toggle` aus; der Zeitpunkt wird dann nicht neu gesetzt. A
   und diese Datei bleiben deutsch — **beim Übersetzen nie Bezeichner anfassen** (Test: jeder `api("…")`-Befehl im Worker, jeder Reiter in der Leiste).
   Alte Daten: Hauptliste „Einkauf“ wird einmal je Handy zu „Akaf“ (`D.hauptLb`), „Unser Zuhause“ zeigt die App als „Doheem“, alte Mengen („2 Pkg“) bleiben.
   Mitteilungstexte und neuer Haushaltsname stehen im Worker — **neu einfügen nötig**, bis dahin kommen sie deutsch.
+- **Blatt ließ sich seitlich schieben** (Video vom Nutzer, 25.12.2026, Fassung 25.12.2026 a): `input[type=date]` rechnet am iPhone den Innenabstand
+  zur Breite dazu, solange `appearance` nicht `none` ist (im Chrome nicht zu sehen). Dazu `#blatt{overflow-x:hidden}`, lange Listennamen brechen um.
