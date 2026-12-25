@@ -166,3 +166,11 @@ mit `open` löst auch `toggle` aus; der Zeitpunkt wird dann nicht neu gesetzt. A
   Mitteilungstexte und neuer Haushaltsname stehen im Worker — **neu einfügen nötig**, bis dahin kommen sie deutsch.
 - **Blatt ließ sich seitlich schieben** (Video vom Nutzer, 25.12.2026, Fassung 25.12.2026 a): `input[type=date]` rechnet am iPhone den Innenabstand
   zur Breite dazu, solange `appearance` nicht `none` ist (im Chrome nicht zu sehen). Dazu `#blatt{overflow-x:hidden}`, lange Listennamen brechen um.
+- **Logos auf den Kundenkarten** (vom Nutzer, 25.12.2026, Fassung 25.12.2026 b): `logos.js` = `window.LOGOS`, je `[[Namen …], WebP als data:]`, vom
+  Service Worker vorgehalten (Kasse oft ohne Netz). `logoSuche` findet das Logo am Kartennamen: nur **ganze Wörter**, der längste Name gewinnt („Aldi Nord“ vor
+  „Aldi“, „Aldo Bei“ ≠ „Aldi“), Akzente und Satzzeichen egal. Karte: `logo` = "" automatisch, "-" keins, sonst eigenes Bild (`logoAusDatei` verkleinert auf
+  ≤ 5000 Zeichen, weil der Worker höchstens 6000 je Änderung nimmt; geht so auf die anderen Handys, **Worker unverändert**). Fremdes wird
+  verworfen (`LOGO_BILD`). Der Name bleibt klein unter dem Logo. **LToys hat sein eigenes Logo**, nicht das von Lego; **Bram** „by Breuninger“ (beides vom Nutzer).
+  Neue Logos: Zeile in `tools/logos.txt` (Kürzel|Namen|Datei auf Wikimedia Commons), Datei nach `<Ordner>/<Kürzel>.<Endung>`, dann
+  `node tools/logos.mjs <Ordner>`, Tafel ansehen, `SPEICHER` in `sw.js` hochzählen. Nicht von Commons: Trafic, LToys, April, Aldo Bei (eigene Webseite), Bram (concorde.lu),
+  Einträge mit Datei `<Kürzel>.svg` (Leclerc, Payback, Rewe, Edeka, Rossmann, Carrefour … aus Simple Icons, in Markenfarbe). Wikimedia bremst nach rund 40 Abrufen (429, 10 min) — `Retry-After` einhalten. Marken gehören ihren Inhabern; meldet sich einer, Zeile raus.

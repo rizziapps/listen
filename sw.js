@@ -1,6 +1,6 @@
 // Service Worker: offline (erst Netz, sonst Zwischenspeicher) und Mitteilungen.
-const SPEICHER = "listen-v3";
-const DATEIEN = ["./", "index.html", "katalog.js", "vendor/qrcode.js", "manifest.webmanifest", "bilder/icon-180.png", "bilder/icon-192.png"];
+const SPEICHER = "listen-v4";
+const DATEIEN = ["./", "index.html", "katalog.js", "logos.js", "vendor/qrcode.js", "manifest.webmanifest", "bilder/icon-180.png", "bilder/icon-192.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(SPEICHER).then(c => c.addAll(DATEIEN)).then(() => self.skipWaiting()));

@@ -371,7 +371,7 @@ await A.locator("#kLaden").pressSequentially("Aldi");
 await A.locator("#kNummer").pressSequentially("12345678");
 await A.click("#kFarbe [data-w='#16A34A']");
 await A.click("[data-act=karteSpeichern]");
-const kreihe = p => p.locator(".kkachel > span:first-child").allInnerTexts();
+const kreihe = p => p.locator(".kkachel .kname").allInnerTexts();
 ok((await kreihe(A)).join() === "Aldi,Cactus", "Karten alphabetisch: " + await kreihe(A));
 ok((await A.getAttribute(".kkachel:has-text('Aldi')", "style")).includes("rgb(22, 163, 74)") || (await A.getAttribute(".kkachel:has-text('Aldi')", "style")).includes("#16A34A"), "gewählte Farbe");
 await A.click("[data-act=kartenAnordnen]");
@@ -381,6 +381,34 @@ ok(await A.locator("#gross.da").count() === 0, "beim Anordnen öffnet keine Kart
 await A.click("[data-act=kartenAnordnen]");
 await sync(A); await sync(B); await B.click("nav [data-tab=listen]"); await B.click("nav [data-tab=karten]");
 ok((await kreihe(B)).join() === "Cactus,Aldi", "Reihenfolge auf dem anderen Handy: " + await kreihe(B));
+// Logo auf der Karte (vom Nutzer, 25.12.2026): nach dem Namen, eigenes Bild, keins
+{ const bild = (p, n) => p.locator(`.kkachel:has(.kname:text-is("${n}")) .klogo img`);
+  ok(await bild(A, "Cactus").count() === 1 && await bild(A, "Aldi").count() === 1, "Logo automatisch");
+  ok(await bild(A, "Cactus").evaluate(async i => { await i.decode(); return i.naturalWidth > 50; }), "Logo lässt sich zeichnen");
+  await A.click("[data-act=karteNeu]");
+  ok((await A.textContent("#kLogo")).includes("Kee Logo") && await A.locator("#kLogo img").count() === 0, "ohne Namen kein Logo");
+  await A.locator("#kLaden").pressSequentially("Lidl");
+  ok(await A.locator("#kLogo img").count() === 1 && await A.evaluate(() => document.activeElement.id === "kLaden"), "Logo beim Tippen, Feld behält den Fokus");
+  await A.locator("#kLaden").fill("Bäckerei Eck");
+  ok(await A.locator("#kLogo img").count() === 0, "unbekanntes Geschäft ohne Logo");
+  await A.locator("#kNummer").pressSequentially("99887766");
+  // großes, unruhiges Foto: muss unter die Grenze des Servers (6000 Zeichen je Änderung)
+  const foto = Buffer.from(await A.evaluate(() => { const c = document.createElement("canvas"); c.width = 1200; c.height = 900; const x = c.getContext("2d"); for (let i = 0; i < 4000; i++) { x.fillStyle = `hsl(${i * 37 % 360} 80% 50%)`; x.fillRect(i * 71 % 1200, i * 53 % 900, 60, 45); } return c.toDataURL("image/png").split(",")[1]; }), "base64");
+  const [wahl] = await Promise.all([A.waitForEvent("filechooser"), A.click("[data-act=kLogoBild]")]);
+  await wahl.setFiles({ name: "logo.png", mimeType: "image/png", buffer: foto });
+  await A.waitForSelector("#kLogo img");
+  await A.click("[data-act=karteSpeichern]");
+  const eigen = await bild(A, "Bäckerei Eck").getAttribute("src");
+  ok(eigen.startsWith("data:image/jpeg") && eigen.length <= 5000, "eigenes Bild verkleinert: " + eigen.length);
+  await sync(A); await sync(B); await B.click("nav [data-tab=listen]"); await B.click("nav [data-tab=karten]");
+  ok(await bild(B, "Bäckerei Eck").getAttribute("src") === eigen, "eigenes Bild auf dem anderen Handy");
+  await A.click(".kkachel:has-text('Cactus')");
+  ok(await A.locator("#grossLogo img").count() === 1, "Logo in der großen Ansicht");
+  await A.click("[data-act=karteBearbeiten]"); await A.click("[data-act=kLogo][data-w='-']"); await A.click("[data-act=karteSpeichern]");
+  ok(await bild(A, "Cactus").count() === 0, "Kee Logo");
+  await A.click(".kkachel:has-text('Cactus')"); await A.click("[data-act=karteBearbeiten]"); await A.click("[data-act=kLogo][data-w='']"); await A.click("[data-act=karteSpeichern]");
+  ok(await bild(A, "Cactus").count() === 1, "wieder automatisch");
+  if (BILDER) await A.screenshot({ path: BILDER + "/5-logos.png" }); }
 // QR-Code (vom Nutzer, 17.12.2026: IKEA)
 await A.click("[data-act=karteNeu]");
 await A.locator("#kLaden").pressSequentially("IKEA");

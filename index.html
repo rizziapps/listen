@@ -142,6 +142,15 @@ nav.tabs svg{width:24px;height:24px}
 .kkachel{border:0;border-radius:16px;min-height:96px;padding:14px;text-align:left;color:#fff;display:flex;flex-direction:column;justify-content:space-between;font-weight:700;font-size:18px}
 .kkachel small{font-weight:500;font-size:13px;opacity:.85}
 .kkachel{position:relative;cursor:pointer}
+.kkachel.mitlogo{padding:8px 8px 9px;gap:6px}
+.kkachel.mitlogo .kname{font-size:14px;padding:0 6px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kkachel.mitlogo small{padding:0 6px;font-size:12px}
+.kkachel.mitlogo small:empty{display:none}
+.klogo{display:flex;align-items:center;justify-content:center;height:62px;border-radius:10px;background:#fff;padding:6px 12px}
+.klogo img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.klogo.wahl1{height:76px;border:1px solid var(--l);color:#5B6470;font-size:14px;margin-bottom:8px}
+#gross .klogo{padding:0;height:56px;margin-bottom:10px;max-width:220px}
+#gross .klogo:empty{display:none}
 .kpfeile{display:flex;gap:8px;margin-top:8px}
 .kpfeile button{flex:1;height:38px;border:0;border-radius:10px;background:rgba(255,255,255,.3);color:inherit;font-size:24px;font-weight:700;line-height:1;padding:0}
 .kpfeile button:disabled{opacity:.3}
@@ -263,15 +272,16 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 <div id="schleier" data-act="blattZu"></div>
 <div id="blatt"><div class="griff"></div><button class="blattx" data-act="blattZu" aria-label="Zoumaachen">✕</button><div class="innen" id="blattInnen"></div></div>
 <div id="toast"><div class="in"><span id="toastText"></span><button id="toastKnopf"></button></div></div>
-<div id="gross"><button class="zu" data-act="grossZu" aria-label="Zoumaachen">✕</button><div class="laden" id="grossLaden"></div><div class="bez" id="grossBez"></div><div id="grossCode"></div><div class="nummer" id="grossNummer"></div><div class="tipp">D'Keess liest net? Maach den Ecran am Kontrollzentrum ganz hell. E bleift un, soulaang d'Kaart op ass.</div></div>
+<div id="gross"><button class="zu" data-act="grossZu" aria-label="Zoumaachen">✕</button><div class="klogo" id="grossLogo"></div><div class="laden" id="grossLaden"></div><div class="bez" id="grossBez"></div><div id="grossCode"></div><div class="nummer" id="grossNummer"></div><div class="tipp">D'Keess liest net? Maach den Ecran am Kontrollzentrum ganz hell. E bleift un, soulaang d'Kaart op ass.</div></div>
 <div id="scanner"><video id="scanVideo" playsinline muted autoplay></video><div class="rahmen"><div class="strich"></div></div><div class="scanunten"><div id="scanText">Hal de Barcode an de Kader</div><div class="reihe"><button class="knopf zwei" data-act="scanTippen">Nummer tippen</button><button class="knopf" data-act="scanZu">Ofbriechen</button></div></div></div>
 
 <script src="vendor/qrcode.js"></script>
 <script src="katalog.js"></script>
+<script src="logos.js"></script>
 <script>
 "use strict";
 /* ===================== Logik ===================== (kein DOM bis „Oberfläche“; Test: node test/logik.mjs) */
-const FASSUNG = "25.12.2026 a";
+const FASSUNG = "25.12.2026 b";
 // Adresse des Cloudflare-Workers (worker/ANLEITUNG.md). Leer = alles nur auf diesem Handy.
 const WORKER_URL = "https://listen.rjtp6r9s9h.workers.dev";
 
@@ -929,6 +939,21 @@ function codeArt(code) {
 }
 // Kundenkarten (vom Nutzer, 17.12.2026): eigene Farbe (`farbe`) und eigene Reihenfolge (`pos`). Ohne Farbe die bisherige
 // nach dem Alphabet verteilte, damit nichts umspringt; ohne pos alphabetisch hinter den angeordneten.
+// Logo einer Kundenkarte (vom Nutzer, 25.12.2026): k.logo = "" (nach dem Namen), "-" (keins) oder ein eigenes Bild (data:).
+// logos.js: LOGOS = [[Namen …], Bild]. Der Name muss als ganzes Wort im Kartennamen stehen, der längste gewinnt.
+const logoNorm = s => " " + String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f'’`]/g, "").replace(/[^a-z0-9]+/g, " ").trim() + " ";
+const LOGO_BILD = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
+function logoSuche(logos, name) {
+  const n = logoNorm(name);
+  let best = null, lang = 0;
+  for (const l of logos || []) for (const a of l[0]) { const x = logoNorm(a); if (x.trim() && x.length > lang && n.includes(x)) { best = l; lang = x.length; } }
+  return best ? best[1] : "";
+}
+function logoFuer(logos, k) {
+  if (k.logo === "-") return "";
+  if (k.logo) return LOGO_BILD.test(k.logo) ? k.logo : "";
+  return logoSuche(logos, k.laden);
+}
 function kartenSortiert(D) {
   const ks = Object.entries(D.ents.karte).filter(([, k]) => lebt(k)).map(([id, k]) => ({ ...k, id }));
   ks.sort((a, b) => vergleich.compare(a.laden || "", b.laden || "") || (a.id < b.id ? -1 : 1));
@@ -1335,7 +1360,7 @@ function renderKarten() {
   const an = !!E.anordnen;
   $("#kopf").innerHTML = `<div class="kopfzeile"><h1>Kaarten${syncPunkt()}</h1><span style="display:flex;align-items:center;gap:12px">${ks.length > 1 ? `<button class="lknopf" data-act="kartenAnordnen">${an ? "Fäerdeg" : "Sortéieren"}</button>` : ""}${an ? "" : `<button class="knopf klein" data-act="karteNeu">＋ Kaart</button>`}</span></div>`;
   const pfeile = (k, i) => `<span class="kpfeile"><button data-act="karteSchieben" data-id="${esc(k.id)}" data-w="-1" aria-label="no vir" ${i === 0 ? "disabled" : ""}>‹</button><button data-act="karteSchieben" data-id="${esc(k.id)}" data-w="1" aria-label="no hannen" ${i === ks.length - 1 ? "disabled" : ""}>›</button></span>`;
-  let h = ks.length ? `<div class="kartengitter ${an ? "ordnen" : ""}">${ks.map((k, i) => `<div class="kkachel" role="button" style="background:${k.farbeZeigen};color:${schriftAuf(k.farbeZeigen)}" ${an ? "" : `data-act="karteZeigen"`} data-id="${esc(k.id)}"><span>${esc(k.laden)}</span><small>${esc(k.bez || "")}${k.privat ? " 🔒" : ""}</small>${an ? pfeile(k, i) : ""}</div>`).join("")}</div>`
+  let h = ks.length ? `<div class="kartengitter ${an ? "ordnen" : ""}">${ks.map((k, i) => `<div class="kkachel ${logoFuer(LOGOS, k) ? "mitlogo" : ""}" role="button" style="background:${k.farbeZeigen};color:${schriftAuf(k.farbeZeigen)}" ${an ? "" : `data-act="karteZeigen"`} data-id="${esc(k.id)}">${logoHtml(k)}<span class="kname">${esc(k.laden)}</span><small>${esc(k.bez || "")}${k.privat ? " 🔒" : ""}</small>${an ? pfeile(k, i) : ""}</div>`).join("")}</div>`
     : `<div class="leer">Nach keng Kaart.<br><span style="font-size:14px">Tipp d'Nummer of oder scann de Barcode vun der Kaart.</span></div>`;
   if (an) h += `<div class="status" style="margin-top:14px">Mat ‹ an › réckels du eng Kaart no vir oder no hannen. D'Reiefolleg gëllt fir all Handyen.</div>`;
   else if (ks.length) h += `<div class="status" style="margin-top:14px">Tipp eng Kaart un, da gesäis du se grouss. Faarf, Numm an Nummer änneren: do ënnen op „Änneren“.</div>`;
@@ -1528,10 +1553,29 @@ function listeSpeichern() {
   blattZu();
   if (neu) { E.tab = "listen"; E.liste = id; render(); }
 }
+const LOGOS = window.LOGOS || [];
+const logoHtml = k => { const b = logoFuer(LOGOS, k); return b ? `<span class="klogo"><img src="${b}" alt=""></span>` : ""; };
+// Eigenes Bild verkleinern: der Server nimmt höchstens 6000 Zeichen je Änderung, darum Stufen bis es passt
+const LOGO_MAX = 5000;
+async function logoAusDatei(datei) {
+  const url = URL.createObjectURL(datei);
+  try {
+    const bild = new Image(); bild.src = url; await bild.decode();
+    for (const kante of [220, 180, 150, 120, 96]) for (const guete of [.8, .65, .5, .35]) {
+      const f = Math.min(1, kante / bild.naturalWidth, kante * .6 / bild.naturalHeight), c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(bild.naturalWidth * f)); c.height = Math.max(1, Math.round(bild.naturalHeight * f));
+      const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(bild, 0, 0, c.width, c.height);
+      const d = c.toDataURL("image/jpeg", guete);
+      if (d.length <= LOGO_MAX) return d;
+    }
+  } catch (e) { /* kein Bild */ } finally { URL.revokeObjectURL(url); }
+  return "";
+}
 function karteBlatt(id) {
   const k = id ? D.ents.karte[id] : { laden: "", bez: "", nummer: "", format: "", privat: false };
-  const st = { format: k.format || "", privat: !!k.privat, farbe: k.farbe || (id ? (kartenSortiert(D).find(x => x.id === id) || {}).farbeZeigen : "") || FARBEN[0] };
+  const st = { logo: k.logo || "", format: k.format || "", privat: !!k.privat, farbe: k.farbe || (id ? (kartenSortiert(D).find(x => x.id === id) || {}).farbeZeigen : "") || FARBEN[0] };
   const h = `<div class="blattkopf"><input id="kLaden" value="${esc(k.laden || "")}" placeholder="Geschäft, z. B. Cactus" autocomplete="off"><button class="knopf klein" data-act="karteSpeichern">${id ? "Fäerdeg" : "Uleeën"}</button></div>
+    <div class="etikett">Logo</div><div id="kLogo"></div>
     <div class="etikett">Bezeechnung (optionell)</div><input id="kBez" class="textfeld" value="${esc(k.bez || "")}" placeholder="z. B. dem Laurent seng Kaart" autocomplete="off">
     <div class="etikett">Kaartennummer</div><div class="leiste" style="margin-top:0"><input id="kNummer" class="textfeld" value="${esc(k.nummer || "")}" inputmode="text" autocomplete="off" autocapitalize="characters"><button class="qknopf" data-act="scanKarte" aria-label="Scannen">⌁</button></div>
     <div class="etikett">Faarf</div><div class="gitter" id="kFarbe"></div>
@@ -1543,14 +1587,21 @@ function karteBlatt(id) {
   BLATT.chips = () => {
     $("#kFormat").innerHTML = chipsHtml([["", "Automatesch"], ["ean13", "EAN-13"], ["code128", "Code 128"], ["qr", "QR-Code"], ["text", "nëmmen Nummer"]], st.format, "kFormat");
     $("#kFarbe").innerHTML = farbGitter(st.farbe, "kFarbe");
+    BLATT.logo();
+  };
+  BLATT.logo = () => {
+    const laden = $("#kLaden").value, auto = logoSuche(LOGOS, laden), b = logoFuer(LOGOS, { logo: st.logo, laden }), eigen = !!st.logo && st.logo !== "-";
+    $("#kLogo").innerHTML = `<div class="klogo wahl1">${b ? `<img src="${b}" alt="">` : "Kee Logo"}</div><div class="wrapchips">${auto ? `<button class="chip ${!st.logo ? "an" : ""}" data-act="kLogo" data-w="">Automatesch</button>` : ""}<button class="chip ${eigen ? "an" : ""}" data-act="kLogoBild">Eegent Bild …</button>${auto || eigen ? `<button class="chip ${st.logo === "-" ? "an" : ""}" data-act="kLogo" data-w="-">Kee Logo</button>` : ""}</div>`;
   };
   BLATT.chips();
+  $("#kLaden").addEventListener("input", BLATT.logo);
   const p = $("#kPrivat"); p && p.addEventListener("change", () => { st.privat = p.checked; });
 }
 function karteSpeichern() {
   const laden = $("#kLaden").value.trim(), nummer = $("#kNummer").value.trim();
   if (!laden || !nummer) { meldung("Geschäft an Nummer, wannechgelift."); return; }
   const felder = { laden, bez: $("#kBez").value.trim(), nummer, format: BLATT.st.format, farbe: BLATT.st.farbe };
+  if (BLATT.st.logo || (BLATT.id && D.ents.karte[BLATT.id].logo)) felder.logo = BLATT.st.logo;
   if ($("#kPrivat")) felder.privat = BLATT.st.privat;
   aendern("karte", BLATT.id || neueId(), felder);
   blattZu();
@@ -1559,6 +1610,7 @@ let WAKE = null;
 async function karteZeigen(id) {
   const k = D.ents.karte[id];
   if (!lebt(k)) return;
+  $("#grossLogo").innerHTML = (b => b ? `<img src="${b}" alt="">` : "")(logoFuer(LOGOS, k));
   $("#grossLaden").textContent = k.laden;
   $("#grossBez").textContent = k.bez || "";
   const svg = strichcodeSvg(k.nummer, k.format);
@@ -1908,6 +1960,17 @@ const AKTION = {
   karteBearbeiten() { const id = $("#gross").dataset.id; grossZu(); karteBlatt(id); },
   grossZu() { grossZu(); },
   kFormat(el) { BLATT.st.format = el.dataset.w; BLATT.chips(); },
+  kLogo(el) { BLATT.st.logo = el.dataset.w; BLATT.logo(); },
+  kLogoBild() {
+    const i = document.createElement("input"), blatt = BLATT; i.type = "file"; i.accept = "image/*";
+    i.onchange = async () => {
+      const d = i.files[0] ? await logoAusDatei(i.files[0]) : "";
+      if (BLATT !== blatt) return;   // Blatt inzwischen zu
+      if (!d) { meldung("Dëst Bild konnt net gelies ginn."); return; }
+      blatt.st.logo = d; blatt.logo();
+    };
+    i.click();
+  },
   karteSpeichern() { karteSpeichern(); },
   karteLoeschen() { if (!confirm("Kaart läschen?")) return; aendern("karte", BLATT.id, { geloescht: true }); blattZu(); },
   async scanKarte() {

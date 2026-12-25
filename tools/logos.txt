@@ -1,0 +1,121 @@
+cactus|cactus|Cactus Logo.svg
+auchan|auchan|Auchan Retail logo.svg
+lidl|lidl|Lidl-Logo.svg
+aldi|aldi, aldi sued, aldi sud, aldi süd|Aldi Süd 2017 logo.svg
+aldinord|aldi nord|aldinord.svg
+leclerc|leclerc, e leclerc, e.leclerc|leclerc.svg
+colruyt|colruyt|Logo Colruyt Group.png
+monoprix|monoprix|Monoprix logo.svg
+intermarche|intermarche|Intermarché logo 2009 classic.svg
+cora|cora|Cora logo.svg
+match|match, smatch|Supermarché Match logo France.png
+rewe|rewe|rewe.svg
+edeka|edeka|edeka.svg
+kaufland|kaufland|Kaufland 201x logo.svg
+netto|netto|Netto Marken-Discount 2018 logo.svg
+penny|penny|penny.svg
+alnatura|alnatura|Alnatura.svg
+spar|spar, interspar, eurospar|SPAR Logo.svg
+ah|albert heijn, ah|Albert Heijn Logo.svg
+globus|globus|Globus-Holding-2022.svg
+metro|metro|Metro Wholesale & Food Specialist logo.svg
+dm|dm, dm drogerie, dm-drogerie|Dm-drogerie-Logo.svg
+rossmann|rossmann|rossmann.svg
+mueller|mueller, müller|Logo Drogerie Mueller.svg
+douglas|douglas|Douglas Logo 06.2018.svg
+sephora|sephora|Sephora logo.svg
+yvesrocher|yves rocher|Yves Rocher logo.svg
+marionnaud|marionnaud|Logo Marionnaud.svg
+kruidvat|kruidvat|Kruidvat logo.svg
+loccitane|l'occitane, loccitane, occitane|L’Occitane en Provence Logo.svg
+lush|lush|Lush logo.svg
+ikea|ikea|Ikea logo.svg
+conforama|conforama|Conforama logo.svg
+hornbach|hornbach|Hornbach Logo black.svg
+obi|obi|OBI-Logo-2026.svg
+bauhaus|bauhaus|Bauhaus logo.svg
+toom|toom|Toom Baumarkt.svg
+brico|brico|Brico logo.svg
+leroymerlin|leroy merlin|Leroy Merlin - logo (France, 1995-).svg
+castorama|castorama|Castorama - logo (France, 2014-).svg
+tedi|tedi|TEDi-Logo.svg
+woolworth|woolworth|Woolworth Logo.svg
+flyingtiger|flying tiger, tiger|Flying Tiger Copenhagen.svg
+nanunana|nanu nana, nanu-nana|Nanu Nana Logo 500x417 02.png
+primark|primark|Primark Logo 2024.svg
+zara|zara|Zara Logo.svg
+hm|h&m, hm, h & m|H&M-Logo.svg
+zalando|zalando|zalando.svg
+zeeman|zeeman|Zeeman logo.svg
+kiabi|kiabi|Kiabi logo.svg
+ca|c&a, c & a|C&A logo.svg
+esprit|esprit|Esprit Logo neu.svg
+soliver|s.oliver, s oliver|SOliver-Logo.svg
+bershka|bershka|Bershka logo 2023.svg
+mango|mango|Mango Logo.svg
+jackjones|jack & jones, jack and jones|Jack & Jones logo.svg
+tkmaxx|tk maxx|TK Maxx Logo.svg
+lafayette|galeries lafayette, lafayette|Logo galeries lafayette.jpg
+newyorker|new yorker|New Yorker.svg
+snipes|snipes|Snipes logo.svg
+takko|takko|TakkoLogo.svg
+ernstings|ernstings, ernsting's, ernstings family|Ernstings family.svg
+galeria|galeria, kaufhof, karstadt|Galeria Logo 2021.svg
+breuninger|breuninger|Breuninger-Logo.svg
+levis|levis, levi's|Levi's logo.svg
+lacoste|lacoste|Logo Lacoste 2026.svg
+hilfiger|tommy hilfiger, hilfiger|Tommy Hilfiger logo.svg
+calvinklein|calvin klein|Calvin Klein logo.svg
+skechers|skechers|Skechers.svg
+birkenstock|birkenstock|Birkenstock 2021 logo.svg
+jackwolfskin|jack wolfskin|Logo Jack Wolfskin 2022.png
+swarovski|swarovski|Swarovski Logo.svg
+christ|christ|CHRIST seit 1863 Logo (2022).svg
+pandora|pandora|Pandora Logo 2019.svg
+deichmann|deichmann|Deichmann logo.svg
+decathlon|decathlon|Decathlon - logo (France, 2024).svg
+intersport|intersport|Intersport logo.svg
+footlocker|foot locker, footlocker|Foot Locker wordmark 1988.svg
+sportscheck|sportscheck|Sport-scheck-logo.svg
+adidas|adidas|adidas.svg
+nike|nike|nike.svg
+puma|puma|puma.svg
+mediamarkt|media markt, mediamarkt|mediamarkt.svg
+fnac|fnac|Fnac Logo.svg
+vandenborre|vanden borre|Vanden Borre logo.svg
+apple|apple, apple store|apple.svg
+nintendo|nintendo|Nintendo.svg
+bose|bose|Bose logo.svg
+lego|lego|LEGO logo.svg
+smyths|smyths, smyths toys|Smyths Logo.svg
+thalia|thalia|Thalia Logo NEU 2025.svg
+maisonsdumonde|maisons du monde, maison du monde|Maisons du Monde logo.svg
+jysk|jysk, daenisches bettenlager|Jysk logo.svg
+moebelmartin|moebel martin, möbel martin, martin|Möbel Martin Logo.svg
+payback|payback|payback.svg
+milesmore|miles & more, miles and more|Miles & More Logo.svg
+luxair|luxair|Luxair Logo 2007.svg
+shell|shell|shell.svg
+total|totalenergies, total|TotalEnergies wordmark (2021-present).svg
+esso|esso|Esso textlogo.svg
+aral|aral|aral.svg
+q8|q8|Q8 logo.svg
+starbucks|starbucks|Starbucks coffee wordmark.png
+mcdonalds|mcdonalds, mcdonald's, mc donalds|mcdonalds.svg
+burgerking|burger king|Burger King 2020.svg
+nespresso|nespresso|Nespresso logo (monogram + wordmark).svg
+tchibo|tchibo|Tchibo Logo Kachel Ohne Schutzzone 2017.svg
+lindt|lindt|Lindt sprungli textlogo.png
+fressnapf|fressnapf, maxi zoo|Fressnapf Logo 2023.svg
+fielmann|fielmann|Fielmann logo, 2016.svg
+apollo|apollo|Apollo-Optik Logo.svg
+kinepolis|kinepolis|Kinepolis.svg
+delhaize|delhaize|Delhaize wordmark.svg
+hema|hema|HEMA Logo.svg
+carrefour|carrefour|carrefour.svg
+trafic|trafic|trafic.svg
+ltoys|ltoys, l toys|ltoys.png
+aldobei|aldo bei|aldobei.png
+april|april, parfumerie april|april.png
+bram|bram, bram by breuninger|bram.png
+saturn|saturn|saturn.svg

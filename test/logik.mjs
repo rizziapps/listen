@@ -14,7 +14,7 @@ const ctx = { window: {}, crypto: globalThis.crypto, btoa, atob, Intl, console }
 vm.createContext(ctx);
 vm.runInContext(readFileSync(new URL("../vendor/qrcode.js", import.meta.url), "utf8"), ctx);
 vm.runInContext(readFileSync(new URL("../katalog.js", import.meta.url), "utf8"), ctx);
-vm.runInContext(code + "\n;globalThis.__L = { norm, katalogBauen, katalogTreffer, produktSchluessel, abteilung, parseEingabe, parseMenge, mengePlus, mengeEinheit, leererStand, mischen, lokalAendern, antwortAnwenden, einkaufsAnsicht, fertigPlan, eintragPlan, vorschlaege, oftGekauft, sicherungBauen, sicherungEinspielen, ean13Muster, ean8Muster, code128Muster, eanGueltig, kartenFormat, strichcodeSvg, offAbteilung, istDringend, tagPlus, tagVon, codeArt, C128, ABTEILUNGEN, ABT_ICO, symbol, FERTIGE, LISTENARTEN, merkEintrag, fertigeAnlegen, fertigeUmstellen, fertigeText, scanGueltig, katalogAusProdukt, offName, SCAN_FORMATE, kartenSortiert, karteVerschieben, FARBEN, karteFormatAusScan, syncZustand, zeilenText, FARBWAHL, schriftAuf, kontrastWeiss, LISTEN_ICO, listenIco, einEmoji };", ctx);
+vm.runInContext(code + "\n;globalThis.__L = { logoSuche, logoFuer, norm, katalogBauen, katalogTreffer, produktSchluessel, abteilung, parseEingabe, parseMenge, mengePlus, mengeEinheit, leererStand, mischen, lokalAendern, antwortAnwenden, einkaufsAnsicht, fertigPlan, eintragPlan, vorschlaege, oftGekauft, sicherungBauen, sicherungEinspielen, ean13Muster, ean8Muster, code128Muster, eanGueltig, kartenFormat, strichcodeSvg, offAbteilung, istDringend, tagPlus, tagVon, codeArt, C128, ABTEILUNGEN, ABT_ICO, symbol, FERTIGE, LISTENARTEN, merkEintrag, fertigeAnlegen, fertigeUmstellen, fertigeText, scanGueltig, katalogAusProdukt, offName, SCAN_FORMATE, kartenSortiert, karteVerschieben, FARBEN, karteFormatAusScan, syncZustand, zeilenText, FARBWAHL, schriftAuf, kontrastWeiss, LISTEN_ICO, listenIco, einEmoji };", ctx);
 const L = ctx.__L;
 
 let fehler = 0, n = 0;
@@ -383,6 +383,20 @@ gleich(L.strichcodeSvg("ä"), "", "nicht zeichenbar → leer");
   gleich(reihe(), "Cactus,DM,Delhaize,Aldi", "neue Karte hinten");
   L.lokalAendern(Dk, "karte", "k1", { farbe: "#16A34A" }, 4);
   gleich(L.kartenSortiert(Dk).find(k => k.id === "k1").farbeZeigen, "#16A34A", "eigene Farbe"); }
+
+// Logos der Kundenkarten (vom Nutzer, 25.12.2026)
+{ vm.runInContext(readFileSync(new URL("../logos.js", import.meta.url), "utf8"), ctx);
+  const LG = ctx.window.LOGOS, wer = n => { const b = L.logoSuche(LG, n), l = LG.find(x => x[1] === b); return b && l ? l[0][0] : ""; };
+  ok(LG.every(l => l[0].length && /^data:image\/webp;base64,[A-Za-z0-9+/=]+$/.test(l[1])), "Logo-Einträge gültig");
+  const namen = LG.flatMap(l => l[0]);
+  gleich(namen.filter((x, i) => namen.indexOf(x) !== i), [], "Name in zwei Logos");
+  gleich(namen.filter(x => wer(x) !== LG.find(l => l[0].includes(x))[0][0]), [], "jeder Name findet sein eigenes Logo");
+  gleich(["CACTUS", "E.Leclerc", "Delhaize", "Auchan", "Payback", "Decathlon", "LToys Lego", "L-Toys", "Parfumerie April", "Trafic", "Aldo Bei", "Aldo Bei et Fils", "Bram", "Globus", "Lindt", "IKEA Family", "LEGO", "DM"].map(wer),
+    ["cactus", "leclerc", "delhaize", "auchan", "payback", "decathlon", "ltoys", "ltoys", "april", "trafic", "aldo bei", "aldo bei", "bram", "globus", "lindt", "ikea", "lego", "dm"], "Karten des Nutzers");
+  gleich(["Aldi Süd", "Aldi Nord", "Media Markt", "MediaMarkt", "H&M", "Levis", "Intermarché"].map(wer), ["aldi", "aldi nord", "media markt", "media markt", "h&m", "levis", "intermarche"], "Schreibweisen");
+  gleich(["Aldo", "Admiral", "Bäckerei Martinique", "Mangold", "Coral", ""].map(wer), ["", "", "", "", "", ""], "nur ganze Wörter");
+  const eigen = "data:image/jpeg;base64,AAAA";
+  gleich([L.logoFuer(LG, { laden: "Cactus", logo: "-" }), L.logoFuer(LG, { laden: "Cactus", logo: eigen }), L.logoFuer(LG, { laden: "Cactus", logo: 'data:image/png;base64,"><script>' }), !!L.logoFuer(LG, { laden: "Cactus" })], ["", eigen, "", true], "keins / eigenes / Fremdes verworfen / automatisch"); }
 
 // Beim Übersetzen (24.12.2026) wurden Befehle mitübersetzt (api("verbannen")): jeder Aufruf muss im Worker existieren, jeder Reiter in der Leiste
 { const w = readFileSync(new URL("../worker/worker.js", import.meta.url), "utf8"), einzeln = r => [...new Set([...html.matchAll(r)].map(m => m[1]))];
