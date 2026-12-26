@@ -17,7 +17,7 @@ penny|penny|penny.svg
 alnatura|alnatura|alnatura.svg
 spar|spar, interspar, eurospar|SPAR Logo.svg
 ah|albert heijn, ah|Albert Heijn Logo.svg
-globus|globus|Globus-Holding-2022.svg
+globus|globus|globus.png
 metro|metro|Metro Wholesale & Food Specialist logo.svg
 dm|dm, dm drogerie, dm-drogerie|Dm-drogerie-Logo.svg
 rossmann|rossmann|rossmann.svg

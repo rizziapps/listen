@@ -172,5 +172,5 @@ mit `open` löst auch `toggle` aus; der Zeitpunkt wird dann nicht neu gesetzt. A
   ≤ 5000 Zeichen, weil der Worker höchstens 6000 je Änderung nimmt; geht so auf die anderen Handys, **Worker unverändert**). Fremdes wird
   verworfen (`LOGO_BILD`). Der Name bleibt klein unter dem Logo. **LToys hat sein eigenes Logo**, nicht das von Lego; **Bram** „by Breuninger“ (beides vom Nutzer).
   Neue Logos: Zeile in `tools/logos.txt` (Kürzel|Namen|Datei auf Wikimedia Commons), Datei nach `<Ordner>/<Kürzel>.<Endung>`, dann
-  `node tools/logos.mjs <Ordner>`, Tafel ansehen, `SPEICHER` in `sw.js` hochzählen. Nicht von Commons: Trafic, LToys, April, Aldo Bei (eigene Webseite), Bram (concorde.lu), Intersport (intersport.se), Alnatura, C&A, Douglas, Fielmann, Deichmann (eigene Webseiten),
+  `node tools/logos.mjs <Ordner>`, Tafel ansehen, `SPEICHER` in `sw.js` hochzählen. Nicht von Commons: Trafic, LToys, April, Aldo Bei (eigene Webseite), Bram (concorde.lu), Intersport (intersport.se), Alnatura, C&A, Douglas, Fielmann, Deichmann, Globus = **Globus Baumarkt** (vom Nutzer) (eigene Webseiten),
   Einträge mit Datei `<Kürzel>.svg` (Leclerc, Payback, Rewe, Edeka, Rossmann, Carrefour … aus Simple Icons, in Markenfarbe). Wikimedia bremst nach rund 40 Abrufen (429, 10 min) — `Retry-After` einhalten. Marken gehören ihren Inhabern; meldet sich einer, Zeile raus.
