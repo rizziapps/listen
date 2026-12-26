@@ -1,5 +1,5 @@
 // Service Worker: offline (erst Netz, sonst Zwischenspeicher) und Mitteilungen.
-const SPEICHER = "listen-v5";
+const SPEICHER = "listen-v6";
 const DATEIEN = ["./", "index.html", "katalog.js", "logos.js", "vendor/qrcode.js", "manifest.webmanifest", "bilder/icon-180.png", "bilder/icon-192.png"];
 
 self.addEventListener("install", e => {

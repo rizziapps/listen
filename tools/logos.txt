@@ -14,7 +14,7 @@ edeka|edeka|edeka.svg
 kaufland|kaufland|Kaufland 201x logo.svg
 netto|netto|Netto Marken-Discount 2018 logo.svg
 penny|penny|penny.svg
-alnatura|alnatura|Alnatura.svg
+alnatura|alnatura|alnatura.svg
 spar|spar, interspar, eurospar|SPAR Logo.svg
 ah|albert heijn, ah|Albert Heijn Logo.svg
 globus|globus|Globus-Holding-2022.svg
@@ -22,7 +22,7 @@ metro|metro|Metro Wholesale & Food Specialist logo.svg
 dm|dm, dm drogerie, dm-drogerie|Dm-drogerie-Logo.svg
 rossmann|rossmann|rossmann.svg
 mueller|mueller, müller|Logo Drogerie Mueller.svg
-douglas|douglas|Douglas Logo 06.2018.svg
+douglas|douglas|douglas.svg
 sephora|sephora|Sephora logo.svg
 yvesrocher|yves rocher|Yves Rocher logo.svg
 marionnaud|marionnaud|Logo Marionnaud.svg
@@ -48,7 +48,7 @@ hm|h&m, hm, h & m|H&M-Logo.svg
 zalando|zalando|zalando.svg
 zeeman|zeeman|Zeeman logo.svg
 kiabi|kiabi|Kiabi logo.svg
-ca|c&a, c & a|C&A logo.svg
+ca|c&a, c & a|ca.svg
 esprit|esprit|Esprit Logo neu.svg
 soliver|s.oliver, s oliver|SOliver-Logo.svg
 bershka|bershka|Bershka logo 2023.svg
@@ -72,7 +72,7 @@ jackwolfskin|jack wolfskin|Logo Jack Wolfskin 2022.png
 swarovski|swarovski|Swarovski Logo.svg
 christ|christ|CHRIST seit 1863 Logo (2022).svg
 pandora|pandora|Pandora Logo 2019.svg
-deichmann|deichmann|Deichmann logo.svg
+deichmann|deichmann|deichmann.png
 decathlon|decathlon|Decathlon - logo (France, 2024).svg
 intersport|intersport|intersport.svg
 footlocker|foot locker, footlocker|Foot Locker wordmark 1988.svg
@@ -107,7 +107,7 @@ nespresso|nespresso|Nespresso logo (monogram + wordmark).svg
 tchibo|tchibo|Tchibo Logo Kachel Ohne Schutzzone 2017.svg
 lindt|lindt|Lindt sprungli textlogo.png
 fressnapf|fressnapf, maxi zoo|Fressnapf Logo 2023.svg
-fielmann|fielmann|Fielmann logo, 2016.svg
+fielmann|fielmann|fielmann.svg
 apollo|apollo|Apollo-Optik Logo.svg
 kinepolis|kinepolis|Kinepolis.svg
 delhaize|delhaize|Delhaize wordmark.svg
