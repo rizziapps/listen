@@ -287,9 +287,10 @@ async function qrLesen(svg) {
   const r = await ZW.readBarcodes({ width: b, height: b, data: pix }, { formats: ["QRCode"], tryHarder: true });
   return r.length ? r[0].text : "(nicht lesbar)";
 }
-for (const t of ["6275980123456789", "https://www.ikea.com/lu/fr/ikea-family/?id=12345", "Kéis & Mëllech 42"]) gleich(await qrLesen(L.strichcodeSvg(t, "qr")), t, "QR lesbar: " + t);
+for (const t of ["6275980123456789", "https://www.ikea.com/lu/fr/ikea-family/?id=12345", "Kéis & Mëllech 42", "0", "007", "0012345678901234567"]) gleich(await qrLesen(L.strichcodeSvg(t, "qr")), t, "QR lesbar: " + t);
 ok(["6275980123456789", "https://x.lu", "ä"].every(t => L.kartenFormat(t) !== "qr"), "QR nie automatisch geraten");
 ok(!L.strichcodeSvg("6275980123456789").includes("data-qr"), "ohne Wunsch kein QR");
+ok(L.strichcodeSvg("6275980123456789012", "qr").includes('data-qr="21"'), "reine Nummer als Zahl gespeichert (21 Kästchen wie das Original)");
 
 // Abgleich-Punkt (vom Nutzer, 18.12.2026)
 { const J = 1e12, f = (lokal, sync, w, t = J) => L.syncZustand(lokal, sync, w, t).farbe;

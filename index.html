@@ -281,7 +281,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 <script>
 "use strict";
 /* ===================== Logik ===================== (kein DOM bis „Oberfläche“; Test: node test/logik.mjs) */
-const FASSUNG = "25.12.2026 b";
+const FASSUNG = "26.12.2026 a";
 // Adresse des Cloudflare-Workers (worker/ANLEITUNG.md). Leer = alles nur auf diesem Handy.
 const WORKER_URL = "https://listen.rjtp6r9s9h.workers.dev";
 
@@ -844,7 +844,8 @@ function qrSvg(text) {
   let q;
   try {
     q = qrcode(0, "M");
-    q.addData(unescape(encodeURIComponent(text)), "Byte");
+    if (/^\d+$/.test(text)) q.addData(text, "Numeric");   // wie IKEA und Apple Wallet: 21 statt 25 Kästchen
+    else q.addData(unescape(encodeURIComponent(text)), "Byte");
     q.make();
   } catch (e) { return ""; }
   const n = q.getModuleCount(), ruhe = 4, g = n + 2 * ruhe;
