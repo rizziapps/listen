@@ -74,7 +74,7 @@ christ|christ|CHRIST seit 1863 Logo (2022).svg
 pandora|pandora|Pandora Logo 2019.svg
 deichmann|deichmann|Deichmann logo.svg
 decathlon|decathlon|Decathlon - logo (France, 2024).svg
-intersport|intersport|Intersport logo.svg
+intersport|intersport|intersport.svg
 footlocker|foot locker, footlocker|Foot Locker wordmark 1988.svg
 sportscheck|sportscheck|Sport-scheck-logo.svg
 adidas|adidas|adidas.svg

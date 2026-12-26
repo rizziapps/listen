@@ -394,7 +394,7 @@ gleich(L.strichcodeSvg("ä"), "", "nicht zeichenbar → leer");
   gleich(namen.filter(x => wer(x) !== LG.find(l => l[0].includes(x))[0][0]), [], "jeder Name findet sein eigenes Logo");
   gleich(["CACTUS", "E.Leclerc", "Delhaize", "Auchan", "Payback", "Decathlon", "LToys Lego", "L-Toys", "Parfumerie April", "Trafic", "Aldo Bei", "Aldo Bei et Fils", "Bram", "Globus", "Lindt", "IKEA Family", "LEGO", "DM"].map(wer),
     ["cactus", "leclerc", "delhaize", "auchan", "payback", "decathlon", "ltoys", "ltoys", "april", "trafic", "aldo bei", "aldo bei", "bram", "globus", "lindt", "ikea", "lego", "dm"], "Karten des Nutzers");
-  gleich(["Aldi Süd", "Aldi Nord", "Media Markt", "MediaMarkt", "H&M", "Levis", "Intermarché"].map(wer), ["aldi", "aldi nord", "media markt", "media markt", "h&m", "levis", "intermarche"], "Schreibweisen");
+  gleich(["Aldi Süd", "Aldi Nord", "Media Markt", "MediaMarkt", "H&M", "Levis", "Intermarché", "Intersport Bertrange"].map(wer), ["aldi", "aldi nord", "media markt", "media markt", "h&m", "levis", "intermarche", "intersport"], "Schreibweisen");
   gleich(["Aldo", "Admiral", "Bäckerei Martinique", "Mangold", "Coral", ""].map(wer), ["", "", "", "", "", ""], "nur ganze Wörter");
   const eigen = "data:image/jpeg;base64,AAAA";
   gleich([L.logoFuer(LG, { laden: "Cactus", logo: "-" }), L.logoFuer(LG, { laden: "Cactus", logo: eigen }), L.logoFuer(LG, { laden: "Cactus", logo: 'data:image/png;base64,"><script>' }), !!L.logoFuer(LG, { laden: "Cactus" })], ["", eigen, "", true], "keins / eigenes / Fremdes verworfen / automatisch"); }
