@@ -361,6 +361,23 @@ await C.waitForSelector("#app h1");
 await sync(C);
 ok((await namen(C)).includes("Windeln") && (await C.textContent("#toastText")).includes("Anna"), "neues Handy ist Anna, Daten da");
 
+// ---------- Rettungscode ----------
+await C.click("nav [data-tab=mehr]");
+await C.click("[data-act=rettung]");
+const rett = (await C.textContent("#blatt .code")).trim();
+ok(/^([A-Z2-9]{4}-){3}[A-Z2-9]{4}$/.test(rett), "Rettungscode in Vierergruppen: " + rett);
+if (BILDER) { await C.waitForTimeout(400); await C.screenshot({ path: BILDER + "/rettung.png" }); }
+const R = await handy("R");
+await R.goto(BASIS);
+await R.locator("#startCode").pressSequentially(rett);
+await R.click("[data-act=startLos]");
+await R.waitForSelector("#app h1");
+await sync(R);
+ok((await namen(R)).includes("Windeln") && (await R.textContent("#toastText")).includes("Anna"), "Rettungscode: neues Handy ist Anna, Daten da");
+await R.click("nav [data-tab=mehr]");
+ok((await R.textContent("[data-act=rettung]")) === "Weisen", "neues Handy kennt den Code weiter");
+if (BILDER) await R.screenshot({ path: BILDER + "/rettung-stot.png", fullPage: true });
+
 // ---------- Kundenkarte ----------
 await A.click("#blatt [data-act=blattZu]");
 await A.click("nav [data-tab=karten]");

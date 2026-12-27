@@ -3,12 +3,13 @@
 // Tabellen legt der Worker selbst an. Alle Anfragen: POST /api/<was>, Körper JSON als Text
 // (content-type text/plain → keine Vorab-Anfrage im Browser), Schlüssel des Geräts im Körper (`token`).
 
-export const FASSUNG = "2026-12-16 a";
+export const FASSUNG = "2026-12-27 a";
 const ARTEN = new Set(["liste", "artikel", "produkt", "karte", "haushalt"]);
 const MAX_FELDER = 6000;          // Zeichen je Änderung
 const MAX_EINTRAEGE = 30000;      // je Haushalt
 const EINLADUNG_MS = 48 * 3600e3;
 const GERAET_MS = 5 * 60e3;
+const RETTUNG_LAENGE = 16;
 const PUSH_DIENST = /^https:\/\/([a-z0-9-]+\.)*(push\.apple\.com|fcm\.googleapis\.com|push\.services\.mozilla\.com|notify\.windows\.com)\//;
 const PUSH_ABSENDER = "https://rizziapps.github.io/listen/";
 
@@ -21,8 +22,8 @@ const neueId = () => zufall(12);
 async function sha(text) { return b64u(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text))); }
 // Einladungscode: 8 Zeichen ohne Verwechsler (0/O, 1/I/L)
 const CODE_ZEICHEN = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-function einladungsCode() {
-  const z = crypto.getRandomValues(new Uint8Array(8));
+function einladungsCode(laenge = 8) {
+  const z = crypto.getRandomValues(new Uint8Array(laenge));
   return [...z].map(b => CODE_ZEICHEN[b % CODE_ZEICHEN.length]).join("");
 }
 function geraeteCode() { return String(crypto.getRandomValues(new Uint32Array(1))[0] % 1e6).padStart(6, "0"); }
@@ -46,6 +47,7 @@ const SCHEMA = [
   "CREATE INDEX IF NOT EXISTS nutzer_hh ON nutzer (hh)",
   "CREATE TABLE IF NOT EXISTS sitzungen (hash TEXT PRIMARY KEY, nutzer TEXT NOT NULL, seit INTEGER NOT NULL, zuletzt INTEGER NOT NULL)",
   "CREATE TABLE IF NOT EXISTS codes (code TEXT PRIMARY KEY, art TEXT NOT NULL, ziel TEXT NOT NULL, bis INTEGER NOT NULL)",
+  "CREATE TABLE IF NOT EXISTS rettung (nutzer TEXT PRIMARY KEY, hash TEXT NOT NULL, seit INTEGER NOT NULL)",
   "CREATE TABLE IF NOT EXISTS ents (hh TEXT NOT NULL, art TEXT NOT NULL, id TEXT NOT NULL, vis TEXT NOT NULL DEFAULT '', daten TEXT NOT NULL, seq INTEGER NOT NULL, PRIMARY KEY (hh, art, id))",
   "CREATE INDEX IF NOT EXISTS ents_seq ON ents (hh, seq)",
   "CREATE TABLE IF NOT EXISTS abos (endpoint TEXT PRIMARY KEY, nutzer TEXT NOT NULL, abo TEXT NOT NULL)",
@@ -336,10 +338,16 @@ export async function bearbeiten(was, body, env, jetzt = Date.now()) {
       const token = await sitzungAnlegen(db, id, jetzt);
       return { token, ...(await rahmen(db, { id, name, hh })) };
     }
-    case "verbinden": { // { code } — 6 Ziffern von einem Gerät aus dem Haushalt
+    case "verbinden": { // { code } — 6 Ziffern von einem Gerät aus dem Haushalt, oder Rettungscode (16 Zeichen, gilt dauerhaft)
       const code = codeNorm(body.code);
-      const nutzerId = await codeEinloesen(db, code, "geraet", jetzt);
-      await db.prepare("DELETE FROM codes WHERE code = ?1").bind(code).run();
+      let nutzerId;
+      if (code.length === RETTUNG_LAENGE) {
+        nutzerId = (await db.prepare("SELECT nutzer FROM rettung WHERE hash = ?1").bind(await sha(code)).first())?.nutzer;
+        if (!nutzerId) throw new Fehler("code_unbekannt");
+      } else {
+        nutzerId = await codeEinloesen(db, code, "geraet", jetzt);
+        await db.prepare("DELETE FROM codes WHERE code = ?1").bind(code).run();
+      }
       const n = await db.prepare("SELECT id, name, hh FROM nutzer WHERE id = ?1").bind(nutzerId).first();
       if (!n) throw new Fehler("code_unbekannt");
       const token = await sitzungAnlegen(db, n.id, jetzt);
@@ -370,6 +378,11 @@ export async function bearbeiten(was, body, env, jetzt = Date.now()) {
         if (r.meta?.changes) return { code, bis: jetzt + GERAET_MS };
       }
       throw new Fehler("nochmal", 503);
+    }
+    case "rettung": { // neuer Rettungscode für mich, der alte gilt dann nicht mehr; in der Datenbank nur die Prüfsumme
+      const code = einladungsCode(RETTUNG_LAENGE);
+      await db.prepare("INSERT INTO rettung (nutzer, hash, seit) VALUES (?1, ?2, ?3) ON CONFLICT (nutzer) DO UPDATE SET hash = ?2, seit = ?3").bind(ich.id, await sha(code), jetzt).run();
+      return { code };
     }
     case "beitreten": { // { code } — in einen anderen Haushalt wechseln
       const hh = await codeEinloesen(db, codeNorm(body.code), "einladung", jetzt);
@@ -410,6 +423,7 @@ export async function bearbeiten(was, body, env, jetzt = Date.now()) {
       await db.prepare("DELETE FROM sitzungen WHERE nutzer = ?1").bind(ich.id).run();
       await db.prepare("DELETE FROM abos WHERE nutzer = ?1").bind(ich.id).run();
       await db.prepare("DELETE FROM codes WHERE art = 'geraet' AND ziel = ?1").bind(ich.id).run();
+      await db.prepare("DELETE FROM rettung WHERE nutzer = ?1").bind(ich.id).run();
       await db.prepare("DELETE FROM nutzer WHERE id = ?1").bind(ich.id).run();
       await aufraeumen(db, ich.hh);
       return { geloescht: true };

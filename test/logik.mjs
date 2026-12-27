@@ -253,7 +253,7 @@ let wirft = false; try { L.sicherungEinspielen(D2, { app: "x" }, JETZT); } catch
 ok(wirft, "fremde Datei abgelehnt");
 
 // --- Kleinkram ---
-gleich([L.codeArt("123 456"), L.codeArt("k7qm-2xpa"), L.codeArt("12"), L.codeArt("")], ["geraet", "einladung", "falsch", ""], "Codeart");
+gleich([L.codeArt("123 456"), L.codeArt("k7qm-2xpa"), L.codeArt("12"), L.codeArt(""), L.codeArt("abcd-efgh-jkmn-pqrs")], ["geraet", "einladung", "falsch", "", "rettung"], "Codeart");
 gleich(L.offAbteilung(["en:dairies", "en:cheeses"]), "milch", "OFF Käse");
 gleich(L.offAbteilung(["en:beverages", "en:sodas"]), "getraenke", "OFF Getränk");
 gleich(L.offAbteilung(["en:frozen-foods", "en:pizzas"]), "tk", "OFF TK zuerst");

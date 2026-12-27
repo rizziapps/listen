@@ -133,6 +133,23 @@ T += 6 * 60e3;
 await wirft(api("verbinden", { code: g2.code }), "code_abgelaufen", "Gerätecode nach 5 min");
 await wirft(api("geraet", { token: L, fuer: "fremd" }), "fremd", "Gerätecode nur für Mitglieder");
 
+// --- Rettungscode ---
+const ret = (await api("rettung", { token: L })).code;
+ok(/^[A-Z2-9]{16}$/.test(ret), "Rettungscode 16 Zeichen");
+T += 400 * 86400e3;
+for (const c of [ret, ret.toLowerCase().match(/.{4}/g).join("-")]) gleich((await api("verbinden", { code: c })).ich.id, laurent.ich.id, "Rettungscode gilt dauerhaft und mehrmals");
+r = await api("abgleich", { token: (await api("verbinden", { code: ret })).token, seit: 0 });
+ok(r.eintraege.some(e => e.id === "priv" && !e.weg), "Rettungscode holt auch die private Liste");
+const ret2 = (await api("rettung", { token: L })).code;
+await wirft(api("verbinden", { code: ret }), "code_unbekannt", "alter Rettungscode ungültig");
+gleich((await api("verbinden", { code: ret2 })).ich.id, laurent.ich.id, "neuer Rettungscode gilt");
+await wirft(api("verbinden", { code: "A".repeat(16) }), "code_unbekannt", "falscher Rettungscode");
+await wirft(api("rettung", { token: "x".repeat(43) }), "anmelden", "Rettungscode nur angemeldet");
+const weg = await api("start", { name: "Weg" }), wegCode = (await api("rettung", { token: weg.token })).code;
+await api("loeschen", { token: weg.token });
+await wirft(api("verbinden", { code: wegCode }), "code_unbekannt", "nach Konto löschen gilt der Code nicht mehr");
+T -= 400 * 86400e3;
+
 // --- Beitreten mit Umzug ---
 const tom = await api("start", { name: "Tom" });
 await api("abgleich", { token: tom.token, aenderungen: [

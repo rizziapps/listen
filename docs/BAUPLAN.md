@@ -26,7 +26,7 @@ Namen anmelden?“). Name allein wäre unsicher (Namen sind nicht geheim), darum
   alle gleich, wer anlegt, kann entfernen. Austreten: private Listen gehen mit. Konto löschen mit klarer Ansage.
 - **Neues/gelöschtes Handy**: ein Mitglied tippt „Handy für Laurent verbinden“ → 6-stelliger Code (5 min)
   → auf dem neuen Gerät eingeben, **alles** wieder da (auch private Listen).
-- **Kein Rettungscode** (vom Nutzer, 16.12.2026: „Es ist eine Einkaufsliste … keine Atomcodes“).
+- **Rettungscode seit 27.12.2026** (vom Nutzer gewünscht; am 16.12. noch abgelehnt: „Es ist eine Einkaufsliste … keine Atomcodes“).
   **Privat heißt nur: die anderen sehen die Liste nicht in ihrer App** — kein Schutz gegen Familienmitglieder.
   Alle Handys auf einmal weg: Sicherung als Datei (Einstellungen).
 - Hinweis beim ersten Öffnen: in Safari löscht iOS den Speicher nach 7 Tagen ohne Besuch → App auf den

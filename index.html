@@ -244,7 +244,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
   <div class="etikett">Wéi heeschs du?</div>
   <input id="startName" class="textfeld" autocomplete="given-name" maxlength="40" placeholder="Virnumm">
   <div class="etikett">Code (nëmmen, wann s du ee kritt hues)</div>
-  <input id="startCode" class="textfeld" autocomplete="off" autocapitalize="characters" maxlength="12" placeholder="z. B. K7QM-2XPA oder 6 Zifferen">
+  <input id="startCode" class="textfeld" autocomplete="off" autocapitalize="characters" maxlength="24" placeholder="Invitatioun, 6 Zifferen oder Rettungscode">
   <div class="status" style="margin-top:6px">Invitatioun an de Stot: 8 Zeechen. Neien Handy: 6 Ziffere vun engem aneren Handy am Stot (Stot → „Handy verbannen“).</div>
   <div style="margin-top:18px"><button class="knopf" data-act="startLos">Lass geet et!</button></div>
   <div id="startFehler" class="hinweis versteckt"></div>
@@ -281,7 +281,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 <script>
 "use strict";
 /* ===================== Logik ===================== (kein DOM bis „Oberfläche“; Test: node test/logik.mjs) */
-const FASSUNG = "27.12.2026 b";
+const FASSUNG = "27.12.2026 c";
 // Adresse des Cloudflare-Workers (worker/ANLEITUNG.md). Leer = alles nur auf diesem Handy.
 const WORKER_URL = "https://listen.rjtp6r9s9h.workers.dev";
 
@@ -942,6 +942,7 @@ function codeArt(code) {
   if (!c) return "";
   if (/^\d{6}$/.test(c)) return "geraet";
   if (c.length === 8) return "einladung";
+  if (c.length === 16) return "rettung";
   return "falsch";
 }
 // Kundenkarten (vom Nutzer, 17.12.2026): eigene Farbe (`farbe`) und eigene Reihenfolge (`pos`). Ohne Farbe die bisherige
@@ -1014,7 +1015,7 @@ function laden() {
 function speichern() {
   try {
     localStorage.setItem(SPEICHER, JSON.stringify({ token: TOKEN, D }));
-    localStorage.setItem(SPEICHER + "_e", JSON.stringify({ aus: E.aus, offen: E.offen, ziel: E.ziel, push: E.push }));
+    localStorage.setItem(SPEICHER + "_e", JSON.stringify({ aus: E.aus, offen: E.offen, ziel: E.ziel, push: E.push, rettung: E.rettung }));
   } catch (x) { meldung("Späicher voll — maach wannechgelift eng Sécherung."); }
 }
 const istApp = () => window.navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
@@ -1390,6 +1391,7 @@ function renderMehr() {
       <div class="ezeile"><div class="text">Dem Stot en aneren Numm ginn</div><button class="lknopf" data-act="haushaltName">Änneren</button></div></div>
       <div class="status" style="margin-top:6px">„Handy verbannen“ = neien oder zweeten Handy (oder Safari ↔ Home-Screen) fir dës Persoun: 6 Zifferen, 5 Minutte gëlteg. Alles ass duerno do, och déi privat Lëschten.</div>`;
     h += `<h2>Ech</h2><div class="einst"><div class="ezeile"><div class="text">Numm: <b>${esc(ich.name)}</b></div><button class="lknopf" data-act="meinName">Änneren</button></div>
+      <div class="ezeile"><div class="text">Rettungscode<div class="sub">Domat kriss du alles zeréck, och wann däin Handy ewech ass.</div></div><button class="lknopf" data-act="rettung">${E.rettung ? "Weisen" : "Code maachen"}</button></div>
       <div class="ezeile"><div class="text">An en anere Stot goen</div><button class="lknopf" data-act="beitreten">Code aginn</button></div>
       ${(D.mitglieder || []).length > 1 ? `<div class="ezeile"><div class="text">Aus dem Stot erausgoen<div class="sub">Deng privat Lëschten hëls du mat.</div></div><button class="lknopf rot" data-act="verlassen">Erausgoen</button></div>` : ""}</div>`;
     h += `<h2>Matdeelungen</h2><div class="einst">${pushHtml()}</div>`;
@@ -1809,18 +1811,20 @@ function zeigeStartFehler(t) { const f = $("#startFehler"); f.textContent = t; f
 async function startLos() {
   const name = $("#startName").value.trim(), code = $("#startCode").value.trim();
   const ca = codeArt(code);
-  if (ca === "falsch") { zeigeStartFehler("De Code huet 8 Zeechen (Invitatioun) oder 6 Zifferen (Handy verbannen)."); return; }
-  if (ca !== "geraet" && !name) { zeigeStartFehler("Tipp wannechgelift däi Virnumm an."); return; }
+  if (ca === "falsch") { zeigeStartFehler("De Code huet 8 Zeechen (Invitatioun), 6 Zifferen (Handy verbannen) oder 16 Zeechen (Rettungscode)."); return; }
+  const zurueck = ca === "geraet" || ca === "rettung";
+  if (!zurueck && !name) { zeigeStartFehler("Tipp wannechgelift däi Virnumm an."); return; }
   zeigeStartFehler("");
   try {
-    const r = ca === "geraet" ? await api("verbinden", { code }) : await api("start", { name, code });
+    const r = zurueck ? await api("verbinden", { code }) : await api("start", { name, code });
     TOKEN = r.token; D = leererStand(); D.ich = r.ich; D.haushalt = r.haushalt; D.mitglieder = r.mitglieder;
+    E.rettung = ca === "rettung" ? code.toUpperCase().replace(/[^A-Z0-9]/g, "") : "";
     speichern();
     document.body.classList.remove("startseite");
     history.replaceState(null, "", location.pathname);
     render();
     await abgleichen();
-    if (ca === "geraet") meldung("Verbonnen — moien " + r.ich.name + "!");
+    if (zurueck) meldung("Verbonnen — moien " + r.ich.name + "!");
   } catch (e) { zeigeStartFehler(fehlerText(e)); }
 }
 async function haushaltWechsel(fn) {
@@ -2005,6 +2009,20 @@ const AKTION = {
         <div class="reihe"><button class="knopf zwei" data-act="blattZu">Zoumaachen</button></div>`, "code", null, null);
     } catch (e) { meldung(fehlerText(e)); }
   },
+  // Rettungscode (vom Nutzer, 27.12.2026): zeigt nur das Handy, das ihn gemacht oder damit angemeldet hat — der Server kennt nur die Prüfsumme
+  async rettung() {
+    if (!E.rettung && !await AKTION.rettungNeu()) return;
+    const c = E.rettung.match(/.{4}/g).join("-");
+    blattOeffnen(`<div class="etikett">Däi Rettungscode</div><div class="code" style="font-size:22px;letter-spacing:.03em;white-space:nowrap">${esc(c)}</div>
+      <div class="status">Neit Handy: App opmaachen, dëse Code aginn, alles ass erëm do. Schreif en op, awer net nëmmen op dësem Handy. E gëllt nëmme fir dech a fir dës App.</div>
+      <div class="reihe"><button class="knopf" data-act="rettungKopie">Code kopéieren</button></div><div class="reihe"><button class="knopf zwei" data-act="rettungErsetzen">Neie Code maachen</button></div><div class="reihe"><button class="knopf zwei" data-act="blattZu">Zoumaachen</button></div>`, "code", null, null);
+  },
+  async rettungNeu() {
+    try { E.rettung = (await api("rettung")).code; speichern(); render(); return true; }
+    catch (e) { meldung(e.code === "unbekannt" ? "De Server kennt dat nach net: de Worker muss nei agefüügt ginn." : fehlerText(e)); return false; }
+  },
+  async rettungErsetzen() { if (confirm("Neie Rettungscode maachen? Deen ale gëllt dann net méi.") && await AKTION.rettungNeu()) AKTION.rettung(); },
+  async rettungKopie() { try { await navigator.clipboard.writeText(E.rettung.match(/.{4}/g).join("-")); meldung("Code kopéiert."); } catch (e) { meldung("Kopéieren ass net gaangen, schreif en of."); } },
   async einladen() {
     try {
       const r = await api("einladen");
@@ -2085,7 +2103,7 @@ const AKTION = {
     if (!confirm("Kont wierklech läschen? Deng privat Lëschten a Kaarte sinn dann ewech.")) return;
     if ((prompt("Tipp „LÄSCHEN“ an, fir sécher ze goen:") || "").trim().toUpperCase() !== "LÄSCHEN") return;
     try { await api("loeschen"); } catch (e) { meldung(fehlerText(e)); return; }
-    TOKEN = ""; D = leererStand(); speichern(); document.body.classList.add("startseite");
+    TOKEN = ""; E.rettung = ""; D = leererStand(); speichern(); document.body.classList.add("startseite");
   },
   pushAn() { pushAn(); },
   pushAus() { pushAus(); },
