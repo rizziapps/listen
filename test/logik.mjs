@@ -14,7 +14,7 @@ const ctx = { window: {}, crypto: globalThis.crypto, btoa, atob, Intl, console }
 vm.createContext(ctx);
 vm.runInContext(readFileSync(new URL("../vendor/qrcode.js", import.meta.url), "utf8"), ctx);
 vm.runInContext(readFileSync(new URL("../katalog.js", import.meta.url), "utf8"), ctx);
-vm.runInContext(code + "\n;globalThis.__L = { logoSuche, logoFuer, norm, katalogBauen, katalogTreffer, produktSchluessel, abteilung, parseEingabe, parseMenge, mengePlus, mengeEinheit, leererStand, mischen, lokalAendern, antwortAnwenden, einkaufsAnsicht, fertigPlan, eintragPlan, vorschlaege, oftGekauft, sicherungBauen, sicherungEinspielen, ean13Muster, ean8Muster, code128Muster, eanGueltig, kartenFormat, strichcodeSvg, offAbteilung, istDringend, tagPlus, tagVon, codeArt, C128, ABTEILUNGEN, ABT_ICO, symbol, FERTIGE, LISTENARTEN, merkEintrag, fertigeAnlegen, fertigeUmstellen, fertigeText, scanGueltig, katalogAusProdukt, offName, SCAN_FORMATE, kartenSortiert, karteVerschieben, FARBEN, karteFormatAusScan, syncZustand, zeilenText, FARBWAHL, schriftAuf, kontrastWeiss, LISTEN_ICO, listenIco, einEmoji };", ctx);
+vm.runInContext(code + "\n;globalThis.__L = { vorlageLaden, logoSuche, logoFuer, norm, katalogBauen, katalogTreffer, produktSchluessel, abteilung, parseEingabe, parseMenge, mengePlus, mengeEinheit, leererStand, mischen, lokalAendern, antwortAnwenden, einkaufsAnsicht, fertigPlan, eintragPlan, vorschlaege, oftGekauft, sicherungBauen, sicherungEinspielen, ean13Muster, ean8Muster, code128Muster, eanGueltig, kartenFormat, strichcodeSvg, offAbteilung, istDringend, tagPlus, tagVon, codeArt, C128, ABTEILUNGEN, ABT_ICO, symbol, FERTIGE, LISTENARTEN, merkEintrag, fertigeAnlegen, fertigeUmstellen, fertigeText, scanGueltig, katalogAusProdukt, offName, SCAN_FORMATE, kartenSortiert, karteVerschieben, FARBEN, karteFormatAusScan, syncZustand, zeilenText, FARBWAHL, schriftAuf, kontrastWeiss, LISTEN_ICO, listenIco, einEmoji };", ctx);
 const L = ctx.__L;
 
 let fehler = 0, n = 0;
@@ -384,6 +384,12 @@ gleich(L.strichcodeSvg("ä"), "", "nicht zeichenbar → leer");
   gleich(reihe(), "Cactus,DM,Delhaize,Aldi", "neue Karte hinten");
   L.lokalAendern(Dk, "karte", "k1", { farbe: "#16A34A" }, 4);
   gleich(L.kartenSortiert(Dk).find(k => k.id === "k1").farbeZeigen, "#16A34A", "eigene Farbe"); }
+
+// Geschäft in Vorlagen (vom Nutzer, 27.12.2026): eigenes vor gemerktem
+{ const Dv = L.leererStand(), a = { p: "x:keis", laden: "" };
+  gleich(L.vorlageLaden(Dv, a), "", "nichts gemerkt");
+  L.lokalAendern(Dv, "produkt", "x:keis", { name: "Kéis", laden: "Aldi" }, 5);
+  gleich([L.vorlageLaden(Dv, a), L.vorlageLaden(Dv, { ...a, laden: "Cactus" })], ["Aldi", "Cactus"], "gemerktes, eigenes"); }
 
 // Logos der Kundenkarten (vom Nutzer, 25.12.2026)
 { vm.runInContext(readFileSync(new URL("../logos.js", import.meta.url), "utf8"), ctx);

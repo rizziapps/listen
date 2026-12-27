@@ -174,3 +174,6 @@ mit `open` löst auch `toggle` aus; der Zeitpunkt wird dann nicht neu gesetzt. A
   Neue Logos: Zeile in `tools/logos.txt` (Kürzel|Namen|Datei auf Wikimedia Commons), Datei nach `<Ordner>/<Kürzel>.<Endung>`, dann
   `node tools/logos.mjs <Ordner>`, Tafel ansehen, `SPEICHER` in `sw.js` hochzählen. Nicht von Commons: Trafic, LToys, April, Aldo Bei (eigene Webseite), Bram (concorde.lu), Intersport (intersport.se), Alnatura, C&A, Douglas, Fielmann, Deichmann, Lindt, Globus = **Globus Baumarkt** (vom Nutzer) (eigene Webseiten),
   Einträge mit Datei `<Kürzel>.svg` (Leclerc, Payback, Rewe, Edeka, Rossmann, Carrefour … aus Simple Icons, in Markenfarbe). Wikimedia bremst nach rund 40 Abrufen (429, 10 min) — `Retry-After` einhalten. Marken gehören ihren Inhabern; meldet sich einer, Zeile raus.
+- **Geschäft in Vorlagen** (vom Nutzer, 27.12.2026, Fassung b): „Wou kafen?“ auch im Blatt und in der Schnellleiste einer Vorlage, unter dem Artikel steht „bei …“.
+  `vorlageLaden` = dort gewählt, sonst fürs Produkt gemerkt; geht beim Übernehmen mit (`vorlageRein`, `inEinkauf`, dort jetzt auch die Notiz).
+  Wählen merkt sich das Geschäft wie im Einkauf für das Produkt. Eile und Datum gibt es in Vorlagen bewusst nicht.

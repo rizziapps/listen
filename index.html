@@ -281,7 +281,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 <script>
 "use strict";
 /* ===================== Logik ===================== (kein DOM bis „Oberfläche“; Test: node test/logik.mjs) */
-const FASSUNG = "27.12.2026 a";
+const FASSUNG = "27.12.2026 b";
 // Adresse des Cloudflare-Workers (worker/ANLEITUNG.md). Leer = alles nur auf diesem Handy.
 const WORKER_URL = "https://listen.rjtp6r9s9h.workers.dev";
 
@@ -678,6 +678,12 @@ function eintragPlan(D, K, text, listeId, jetzt, trotzdem, quer) {
     offen.set(p, { id, name, menge, liste: listeId });
   }
   return { neu, doppelt };
+}
+// Geschäft eines Vorlagen-Artikels (vom Nutzer, 27.12.2026): das dort gewählte, sonst das für dieses Produkt gemerkte —
+// genau das bekommt er auch beim Übernehmen in den Einkauf.
+function vorlageLaden(D, a) {
+  const prod = produkte(D)[a.p];
+  return a.laden || (lebt(prod) && prod.laden) || "";
 }
 // Lose Schreibweise nur fürs Suchen (vom Nutzer, 16.12.2026: „jogurt“ fand kein Trinkjoghurt): h zählt nicht, y = j.
 const lose = n => n.replace(/h/g, "").replace(/y/g, "j");
@@ -1262,9 +1268,10 @@ function schnellHtml() {
     const mitEinheit = art === "einkauf" || art === "vorlage";
     h += `<div class="chips"><span class="mengeklein"><button data-act="menge" data-id="${id}" data-w="-1" aria-label="manner">−</button><span>${esc(a.menge || "1")}</span><button data-act="menge" data-id="${id}" data-w="1" aria-label="méi">+</button></span>${(mitEinheit ? ["Stk", "g", "kg", "l", "Pak"] : []).map(u => `<button class="chip ${einheit(u) ? "an" : ""}" data-act="einheit" data-id="${id}" data-w="${u}">${u}</button>`).join("")}</div>`;
   }
-  if (art === "einkauf") {
-    h += `<div class="chips">${[["", "egal"], ...laedenVon(D).map(x => [x, x])].map(([w, t]) => `<button class="chip ${(a.laden || "") === w ? "an" : ""}" data-act="laden" data-id="${id}" data-w="${esc(w)}">${w ? esc(t) : "Geschäft: egal"}</button>`).join("")}</div>`;
-    h += `<div class="chips">${[["normal", "normal"], ["dringend", "dréngend"], ["irgendwann", "bei Geleeënheet"]].map(([w, t]) => `<button class="chip ${(a.eile || "normal") === w ? (w === "dringend" ? "an rotchip" : "an") : ""}" data-act="eile" data-id="${id}" data-w="${w}">${t}</button>`).join("")}</div>`;
+  if (art === "einkauf" || art === "vorlage") {
+    const ladenJetzt = art === "vorlage" ? vorlageLaden(D, a) : a.laden || "";
+    h += `<div class="chips">${[["", "egal"], ...laedenVon(D).map(x => [x, x])].map(([w, t]) => `<button class="chip ${ladenJetzt === w ? "an" : ""}" data-act="laden" data-id="${id}" data-w="${esc(w)}">${w ? esc(t) : "Geschäft: egal"}</button>`).join("")}</div>`;
+    if (art === "einkauf") h += `<div class="chips">${[["normal", "normal"], ["dringend", "dréngend"], ["irgendwann", "bei Geleeënheet"]].map(([w, t]) => `<button class="chip ${(a.eile || "normal") === w ? (w === "dringend" ? "an rotchip" : "an") : ""}" data-act="eile" data-id="${id}" data-w="${w}">${t}</button>`).join("")}</div>`;
   }
   return h + `</div>`;
 }
@@ -1343,7 +1350,7 @@ function renderListe() {
     if (items.length) h += `<div class="reihe"><button class="knopf zwei" data-act="packNeu">↺ Nei ufänken</button></div>`;
     $("#unten").classList.add("versteckt");
   } else if (art === "vorlage") {
-    h += sort(items).map(a => `<div class="zeile ${VORLAGE_WAHL.has(a.id) ? "weg" : ""}" data-act="artikel" data-id="${esc(a.id)}"><button class="haken" data-act="vorlageWahl" data-id="${esc(a.id)}"></button><span class="ico" aria-hidden="true">${symbol(K, produkte(D), a.name, a.p)}</span><div class="text"><div class="name" style="text-decoration:none;color:var(--t)">${esc(a.name)}</div>${a.notiz ? `<div class="sub">${esc(a.notiz)}</div>` : ""}</div>${a.menge ? `<span class="menge">${esc(a.menge)}</span>` : ""}</div>`).join("");
+    h += sort(items).map(a => `<div class="zeile ${VORLAGE_WAHL.has(a.id) ? "weg" : ""}" data-act="artikel" data-id="${esc(a.id)}"><button class="haken" data-act="vorlageWahl" data-id="${esc(a.id)}"></button><span class="ico" aria-hidden="true">${symbol(K, produkte(D), a.name, a.p)}</span><div class="text"><div class="name" style="text-decoration:none;color:var(--t)">${esc(a.name)}</div>${a.notiz ? `<div class="sub">${esc(a.notiz)}</div>` : ""}${vorlageLaden(D, a) ? `<div class="sub"><span class="tag">bei ${esc(vorlageLaden(D, a))}</span></div>` : ""}</div>${a.menge ? `<span class="menge">${esc(a.menge)}</span>` : ""}</div>`).join("");
     if (items.length) h += `<div class="status" style="margin-top:10px">Tipp un, wat gebraucht gëtt, dann ënnen an den Akaf.</div><div class="reihe"><button class="knopf zwei" data-act="vorlageAlle">Alles auswielen</button></div>`;
     untenFertig(VORLAGE_WAHL.size, "vorlageRein", `${VORLAGE_WAHL.size} an den Akaf`);
   } else {
@@ -1459,9 +1466,9 @@ function artikelBlatt(id) {
       <div class="etikett">Adress</div><input id="bAdresse" class="textfeld" value="${esc(a.adresse || "")}" autocomplete="off">
       <div class="etikett">Link</div><input id="bLink" class="textfeld" type="url" inputmode="url" value="${esc(a.link || "")}" autocomplete="off" autocapitalize="off">`;
   }
+  if (art === "einkauf" || art === "vorlage") h += `<div class="etikett">Wou kafen?</div><div class="wrapchips" id="bLaden"></div><div class="status" style="margin-top:4px">D'App mierkt sech d'Geschäft fir dëse Produit.</div>`;
   if (art === "einkauf") {
-    h += `<div class="etikett">Wou kafen?</div><div class="wrapchips" id="bLaden"></div><div class="status" style="margin-top:4px">D'App mierkt sech d'Geschäft fir dëse Produit.</div>
-      <div class="etikett">Wéi presséiert?</div><div class="wrapchips" id="bEile"></div>
+    h += `<div class="etikett">Wéi presséiert?</div><div class="wrapchips" id="bEile"></div>
       <div class="etikett">Gebraucht bis (optionell)</div><input id="bBis" class="textfeld" type="date" value="${esc(a.bis || "")}"><div class="status" style="margin-top:4px">Vum Dag virdrun u steet et bei Dréngend.</div>
       <div id="bMelden"></div>`;
   }
@@ -1494,7 +1501,7 @@ function artikelBlattChips(id) {
   const mengeFeld = $("#bMenge");
   if (mengeFeld && document.activeElement !== mengeFeld && mengeFeld.value !== (a.menge || "")) mengeFeld.value = a.menge || "";
   set("#bEinheit", EINHEITEN.map(u => `<button class="chip ${String(a.menge || "").endsWith(" " + u) || (u === "Stk" && /^\d+([.,]\d+)?$/.test(a.menge || "")) ? "an" : ""}" data-act="einheit" data-w="${u}">${u}</button>`).join(""));
-  set("#bLaden", chipsHtml([["", "egal"], ...laedenVon(D).map(x => [x, x])], a.laden || "", "laden") + `<button class="chip" data-act="ladenNeu">＋</button>`);
+  set("#bLaden", chipsHtml([["", "egal"], ...laedenVon(D).map(x => [x, x])], (D.ents.liste[a.liste] || {}).art === "vorlage" ? vorlageLaden(D, a) : a.laden || "", "laden") + `<button class="chip" data-act="ladenNeu">＋</button>`);
   set("#bEile", chipsHtml([["normal", "normal"], ["dringend", "dréngend"], ["irgendwann", "bei Geleeënheet"]], a.eile || "normal", "eile"));
   set("#bMelden", a.eile === "dringend" && !LOKAL && (D.mitglieder || []).length > 1 ? `<div class="reihe"><button class="knopf zwei" data-act="dringendMelden">🔔 Deenen anere Bescheed soen</button></div>` : "");
 }
@@ -1903,8 +1910,9 @@ const AKTION = {
   inEinkauf() {
     const a = D.ents.artikel[BLATT.id];
     blattZu();
-    const vorher = E.tab; E.tab = "einkaufen";
+    const vorher = E.tab, davor = ZULETZT; E.tab = "einkaufen";
     eintragen((a.menge ? a.menge + " " : "") + a.name);
+    if (ZULETZT !== davor && (a.laden || a.notiz)) aendern("artikel", ZULETZT, { ...(a.laden ? { laden: a.laden } : {}), ...(a.notiz ? { notiz: a.notiz } : {}) });
     E.tab = vorher; render();
     meldung(a.name + " → Akaf");
   },
@@ -1950,7 +1958,7 @@ const AKTION = {
     for (const a of [...VORLAGE_WAHL].map(id => D.ents.artikel[id]).filter(lebt)) {
       const plan = eintragPlan(D, K, (a.menge ? a.menge + " " : "") + a.name.replace(/[,;]/g, " "), "haupt", jetzt, false, true);
       schon += plan.doppelt.length;
-      for (const x of plan.neu) { lokalAendern(D, "artikel", x.id, { ...x.felder, name: a.name, ...(a.notiz ? { notiz: a.notiz } : {}) }, jetzt); n++; }
+      for (const x of plan.neu) { lokalAendern(D, "artikel", x.id, { ...x.felder, name: a.name, laden: vorlageLaden(D, a), ...(a.notiz ? { notiz: a.notiz } : {}) }, jetzt); n++; }
     }
     speichern(); baldAbgleichen();
     meldung(`${n} an den Akaf${schon ? ` · ${schon} ${schon === 1 ? "stoung" : "stoungen"} schonn drop` : ""}`);

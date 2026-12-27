@@ -252,10 +252,19 @@ await A.click("#koerper .zeile:has-text('Kéis') .name");
 await A.locator("#bNotiz").pressSequentially("Tranchen");
 await A.click("#blatt .blattkopf [data-act=blattZu]");
 ok((await A.textContent("#koerper .zeile:has-text('Kéis')")).includes("Tranchen"), "Vorlage zeigt die Notiz");
+// Geschäft in der Vorlage wählen (vom Nutzer, 27.12.2026)
+await A.click("#koerper .zeile:has-text('Kéis') .name");
+ok(await A.locator("#bLaden .chip").count() > 2 && await A.locator("#bEile").count() === 0, "Vorlage: Geschäft wählbar, Eile nicht");
+const vLaden = await A.locator("#bLaden .chip[data-act=laden]:not([data-w=''])").first().getAttribute("data-w");
+await A.click(`#bLaden [data-w="${vLaden}"]`);
+ok(await A.locator(`#bLaden .chip.an[data-w="${vLaden}"]`).count() === 1, "Vorlage: gewähltes Geschäft markiert");
+await A.click("#blatt .blattkopf [data-act=blattZu]");
+ok((await A.textContent("#koerper .zeile:has-text('Kéis')")).includes("bei " + vLaden), "Vorlage zeigt das Geschäft");
 await A.click("#koerper .zeile:has-text('Kéis') [data-act=vorlageWahl]");
 await A.click("#unten [data-act=vorlageRein]");
 await A.click("nav [data-tab=einkaufen]");
 ok((await A.textContent("#koerper .zeile:has-text('Kéis')")).includes("Tranchen"), "Notiz mit in den Einkauf");
+ok(await A.evaluate(l => Object.values(D.ents.artikel).some(a => lebt(a) && a.liste === "haupt" && a.name.includes("Kéis") && a.laden === l), vLaden), "Geschäft mit in den Einkauf");
 await A.click("nav [data-tab=listen]");
 // Nochmal über „Neue Liste“ (z. B. nach dem Löschen): eigener Name
 await A.click("[data-act=listeNeu]");
