@@ -32,7 +32,7 @@ Host in der Umgebung freigegeben. Der Browsertest setzt `WORKER_URL` immer selbs
 
 - **Server**: alles über `POST /api/<was>`, Körper JSON als `text/plain` (keine CORS-Vorabfrage), Token im Körper.
   Anmelden nur mit Name → langer Token (in D1 nur SHA-256). Einladung 8 Zeichen/48 h, Handy verbinden 6 Ziffern/5 min/einmal.
-  **Rettungscode** je Person (vom Nutzer, 27.12.2026, Fassung c, Worker „2026-12-27 a“ — neu einfügen nötig): Aktion `rettung`, Tabelle `rettung`
+  **Rettungscode** je Person (vom Nutzer, 27.12.2026, Fassung c, Worker „2026-12-27 a“, vom Nutzer eingefügt und gegen den echten Server geprüft): Aktion `rettung`, Tabelle `rettung`
   (nur Prüfsumme), 16 Zeichen, dauerhaft, neuer macht den alten ungültig; einlösen über `verbinden`. Klartext nur auf dem Handy (`E.rettung`), Reiter Stot.
   Daten generisch in `ents(hh, art, id, vis, daten JSON, seq)`, Arten `liste|artikel|produkt|karte|haushalt`.
   `vis` = '' (Haushalt) oder Nutzer-id (privat); Artikel erben `vis` ihrer Liste, Server rechnet es, Umschalten zieht die Artikel mit.
