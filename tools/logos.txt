@@ -105,7 +105,7 @@ mcdonalds|mcdonalds, mcdonald's, mc donalds|mcdonalds.svg
 burgerking|burger king|Burger King 2020.svg
 nespresso|nespresso|Nespresso logo (monogram + wordmark).svg
 tchibo|tchibo|Tchibo Logo Kachel Ohne Schutzzone 2017.svg
-lindt|lindt|Lindt sprungli textlogo.png
+lindt|lindt|lindt.png
 fressnapf|fressnapf, maxi zoo|Fressnapf Logo 2023.svg
 fielmann|fielmann|fielmann.svg
 apollo|apollo|Apollo-Optik Logo.svg
