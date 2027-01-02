@@ -282,7 +282,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 <script>
 "use strict";
 /* ===================== Logik ===================== (kein DOM bis „Oberfläche“; Test: node test/logik.mjs) */
-const FASSUNG = "02.01.2027 a";
+const FASSUNG = "02.01.2027 b";
 // Adresse des Cloudflare-Workers (worker/ANLEITUNG.md). Leer = alles nur auf diesem Handy.
 const WORKER_URL = "https://listen.rjtp6r9s9h.workers.dev";
 
@@ -599,6 +599,14 @@ function fertigPlan(D, aus, jetzt, nurListe, opt = {}) {
 // Listen aus der Rezepte-App (vom Nutzer, 02.01.2027): je Rezept eine eigene Liste mit `rezept` (id des Rezepts). Recipes kennt den
 // Katalog nicht, darum trägt diese App Produkt und gemerktes Geschäft nach (beide Handys rechnen dasselbe). Ist alles
 // weggeräumt oder gelöscht, verschwindet die Liste von selbst: nach „Fäerdeg“ sofort, sonst erst nach 1 min (Réckgängeg).
+// Zutat auf Luxemburgisch (vom Nutzer, 02.01.2027). Unbekanntes bleibt, wie es im Rezept steht — ebenso, was auf Luxemburgisch
+// etwas anderes meinen könnte („Paprikapulver“ hieße sonst „Paprika“ wie das Gemüse). Das Original steht in `rezeptName`.
+function rezeptNameLb(K, name) {
+  const e = katalogTreffer(K, name);
+  if (!e) return name;
+  const lb = anzeigeName(K, e.id, name).name, zurueck = katalogTreffer(K, lb);
+  return zurueck && zurueck.id === e.id ? lb : name;
+}
 function rezeptPflege(D, K, jetzt, sofort) {
   const aend = [], weg = [], je = new Map();
   for (const [id, l] of Object.entries(D.ents.liste)) if (lebt(l) && l.rezept) je.set(id, []);
@@ -607,7 +615,7 @@ function rezeptPflege(D, K, jetzt, sofort) {
   for (const [lid, as] of je) {
     for (const [id, a] of as) if (lebt(a) && !a.p && a.name) {
       const p = produktSchluessel(K, a.name), prod = produkte(D)[p];
-      aend.push(["artikel", id, { p, ...(!a.laden && lebt(prod) && prod.laden ? { laden: prod.laden } : {}) }]);
+      aend.push(["artikel", id, { p, name: rezeptNameLb(K, a.name), rezeptName: a.name, ...(!a.laden && lebt(prod) && prod.laden ? { laden: prod.laden } : {}) }]);
     }
     const zeit = a => Math.max((a._t && a._t.geloescht) || 0, a.geraeumt || 0);
     if (!as.length || as.some(([, a]) => lebt(a) && !a.geraeumt) || (!sofort && as.some(([, a]) => zeit(a) > jetzt - 60e3))) continue;

@@ -53,7 +53,8 @@ Host in der Umgebung freigegeben. Der Browsertest setzt `WORKER_URL` immer selbs
 - **Listen aus der Rezepte-App** (vom Nutzer, 02.01.2027, Fassung a; Repo `strakekine/recipes`): Recipes meldet sich mit „Handy verbannen“-Code an und
   legt über `abgleich` je Rezept eine eigene Einkaufsliste an (Name = Rezept, `ico` 🍳, **Feld `rezept`** = Rezept-id; Artikel mit `abt` als Rückfall-Abteilung,
   ohne `p`). `rezeptPflege` (Logik) trägt `p` und gemerktes Geschäft nach und **löscht die Liste, wenn nichts mehr offen/ungeräumt ist** — nach „Fäerdeg“
-  sofort (mit Réckgängeg), sonst nach 1 min; eine Liste ganz ohne bekannte Artikel bleibt (könnten noch kommen). Doppelte (Milch je Rezept) sind gewollt:
+  sofort (mit Réckgängeg), sonst nach 1 min; der Name wird dabei **luxemburgisch** (`rezeptNameLb`, vom Nutzer, Fassung b; nur wenn eindeutig, Original in
+  `rezeptName`, daran erkennt Recipes die Zutat beim Dazuzählen wieder); eine Liste ganz ohne bekannte Artikel bleibt (könnten noch kommen). Doppelte (Milch je Rezept) sind gewollt:
   man sieht, was wofür ist. Beim Einkaufen steht der Rezeptname in eigener Zeile (`.rez`), nicht als Schild. Worker unverändert. **Feldnamen nicht ändern,
   ohne Recipes mitzuziehen** (`listenAenderungen` dort).
 - **Schnellleiste** (vom Nutzer, 16.12.2026, Fassung g): nach dem Eintragen unter dem Feld Menge/Einheit, Laden, Eile für

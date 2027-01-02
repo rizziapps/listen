@@ -14,7 +14,7 @@ const ctx = { window: {}, crypto: globalThis.crypto, btoa, atob, Intl, console }
 vm.createContext(ctx);
 vm.runInContext(readFileSync(new URL("../vendor/qrcode.js", import.meta.url), "utf8"), ctx);
 vm.runInContext(readFileSync(new URL("../katalog.js", import.meta.url), "utf8"), ctx);
-vm.runInContext(code + "\n;globalThis.__L = { rezeptPflege, abtVon, symbolVon, vorlageLaden, logoSuche, logoFuer, norm, katalogBauen, katalogTreffer, produktSchluessel, abteilung, parseEingabe, parseMenge, mengePlus, mengeEinheit, leererStand, mischen, lokalAendern, antwortAnwenden, einkaufsAnsicht, fertigPlan, eintragPlan, vorschlaege, oftGekauft, sicherungBauen, sicherungEinspielen, ean13Muster, ean8Muster, code128Muster, eanGueltig, kartenFormat, strichcodeSvg, offAbteilung, istDringend, tagPlus, tagVon, codeArt, C128, ABTEILUNGEN, ABT_ICO, symbol, FERTIGE, LISTENARTEN, merkEintrag, fertigeAnlegen, fertigeUmstellen, fertigeText, scanGueltig, katalogAusProdukt, offName, SCAN_FORMATE, kartenSortiert, karteVerschieben, FARBEN, karteFormatAusScan, syncZustand, zeilenText, FARBWAHL, schriftAuf, kontrastWeiss, LISTEN_ICO, listenIco, einEmoji };", ctx);
+vm.runInContext(code + "\n;globalThis.__L = { rezeptNameLb, rezeptPflege, abtVon, symbolVon, vorlageLaden, logoSuche, logoFuer, norm, katalogBauen, katalogTreffer, produktSchluessel, abteilung, parseEingabe, parseMenge, mengePlus, mengeEinheit, leererStand, mischen, lokalAendern, antwortAnwenden, einkaufsAnsicht, fertigPlan, eintragPlan, vorschlaege, oftGekauft, sicherungBauen, sicherungEinspielen, ean13Muster, ean8Muster, code128Muster, eanGueltig, kartenFormat, strichcodeSvg, offAbteilung, istDringend, tagPlus, tagVon, codeArt, C128, ABTEILUNGEN, ABT_ICO, symbol, FERTIGE, LISTENARTEN, merkEintrag, fertigeAnlegen, fertigeUmstellen, fertigeText, scanGueltig, katalogAusProdukt, offName, SCAN_FORMATE, kartenSortiert, karteVerschieben, FARBEN, karteFormatAusScan, syncZustand, zeilenText, FARBWAHL, schriftAuf, kontrastWeiss, LISTEN_ICO, listenIco, einEmoji };", ctx);
 const L = ctx.__L;
 
 let fehler = 0, n = 0;
@@ -195,6 +195,8 @@ gleich([loesch.ids, loesch.aend.filter(x => x[0] === "produkt").length], [["a2"]
   tu("artikel", "z2", { liste: "rz1", name: "Xyzding", abt: "obst", erledigt: null }, T0);
   alle(L.rezeptPflege(D3, K, T0, true), T0);
   ok(D3.ents.artikel.z1.p === L.produktSchluessel(K, "Milch") && D3.ents.artikel.z1.laden === "Lidl", "Produkt und gemerktes Geschäft nachgetragen");
+  gleich([D3.ents.artikel.z1.name, D3.ents.artikel.z1.rezeptName, D3.ents.artikel.z2.name], ["Mëllech", "Milch", "Xyzding"], "Name luxemburgisch, Original gemerkt, Unbekanntes bleibt");
+  gleich(["Kartoffeln", "Zwiebel", "Paprika", "Paprikapulver"].map(n => L.rezeptNameLb(K, n)), ["Gromperen", "Ënnen", "Paprika", "Paprikapulver"], "Luxemburgisch nur, wenn eindeutig");
   gleich([L.abtVon(D3, K, D3.ents.artikel.z2), L.symbolVon(D3, K, D3.ents.artikel.z2), L.abtVon(D3, K, { name: "Xyzding" })], ["obst", "🥕", "sonstiges"], "unbekannte Zutat: Abteilung aus dem Rezept");
   tu("artikel", "z1", { geraeumt: T0 }, T0);
   gleich(L.rezeptPflege(D3, K, T0 + 9e5, true).weg.length, 0, "noch etwas offen: Liste bleibt");
