@@ -74,6 +74,7 @@ h2{margin:22px 0 6px;font-size:13px;font-weight:600;color:var(--t2);text-transfo
 .zeile .name{font-size:17px;font-weight:500;overflow-wrap:anywhere}
 .zeile .sub{font-size:13px;color:var(--t2);margin-top:1px}
 .zeile .menge{font-size:15px;color:var(--t2);font-weight:500;white-space:nowrap}
+.zeile .rez{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tag{font-size:12px;font-weight:600;padding:3px 8px;border-radius:10px;background:var(--g);color:var(--t2);white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
 .tag.rot{background:var(--rotH);color:#991B1B}
 .block{margin-top:10px;border:1px solid var(--l);border-radius:14px;overflow:hidden}
@@ -281,7 +282,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 <script>
 "use strict";
 /* ===================== Logik ===================== (kein DOM bis „Oberfläche“; Test: node test/logik.mjs) */
-const FASSUNG = "27.12.2026 c";
+const FASSUNG = "02.01.2027 a";
 // Adresse des Cloudflare-Workers (worker/ANLEITUNG.md). Leer = alles nur auf diesem Handy.
 const WORKER_URL = "https://listen.rjtp6r9s9h.workers.dev";
 
@@ -545,7 +546,7 @@ function einkaufsAnsicht(D, aus, K, jetzt) {
     } else if (dr) continue;
     else if (a.eile === "irgendwann") gelegenheit.push(a);
     else {
-      const k = abteilung(K, produkte(D), a.name, a.p);
+      const k = abtVon(D, K, a);
       if (!abt.has(k)) abt.set(k, []);
       abt.get(k).push(a);
     }
@@ -589,11 +590,40 @@ function fertigPlan(D, aus, jetzt, nurListe, opt = {}) {
       aend.push(["produkt", key, { name: a.name, n: ((p && p.n) || 0) + 1, zuletzt: jetzt }]);
     }
     if (!loeschen) {
-      if (!gruppen.has(l.id)) gruppen.set(l.id, { liste: l.name, farbe: l.farbe, namen: [] });
+      if (!gruppen.has(l.id)) gruppen.set(l.id, { id: l.id, liste: l.name, farbe: l.farbe, namen: [] });
       gruppen.get(l.id).namen.push(a.name);
     }
   }
   return { aend, ids, gruppen: [...gruppen.values()] };
+}
+// Listen aus der Rezepte-App (vom Nutzer, 02.01.2027): je Rezept eine eigene Liste mit `rezept` (id des Rezepts). Recipes kennt den
+// Katalog nicht, darum trägt diese App Produkt und gemerktes Geschäft nach (beide Handys rechnen dasselbe). Ist alles
+// weggeräumt oder gelöscht, verschwindet die Liste von selbst: nach „Fäerdeg“ sofort, sonst erst nach 1 min (Réckgängeg).
+function rezeptPflege(D, K, jetzt, sofort) {
+  const aend = [], weg = [], je = new Map();
+  for (const [id, l] of Object.entries(D.ents.liste)) if (lebt(l) && l.rezept) je.set(id, []);
+  if (!je.size) return { aend, weg };
+  for (const [id, a] of Object.entries(D.ents.artikel)) if (je.has(a.liste)) je.get(a.liste).push([id, a]);
+  for (const [lid, as] of je) {
+    for (const [id, a] of as) if (lebt(a) && !a.p && a.name) {
+      const p = produktSchluessel(K, a.name), prod = produkte(D)[p];
+      aend.push(["artikel", id, { p, ...(!a.laden && lebt(prod) && prod.laden ? { laden: prod.laden } : {}) }]);
+    }
+    const zeit = a => Math.max((a._t && a._t.geloescht) || 0, a.geraeumt || 0);
+    if (!as.length || as.some(([, a]) => lebt(a) && !a.geraeumt) || (!sofort && as.some(([, a]) => zeit(a) > jetzt - 60e3))) continue;
+    const ids = as.filter(([, a]) => lebt(a)).map(([id]) => id);
+    weg.push({ id: lid, name: D.ents.liste[lid].name, ids });
+    aend.push(["liste", lid, { geloescht: true }], ...ids.map(id => ["artikel", id, { geloescht: true }]));
+  }
+  return { aend, weg };
+}
+// Abteilung und Zeichen eines Artikels; kennt der Katalog ihn nicht, gilt die Abteilung aus dem Rezept (`abt`)
+function abtVon(D, K, a) {
+  const k = abteilung(K, produkte(D), a.name, a.p);
+  return k === "sonstiges" && a.abt && ABT_NAME[a.abt] ? a.abt : k;
+}
+function symbolVon(D, K, a) {
+  return abteilung(K, produkte(D), a.name, a.p) === "sonstiges" && a.abt && ABT_ICO[a.abt] ? ABT_ICO[a.abt] : symbol(K, produkte(D), a.name, a.p);
 }
 function offeneSchluessel(D, listeIds) {
   const s = new Map();
@@ -1049,7 +1079,7 @@ async function abgleichen() {
       runde++;
     } while ((res.mehr || D.queue.length) && runde < 8);
     SYNC.fehler = ""; SYNC.zuletzt = Date.now();
-    if (!res.mehr) grundausstattung();
+    if (!res.mehr) { grundausstattung(); const q = D.queue.length; rezepteRaeumen(false); if (D.queue.length > q) baldAbgleichen(); }
     speichern();
     if (OEFFNEN) { const id = OEFFNEN; OEFFNEN = null; if (lebt(D.ents.liste[id])) mitteilungOeffnen(id); }
   } catch (e) {
@@ -1088,6 +1118,17 @@ function grundausstattung() {
   if (!D.fertige) { const jetzt = Date.now(); for (const [art, id, f] of fertigeAnlegen(D, K, jetzt)) lokalAendern(D, art, id, f, jetzt); D.fertige = true; D.fertigeLb = 2; baldAbgleichen(); }
   if (D.fertigeLb !== 2) { const jetzt = Date.now(); for (const [art, id, f] of fertigeUmstellen(D, K)) lokalAendern(D, art, id, f, jetzt); D.fertigeLb = 2; baldAbgleichen(); }
   if (!D.ents.liste[E.ziel] || !lebt(D.ents.liste[E.ziel])) E.ziel = "haupt";
+}
+// Rezept-Listen pflegen (rezeptPflege), gibt die verschwundenen zurück; speichern muss der Aufrufer
+function rezepteRaeumen(sofort) {
+  const { aend, weg } = rezeptPflege(D, K, Date.now(), sofort);
+  for (const [art, id, f] of aend) lokalAendern(D, art, id, f, Date.now());
+  if (weg.some(w => w.id === E.liste)) E.liste = null;
+  if (weg.some(w => w.id === E.ziel)) E.ziel = "haupt";
+  return weg;
+}
+function rezepteZurueck(weg) {
+  for (const w of weg) { lokalAendern(D, "liste", w.id, { geloescht: false }, Date.now()); for (const id of w.ids) lokalAendern(D, "artikel", id, { geloescht: false }, Date.now()); }
 }
 function aendern(art, id, felder) {
   lokalAendern(D, art, id, felder, Date.now());
@@ -1130,7 +1171,7 @@ function abtKopf(k, n) {
 // Artikel eines Blocks (Laden, Gelegenheit) nach Abteilung, in Ladenreihenfolge
 function nachAbteilung(artikel, opt) {
   const gruppen = new Map();
-  for (const a of artikel) { const k = abteilung(K, produkte(D), a.name, a.p); if (!gruppen.has(k)) gruppen.set(k, []); gruppen.get(k).push(a); }
+  for (const a of artikel) { const k = abtVon(D, K, a); if (!gruppen.has(k)) gruppen.set(k, []); gruppen.get(k).push(a); }
   let h = "";
   for (const [k] of ABTEILUNGEN) if (gruppen.has(k)) h += abtKopf(k, gruppen.get(k).filter(a => !a.erledigt).length) + gruppen.get(k).map(a => zeileHtml(a, opt)).join("");
   return h;
@@ -1152,11 +1193,13 @@ function zeileHtml(a, opt = {}) {
   if (opt.laden && a.laden) tags.push(`<span class="tag">bei ${esc(a.laden)}</span>`);
   if (opt.dringendTag && a.eile === "dringend") tags.push(`<span class="tag rot">dréngend</span>`);
   if (opt.dringendTag && a.eile === "irgendwann") tags.push(`<span class="tag">bei Geleeënheet</span>`);
-  if (opt.liste && l && a.liste !== "haupt") tags.push(`<span class="tag">${listePunkt(l, a.liste)}${esc(l.name)}</span>`);
+  if (opt.liste && l && a.liste !== "haupt" && !l.rezept) tags.push(`<span class="tag">${listePunkt(l, a.liste)}${esc(l.name)}</span>`);
+  // Rezeptnamen sind lang: eigene Zeile statt Schild, sonst bleibt fürs Wort kein Platz
+  const rezept = opt.liste && l && l.rezept ? `<div class="sub rez">${esc(listenIco(l, a.liste) || "🍳")} ${esc(l.name)}</div>` : "";
   const knoepfe = opt.merken ? merkKnoepfe(a) : "";
   return `<div class="zeile ${a.erledigt ? "weg" : ""}" data-act="artikel" data-id="${esc(a.id)}">
     <button class="haken" data-act="haken" data-id="${esc(a.id)}" aria-label="${a.erledigt ? "Erëm op" : "Ofhaken"}"></button>
-    ${opt.ico ? `<span class="ico" aria-hidden="true">${symbol(K, produkte(D), a.name, a.p)}</span>` : ""}<div class="text"><div class="name">${esc(a.name)}</div>${subs.length ? `<div class="sub">${subs.join(" · ")}</div>` : ""}</div>
+    ${opt.ico ? `<span class="ico" aria-hidden="true">${symbolVon(D, K, a)}</span>` : ""}<div class="text"><div class="name">${esc(a.name)}</div>${subs.length ? `<div class="sub">${subs.join(" · ")}</div>` : ""}${rezept}</div>
     ${a.menge ? `<span class="menge">${esc(a.menge)}</span>` : ""}${tags.join("")}${knoepfe}</div>`;
 }
 function merkKnoepfe(a) {
@@ -1263,7 +1306,7 @@ function schnellHtml() {
   const l = D.ents.liste[a.liste];
   const art = (l && l.art) || "einkauf";
   const id = esc(ZULETZT);
-  let h = `<div class="schnell"><div class="schnellkopf"><span>✓</span>${art === "einkauf" || art === "vorlage" ? `<span class="ico" aria-hidden="true">${symbol(K, produkte(D), a.name, a.p)}</span>` : ""}<span><b>${esc(a.name)}</b> opgeschriwwen</span><button class="lknopf" data-act="schnellMehr" data-id="${id}">méi …</button></div>`;
+  let h = `<div class="schnell"><div class="schnellkopf"><span>✓</span>${art === "einkauf" || art === "vorlage" ? `<span class="ico" aria-hidden="true">${symbolVon(D, K, a)}</span>` : ""}<span><b>${esc(a.name)}</b> opgeschriwwen</span><button class="lknopf" data-act="schnellMehr" data-id="${id}">méi …</button></div>`;
   if (art !== "merken") {
     const einheit = u => String(a.menge || "").endsWith(" " + u);
     const mitEinheit = art === "einkauf" || art === "vorlage";
@@ -1338,7 +1381,7 @@ function renderListe() {
   const sort = arr => arr.sort((x, y) => vergleich.compare(x.name || "", y.name || ""));
   if (art === "einkauf") {
     const gruppen = new Map();
-    for (const a of items.filter(a => !a.erledigt)) { const k = abteilung(K, produkte(D), a.name, a.p); if (!gruppen.has(k)) gruppen.set(k, []); gruppen.get(k).push(a); }
+    for (const a of items.filter(a => !a.erledigt)) { const k = abtVon(D, K, a); if (!gruppen.has(k)) gruppen.set(k, []); gruppen.get(k).push(a); }
     for (const [k] of ABTEILUNGEN) if (gruppen.has(k)) h += abtKopf(k, gruppen.get(k).length) + sort(gruppen.get(k)).map(a => zeileHtml(a, { laden: true, dringendTag: true, ico: true })).join("");
     const gekauft = sort(items.filter(a => a.erledigt));   // bleibt durchgestrichen, bis jemand unten „löschen“ tippt
     if (gekauft.length) h += `<div class="abschnitt">Kaaft</div>` + gekauft.map(a => zeileHtml(a, { ico: true })).join("");
@@ -1853,15 +1896,18 @@ const AKTION = {
     const plan = fertigPlan(D, E.aus, Date.now());
     if (!plan.ids.length) return;
     for (const [art, id, f] of plan.aend) lokalAendern(D, art, id, f, Date.now());
+    const weg = rezepteRaeumen(true);
     speichern(); baldAbgleichen(); render();
-    const text = `${plan.ids.length} ewechgeraumt` + (plan.gruppen.length ? ` · duerchgestrach op ${plan.gruppen.map(g => g.liste).join(", ")}` : "");
-    meldung(text, "Réckgängeg", () => { for (const id of plan.ids) lokalAendern(D, "artikel", id, { geloescht: false, geraeumt: null }, Date.now()); speichern(); baldAbgleichen(); render(); }, plan.gruppen.length ? 8000 : 5000);
+    const gruppen = plan.gruppen.filter(g => !weg.some(w => w.id === g.id));
+    const text = `${plan.ids.length} ewechgeraumt` + (gruppen.length ? ` · duerchgestrach op ${gruppen.map(g => g.liste).join(", ")}` : "") + (weg.length ? ` · ${weg.map(w => w.name).join(", ")} fäerdeg` : "");
+    meldung(text, "Réckgängeg", () => { rezepteZurueck(weg); for (const id of plan.ids) lokalAendern(D, "artikel", id, { geloescht: false, geraeumt: null }, Date.now()); speichern(); baldAbgleichen(); render(); }, gruppen.length || weg.length ? 8000 : 5000);
   },
   fertigListe() {
     const plan = fertigPlan(D, {}, Date.now(), E.liste);
     for (const [art, id, f] of plan.aend) lokalAendern(D, art, id, f, Date.now());
+    const weg = rezepteRaeumen(true);
     speichern(); baldAbgleichen(); render();
-    meldung(plan.ids.length + " ewechgeraumt", "Réckgängeg", () => { for (const id of plan.ids) lokalAendern(D, "artikel", id, { geloescht: false }, Date.now()); speichern(); baldAbgleichen(); render(); });
+    meldung(plan.ids.length + " ewechgeraumt" + (weg.length ? ` · ${weg.map(w => w.name).join(", ")} fäerdeg` : ""), "Réckgängeg", () => { rezepteZurueck(weg); for (const id of plan.ids) lokalAendern(D, "artikel", id, { geloescht: false }, Date.now()); speichern(); baldAbgleichen(); render(); });
   },
   ziel(el) { E.ziel = el.dataset.id; speichern(); renderVorschlag(); $("#neu").focus(); },
   eintragen() { const i = $("#neu"); eintragen(i.value); i.value = ""; i.focus(); renderVorschlag(); },
@@ -2207,8 +2253,10 @@ function autoRaeumen() {
   if (!D || !D.ents) return;
   const jetzt = Date.now();
   const plan = fertigPlan(D, {}, jetzt, null, { bis: jetzt - AUTO_RAEUMEN_MS, ich: D.ich ? D.ich.id : "", fremdBis: jetzt - 2 * AUTO_RAEUMEN_MS });
-  if (!plan.ids.length) return;
   for (const [art, id, f] of plan.aend) lokalAendern(D, art, id, f, jetzt);
+  const vorher = D.queue.length;
+  rezepteRaeumen(false);
+  if (!plan.ids.length && D.queue.length === vorher) return;
   speichern(); baldAbgleichen(); render();
 }
 autoRaeumen();

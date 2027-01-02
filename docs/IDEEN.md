@@ -211,4 +211,4 @@ Noch nicht entschieden.
 
 - Wie viele schreiben mit, alle iPhone oder auch Android? Wer-hat's-eingetragen anzeigen?
 - Designrichtung.
-- Rezepte-Anbindung (Zutaten aus Pizza-/Brotplaner auf die Liste)?
+- Rezepte-Anbindung: aus Recipes gebaut (02.01.2027, siehe CLAUDE.md „Listen aus der Rezepte-App“); aus Pizza-/Brotplaner (Backen) noch offen.

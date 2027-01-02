@@ -14,7 +14,7 @@ const ctx = { window: {}, crypto: globalThis.crypto, btoa, atob, Intl, console }
 vm.createContext(ctx);
 vm.runInContext(readFileSync(new URL("../vendor/qrcode.js", import.meta.url), "utf8"), ctx);
 vm.runInContext(readFileSync(new URL("../katalog.js", import.meta.url), "utf8"), ctx);
-vm.runInContext(code + "\n;globalThis.__L = { vorlageLaden, logoSuche, logoFuer, norm, katalogBauen, katalogTreffer, produktSchluessel, abteilung, parseEingabe, parseMenge, mengePlus, mengeEinheit, leererStand, mischen, lokalAendern, antwortAnwenden, einkaufsAnsicht, fertigPlan, eintragPlan, vorschlaege, oftGekauft, sicherungBauen, sicherungEinspielen, ean13Muster, ean8Muster, code128Muster, eanGueltig, kartenFormat, strichcodeSvg, offAbteilung, istDringend, tagPlus, tagVon, codeArt, C128, ABTEILUNGEN, ABT_ICO, symbol, FERTIGE, LISTENARTEN, merkEintrag, fertigeAnlegen, fertigeUmstellen, fertigeText, scanGueltig, katalogAusProdukt, offName, SCAN_FORMATE, kartenSortiert, karteVerschieben, FARBEN, karteFormatAusScan, syncZustand, zeilenText, FARBWAHL, schriftAuf, kontrastWeiss, LISTEN_ICO, listenIco, einEmoji };", ctx);
+vm.runInContext(code + "\n;globalThis.__L = { rezeptPflege, abtVon, symbolVon, vorlageLaden, logoSuche, logoFuer, norm, katalogBauen, katalogTreffer, produktSchluessel, abteilung, parseEingabe, parseMenge, mengePlus, mengeEinheit, leererStand, mischen, lokalAendern, antwortAnwenden, einkaufsAnsicht, fertigPlan, eintragPlan, vorschlaege, oftGekauft, sicherungBauen, sicherungEinspielen, ean13Muster, ean8Muster, code128Muster, eanGueltig, kartenFormat, strichcodeSvg, offAbteilung, istDringend, tagPlus, tagVon, codeArt, C128, ABTEILUNGEN, ABT_ICO, symbol, FERTIGE, LISTENARTEN, merkEintrag, fertigeAnlegen, fertigeUmstellen, fertigeText, scanGueltig, katalogAusProdukt, offName, SCAN_FORMATE, kartenSortiert, karteVerschieben, FARBEN, karteFormatAusScan, syncZustand, zeilenText, FARBWAHL, schriftAuf, kontrastWeiss, LISTEN_ICO, listenIco, einEmoji };", ctx);
 const L = ctx.__L;
 
 let fehler = 0, n = 0;
@@ -183,6 +183,25 @@ gleich([loesch.ids, loesch.aend.filter(x => x[0] === "produkt").length], [["a2"]
   L.lokalAendern(D2, "artikel", "a2", { erledigt: T0 + 2 * H, erledigtVon: "ich" }, T0);
   const auto = jetzt => L.fertigPlan(D2, {}, jetzt, null, { bis: jetzt - 12 * H, ich: "ich", fremdBis: jetzt - 24 * H }).ids.sort();
   gleich([auto(T0 + 11 * H), auto(T0 + 13 * H), auto(T0 + 15 * H), auto(T0 + 25 * H)], [[], ["a1"], ["a1", "a2"], ["a1", "a2", "a3"]], "Wegräumen nach 12 h (fremd 24 h)");
+}
+
+// Listen aus der Rezepte-App: Produkt/Geschäft nachtragen, eigene Abteilung, verschwinden erst wenn alles weg ist
+{
+  const D3 = stand(), T0 = JETZT, tu = (art, id, f, at) => L.lokalAendern(D3, art, id, f, at), alle = (r, at) => r.aend.forEach(x => tu(...x, at));
+  tu("produkt", L.produktSchluessel(K, "Milch"), { name: "Milch", laden: "Lidl" }, T0);
+  tu("liste", "rz1", { name: "Lasagne", art: "einkauf", einkauf: true, rezept: "r1", ico: "🍳" }, T0);
+  gleich(L.rezeptPflege(D3, K, T0 + 9e5, true), { aend: [], weg: [] }, "Rezept-Liste ohne bekannte Artikel bleibt stehen");
+  tu("artikel", "z1", { liste: "rz1", name: "Milch", menge: "500 ml", erledigt: null }, T0);
+  tu("artikel", "z2", { liste: "rz1", name: "Xyzding", abt: "obst", erledigt: null }, T0);
+  alle(L.rezeptPflege(D3, K, T0, true), T0);
+  ok(D3.ents.artikel.z1.p === L.produktSchluessel(K, "Milch") && D3.ents.artikel.z1.laden === "Lidl", "Produkt und gemerktes Geschäft nachgetragen");
+  gleich([L.abtVon(D3, K, D3.ents.artikel.z2), L.symbolVon(D3, K, D3.ents.artikel.z2), L.abtVon(D3, K, { name: "Xyzding" })], ["obst", "🥕", "sonstiges"], "unbekannte Zutat: Abteilung aus dem Rezept");
+  tu("artikel", "z1", { geraeumt: T0 }, T0);
+  gleich(L.rezeptPflege(D3, K, T0 + 9e5, true).weg.length, 0, "noch etwas offen: Liste bleibt");
+  tu("artikel", "z2", { geloescht: true }, T0 + 1000);
+  gleich(L.rezeptPflege(D3, K, T0 + 30e3, false).weg.length, 0, "von selbst erst nach einer Minute");
+  const r = L.rezeptPflege(D3, K, T0 + 30e3, true); gleich(r.weg, [{ id: "rz1", name: "Lasagne", ids: ["z1"] }], "nach Fertig sofort weg");
+  alle(r, T0 + 31e3); ok(D3.ents.liste.rz1.geloescht && D3.ents.artikel.z1.geloescht && !D3.ents.liste.west.geloescht, "Liste und Reste gelöscht, andere Listen nicht");
 }
 
 // Eintragen: Doppelte über Sprachen, Laden gemerkt

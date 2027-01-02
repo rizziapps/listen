@@ -529,6 +529,23 @@ await A.click("nav [data-tab=einkaufen]");
   ok(w.every(x => x <= 320), "Seite bei 320 px nicht zu breit: " + w);
   await A.evaluate(() => { aendern("liste", "breit", { geloescht: true }); E.tab = "einkaufen"; render(); }); await A.setViewportSize(alt); }
 
+// ---------- Liste aus der Rezepte-App: Name steht dabei, verschwindet nach „Fäerdeg“, Réckgängeg holt sie zurück ----------
+{
+  await A.evaluate(() => {
+    aendern("liste", "rz1", { name: "Lasagne mit Spinat", art: "einkauf", einkauf: true, farbe: "", ico: "🍳", rezept: "r1" });
+    for (const [i, n] of ["Lasagneplatten", "Ricotta"].entries()) aendern("artikel", "rz1-" + i, { liste: "rz1", name: n, menge: "200 g", abt: "vorrat", erledigt: null });
+    E.tab = "einkaufen"; E.liste = null; render();
+  });
+  ok((await texte(A, "#koerper .rez")).filter(t => t === "🍳 Lasagne mit Spinat").length === 2, "Rezeptname unter jedem Artikel");
+  const da = () => A.evaluate(() => [lebt(D.ents.liste.rz1), ...[0, 1].map(i => lebt(D.ents.artikel["rz1-" + i]) && !D.ents.artikel["rz1-" + i].geraeumt)].join());
+  await A.evaluate(() => { aendern("artikel", "rz1-0", { erledigt: Date.now() }); AKTION.fertig(); });
+  ok(await da() === "true,false,true", "eins gekauft: Rezept-Liste bleibt");
+  await A.evaluate(() => { aendern("artikel", "rz1-1", { erledigt: Date.now() }); AKTION.fertig(); });
+  ok(await da() === "false,false,false" && (await A.textContent("#toastText")).includes("Lasagne mit Spinat fäerdeg"), "alles gekauft: Rezept-Liste weg");
+  await A.click("#toastKnopf"); ok(await da() === "true,false,true", "Réckgängeg bringt Liste und letzten Artikel zurück");
+  await A.evaluate(() => { aendern("artikel", "rz1-1", { geloescht: true }); rezepteRaeumen(true); }); await sync(A);
+}
+
 // ---------- Ohne Server ----------
 mitServer = false;
 const L = await handy("L");
